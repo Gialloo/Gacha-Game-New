@@ -109,7 +109,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
  </div>
 </div>
 <script type="module">
-import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateClashPowerModifier, shouldOffset } from "./combat-engine.js";
+import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateClashPowerModifier, shouldOffset } from "./combat-engine.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const party=[
@@ -117,19 +117,19 @@ const party=[
   {id:"l1",name:"Star Needle",rank:"I",type:"PIERCE",affinity:"LUMEN",basePower:4,bits:[{coinPower:2,onHit:{status:"RUPTURE",potency:1,count:1}},{coinPower:2},{coinPower:2}],description:"Three piercing BITs · Rupture"},
   {id:"l2",name:"Orbit Break",rank:"II",type:"SLASH",affinity:"EMBER",basePower:5,bits:[{coinPower:3,onHit:{status:"BURN",potency:2,count:2}},{coinPower:3}],description:"Two heavy BITs · Burn"},
   {id:"l3",name:"Nova Cascade",rank:"III",type:"BLUNT",affinity:"PRISM",basePower:3,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],description:"Three impact BITs · high coin power"},
-  {id:"le",name:"Astral Overwrite",rank:"EGO",type:"PIERCE",affinity:"LUMEN",basePower:8,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],cost:{LUMEN:2,PRISM:1},description:"EGO · Corruzione cost 10",ego:true}
+  {id:"le",name:"Astral Overwrite",rank:"EGO",type:"PIERCE",affinity:"LUMEN",basePower:8,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],cost:{LUMEN:2,PRISM:1},description:"EGO · Corruzione cost 10",ego:true,corruzioneCost:10,corrosionThread:{id:"le-corrosion",name:"Astral Overwrite / CORROSION",rank:"EGO",type:"PIERCE",affinity:"LUMEN",basePower:10,bits:[{coinPower:5},{coinPower:5},{coinPower:5}],ego:true,corrosion:true,targetMode:"INDISCRIMINATE",description:"Uncontrolled indiscriminate EGO corrosion"}}
  ]}),
  createUnitState({id:"mira",name:"MIRA",role:"Glitch Weaver",hp:112,maxHp:112,speedRange:[4,8],corruzione:48,offense:29,defense:27,deploymentOrder:1,affinity:"TIDE",resistances:{SLASH:1,PIERCE:.75,BLUNT:1},threads:[
   {id:"m1",name:"Glass Thread",rank:"I",type:"PIERCE",affinity:"TIDE",basePower:4,bits:[{coinPower:2,onHit:{status:"SINKING",potency:2,count:2}},{coinPower:2}],description:"Two piercing BITs · Sinking"},
   {id:"m2",name:"Folded Horizon",rank:"II",type:"SLASH",affinity:"GROVE",basePower:5,bits:[{coinPower:3,onHit:{status:"RUPTURE",potency:1,count:2}},{coinPower:3},{coinPower:3}],description:"Three slash BITs · Rupture"},
   {id:"m3",name:"Dream Fracture",rank:"III",type:"BLUNT",affinity:"UMBRA",basePower:3,bits:[{coinPower:4,onHit:{status:"SINKING",potency:2,count:2}},{coinPower:4},{coinPower:4}],description:"Three blunt BITs · Sinking"},
-  {id:"me",name:"Blue Hour",rank:"EGO",type:"BLUNT",affinity:"TIDE",basePower:8,bits:[{coinPower:4},{coinPower:4}],cost:{TIDE:2,UMBRA:1},description:"EGO · Corruzione cost 10",ego:true}
+  {id:"me",name:"Blue Hour",rank:"EGO",type:"BLUNT",affinity:"TIDE",basePower:8,bits:[{coinPower:4},{coinPower:4}],cost:{TIDE:2,UMBRA:1},description:"EGO · Corruzione cost 10",ego:true,corruzioneCost:10,corrosionThread:{id:"me-corrosion",name:"Blue Hour / CORROSION",rank:"EGO",type:"BLUNT",affinity:"TIDE",basePower:10,bits:[{coinPower:5},{coinPower:5},{coinPower:5}],ego:true,corrosion:true,targetMode:"INDISCRIMINATE",description:"Uncontrolled indiscriminate EGO corrosion"}}
  ]}),
  createUnitState({id:"pip",name:"PIPPIN",role:"Firewall",hp:150,maxHp:150,speedRange:[2,6],corruzione:20,offense:31,defense:32,deploymentOrder:2,affinity:"GROVE",resistances:{SLASH:.75,PIERCE:1,BLUNT:.5},threads:[
   {id:"p1",name:"Shield Bash",rank:"I",type:"BLUNT",affinity:"GROVE",basePower:5,bits:[{coinPower:2,onHit:{status:"RUPTURE",potency:1,count:1}},{coinPower:2}],description:"Two blunt BITs · Rupture"},
   {id:"p2",name:"Iron Reboot",rank:"II",type:"SLASH",affinity:"EMBER",basePower:5,bits:[{coinPower:3},{coinPower:3}],description:"Two slash BITs · Burn"},
   {id:"p3",name:"Fortress Crash",rank:"III",type:"BLUNT",affinity:"GROVE",basePower:4,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],description:"Three blunt BITs · Tremor"},
-  {id:"pe",name:"Citadel Protocol",rank:"EGO",type:"BLUNT",affinity:"PRISM",basePower:9,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],cost:{GROVE:2,EMBER:1},description:"EGO · Corruzione cost 10",ego:true}
+  {id:"pe",name:"Citadel Protocol",rank:"EGO",type:"BLUNT",affinity:"PRISM",basePower:9,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],cost:{GROVE:2,EMBER:1},description:"EGO · Corruzione cost 10",ego:true,corruzioneCost:10,corrosionThread:{id:"pe-corrosion",name:"Citadel Protocol / CORROSION",rank:"EGO",type:"BLUNT",affinity:"PRISM",basePower:11,bits:[{coinPower:5},{coinPower:5},{coinPower:5}],ego:true,corrosion:true,targetMode:"INDISCRIMINATE",description:"Uncontrolled indiscriminate EGO corrosion"}}
  ]})
 ];
 const enemies=[
