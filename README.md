@@ -19,15 +19,16 @@ Then visit <http://localhost:8000>.
 - See the summon rates up front. A summon is guaranteed Epic or better at least every 10 pulls and Legendary by 60 pulls.
 - Duplicates grant Stardust. Your shards, collection, and pity counters are saved in your browser.
 
-## Combat prototype
+## Packet Collision combat
 
-Open `combat.html` to test the first playable **Packet Collision** combat pass, or use the Combat button from the main game.
+Open `combat.html` to play the standalone **Packet Collision** combat lab.
 
-- Three companion trial units versus three hostile packets.
-- Turn-based rounds: choose one THREAD for each available companion, then resolve the round.
-- MEMORY is HP; each THREAD has POWER and a fixed four-bit structure.
-- Enemy intentions are visible before committing actions.
-- COLLISION compares the two THREAD bit patterns when an incoming enemy THREAD targets a companion who has also launched a THREAD.
-- The prototype uses temporary numerical values and a first-pass BIT resolution rule. These are intended for playtesting and are not final balance or locked canon.
+- Select a THREAD for each available companion and choose its target.
+- THREADs have a Base POWER, Coin POWER, BIT count, attack type and affinity. BITs are flipped during combat; Corruption lowers the chance of a BIT resolving as 1.
+- When opposing THREADs target one another, they enter COLLISION. Their current Clash Power is compared repeatedly; the lower side loses a BIT. The surviving THREAD resolves its remaining BITs as attacks.
+- Speed is rolled each turn and determines resolution order. Enemy intentions are visible before actions are committed.
+- MEMORY, STAGGER, Corruption, Burn, Rupture, Sinking and Tremor are represented in this combat prototype.
+- THREADs generate affinity reserves. EGO actions consume specified reserves and have stronger effects.
+- All combat values and the affinity/status catalogue are original prototype content and remain open to iteration.
 
-The original summon flow remains available in `index.html`. Both pages share the same browser save for the companion ownership display.
+The summon flow in `index.html` is unchanged. Combat reads the existing browser save only to remain compatible with the collection; it does not modify the Gacha save data.
