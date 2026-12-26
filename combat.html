@@ -127,8 +127,8 @@ const party=[
  ]}),
  createUnitState({id:"pip",name:"PIPPIN",role:"Firewall",hp:150,maxHp:150,speedRange:[2,6],corruzione:20,offense:31,defense:32,deploymentOrder:2,affinity:"GROVE",resistances:{SLASH:.75,PIERCE:1,BLUNT:.5},threads:[
   {id:"p1",name:"Shield Bash",rank:"I",type:"BLUNT",affinity:"GROVE",basePower:5,bits:[{coinPower:2,onHit:{status:"RUPTURE",potency:1,count:1}},{coinPower:2}],description:"Two blunt BITs · Rupture"},
-  {id:"p2",name:"Iron Reboot",rank:"II",type:"SLASH",affinity:"EMBER",basePower:5,bits:[{coinPower:3},{coinPower:3}],description:"Two slash BITs · Burn"},
-  {id:"p3",name:"Fortress Crash",rank:"III",type:"BLUNT",affinity:"GROVE",basePower:4,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],description:"Three blunt BITs · Tremor"},
+  {id:"p2",name:"Iron Reboot",rank:"II",type:"SLASH",affinity:"EMBER",basePower:5,bits:[{coinPower:3,onHit:{status:"BURN",potency:2,count:2}},{coinPower:3}],description:"Two slash BITs · Burn"},
+  {id:"p3",name:"Fortress Crash",rank:"III",type:"BLUNT",affinity:"GROVE",basePower:4,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],description:"Three blunt BITs · heavy impact"},
   {id:"pe",name:"Citadel Protocol",rank:"EGO",type:"BLUNT",affinity:"PRISM",basePower:9,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],cost:{GROVE:2,EMBER:1},description:"EGO · Corruzione cost 10",ego:true,corruzioneCost:10,corrosionThread:{id:"pe-corrosion",name:"Citadel Protocol / CORROSION",rank:"EGO",type:"BLUNT",affinity:"PRISM",basePower:11,bits:[{coinPower:5},{coinPower:5},{coinPower:5}],ego:true,corrosion:true,targetMode:"INDISCRIMINATE",description:"Uncontrolled indiscriminate EGO corrosion"}}
  ]})
 ];
