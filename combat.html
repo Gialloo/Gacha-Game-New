@@ -334,8 +334,10 @@ async function resolveAction(action){
   const defender=target,allyRes=calculateResonance(plan);
   const actorBonus=enemies.includes(actor)?0:(allyRes.bonuses[action.slotId]??0);
   const defenderBonus=enemies.includes(defender)?0:(allyRes.bonuses[opposingAction.slotId]??0);
-  const actorClashLevel=calculateLevelPower(actor,defender,action.thread,actorBonus);
-  const defenderClashLevel=calculateLevelPower(defender,actor,opposingAction.thread,defenderBonus);
+  const actorClashLevel=calculateClashPowerModifier(actor,defender,action.thread,opposingAction.thread,actorBonus);
+  const defenderClashLevel=calculateClashPowerModifier(defender,actor,opposingAction.thread,action.thread,defenderBonus);
+  const actorDamageLevel=calculateLevelPower(actor,defender,action.thread,actorBonus);
+  const defenderDamageLevel=calculateLevelPower(defender,actor,opposingAction.thread,defenderBonus);
   const result=resolveCollision({attacker:actor,defender,attackerThread:action.thread,defenderThread:opposingAction.thread,random,
    attackerModifiers:{basePower:actorClashLevel},defenderModifiers:{basePower:defenderClashLevel},
    beforeAttack:()=>{
