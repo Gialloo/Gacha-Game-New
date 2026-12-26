@@ -235,7 +235,8 @@ function makeEnemyPlan(){
 }
 function beginTurn(){
  const all=rollTurnSpeeds([...party,...enemies],random);
- all.forEach(x=>{const u=unitById(x.unitId);u.speed=x.speed});\n for(const u of [...party,...enemies]){const mental=resolveTurnMentalState(u);if(mental==="PANIC")log("<b>"+u.name+"</b> PANICS and cannot act this turn.");else if(mental==="PANIC_RECOVERED")log(u.name+" recovers from PANIC.");else if(mental==="LOW_MORALE")log(u.name+" enters LOW MORALE.");}
+ all.forEach(x=>{const u=unitById(x.unitId);u.speed=x.speed});
+ for(const u of [...party,...enemies]){const mental=resolveTurnMentalState(u);if(mental==="PANIC")log("<b>"+u.name+"</b> PANICS and cannot act this turn.");else if(mental==="PANIC_RECOVERED")log(u.name+" recovers from PANIC.");else if(mental==="LOW_MORALE")log(u.name+" enters LOW MORALE.");}
  party.forEach(u=>{if(u.hp>0&&u.slots.length===0)u.slots.push({id:u.id+"-slot-1",index:0})});
  enemies.forEach(u=>{if(u.hp>0&&u.slots.length===0)u.slots.push({id:u.id+"-slot-1",index:0})});
  if(turn>1){growGeneralEncounterSlots(party,turn-1,{maxTotal:12,maxPerUnit:3});growEnemySlots(enemies,{maxPerUnit:2})}
