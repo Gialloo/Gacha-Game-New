@@ -362,7 +362,7 @@ export function calculateResonance(actions) {
 }
 export function calculateLevelPower(attacker,defender,thread,bonus=0,defenseBonus=0) {
   const attackLevel=(attacker.offense??0)+(thread.offenseLevel??0)+bonus;
-  const defenseLevel=(defender.defense??0)+(thread.defenseLevel??0)+defenseBonus;
+  const defenseLevel=(defender.defense??0)+defenseBonus;
   return attackLevel-defenseLevel;
 }
 export function resistanceModifier(value=1) {
