@@ -71,23 +71,25 @@ function actionList(p){return[
 function selectedThread(p,id){const a=actionList(p).find(x=>x.id===id);return a}
 function sendAction(){const p=party[selected];if(!chosenAction||!chosenTarget)return;const a=selectedThread(p,chosenAction);p.pending={...a,target:chosenTarget};if(chosenAction==="ultimate")p.ultUsed=true;actionsDone.add(p.id);log(p.name+" launches "+a.label+" → "+enemies.find(e=>e.id===chosenTarget).name+".","good");chosenAction=null;chosenTarget=null;const next=party.findIndex((x,i)=>x.hp>0&&!actionsDone.has(x.id));if(next>=0)selected=next;render()}
 function resolveRound(){
+const delivered=new Set();
 for(let i=0;i<enemies.length;i++){const e=enemies[i];if(e.hp<=0)continue;const target=party.find(p=>p.id===enemyIntents[i]&&p.hp>0)||alive(party)[0];if(!target)continue;
 const pThread=target.pending;const collision=!!pThread;let enemyPassed=0,playerPassed=0,enemyActive=e.bits.split("").filter(x=>x==="1").length,playerActive=pThread?pThread.bits.split("").filter(x=>x==="1").length:0;
 if(collision){for(let k=0;k<4;k++){const eb=e.bits[k]==="1",pb=pThread.bits[k]==="1";if(eb&&!pb)enemyPassed++;if(pb&&!eb)playerPassed++}}
 else enemyPassed=enemyActive;
 const enemyDamage=enemyActive?Math.max(0,Math.round(e.power*enemyPassed/enemyActive)):0;
 target.hp=Math.max(0,target.hp-enemyDamage);
-if(collision){const playerDamage=playerActive?Math.max(0,Math.round(pThread.power*playerPassed/playerActive)):0;const victim=enemies.find(x=>x.id===pThread.target);if(victim&&victim.hp>0)victim.hp=Math.max(0,victim.hp-playerDamage);
+if(collision){delivered.add(target.id);const playerDamage=playerActive?Math.max(0,Math.round(pThread.power*playerPassed/playerActive)):0;const victim=enemies.find(x=>x.id===pThread.target);if(victim&&victim.hp>0)victim.hp=Math.max(0,victim.hp-playerDamage);
 const playerPayload=playerPassed===0?"BLOCKED":playerPassed===playerActive?"COMPLETE":"PARTIAL";
 const enemyPayload=enemyPassed===0?"BLOCKED":enemyPassed===enemyActive?"COMPLETE":"PARTIAL";
 log("COLLISION: "+target.name+" ↔ "+e.name+" · Your PAYLOAD "+playerPayload+" ("+playerDamage+") / enemy "+enemyPayload+" ("+enemyDamage+").",playerPassed||enemyPassed?"warn":"bad");
 }else log(e.name+" delivers unopposed PAYLOAD to "+target.name+" ("+enemyDamage+" MEMORY).","bad");
 }
+party.filter(p=>p.pending&&!delivered.has(p.id)).forEach(p=>{const victim=enemies.find(e=>e.id===p.pending.target);if(victim&&victim.hp>0){victim.hp=Math.max(0,victim.hp-p.pending.power);log(p.name+" delivers unopposed PAYLOAD to "+victim.name+" ("+p.pending.power+" MEMORY).","good")}});
 party.forEach(p=>delete p.pending);
 if(alive(enemies).length===0){finish(true);return}if(alive(party).length===0){finish(false);return}
 round++;actionsDone.clear();selected=party.findIndex(p=>p.hp>0);makeIntents();$("status").textContent="New round — enemy intentions updated.";render()
 }
-function finish(win){finished=true;$("resultTitle").textContent=win?"Victory":"Connection lost";$("resultText").textContent=win?"All hostile packets disconnected. Your squad survived "+round+" round(s).":"Your squad ran out of MEMORY after "+round+" round(s)+"; $("overlay").classList.add("show")}
+function finish(win){finished=true;$("resultTitle").textContent=win?"Victory":"Connection lost";$("resultText").textContent=win?"All hostile packets disconnected. Your squad survived "+round+" round(s).":"Your squad ran out of MEMORY after "+round+" round(s)."; $("overlay").classList.add("show")}
 $("commit").onclick=sendAction;$("next").onclick=resolveRound;
 makeIntents();render();log("Encounter started. Enemy THREAD intentions are visible. Assign one THREAD to each companion.","good");
 })();
