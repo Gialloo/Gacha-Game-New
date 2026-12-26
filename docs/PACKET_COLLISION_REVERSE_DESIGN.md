@@ -276,3 +276,45 @@ References:
 - https://www.prydwen.gg/limbus-company/guides/combat-mechanics
 
 Do not mark the combat rebuild as complete until these missing systems are implemented and browser-tested at desktop and mobile widths, and the original `index.html` is confirmed unchanged.
+
+
+## 18. Combat implementation pass — 26 Dec 2026
+
+The integrated combat prototype and shared kernel have received a further implementation pass.
+
+### Implemented in code
+- BIT probability uses the inverse CORRUZIONE scale (0–100), mapped to the 5–95% range.
+- COLLISION resolves repeated power comparisons, cracks the losing side's BITs, and handles ordinary, Unbreakable, and Excision BIT state.
+- Unbreakable BITs that crack remain available for the post-hit retaliation at fixed Coin Power 1; Excision BITs can destroy them.
+- One-sided attacks resolve each remaining BIT in sequence, with cumulative coin power.
+- Damage is applied per BIT, including physical and affinity resistance inputs, shield absorption, and configured stagger thresholds.
+- Turn SPEED is rolled and ally/enemy actions now share one speed-sorted resolution queue.
+- The dashboard supports THREAD selection, target assignment, GUARD, EVADE, COUNTER and basic OFFSET handling.
+- EGO resource payment and Corruzione cost are wired into the action flow.
+- BIT payloads can attach data-driven status stacks; status tick effects are configurable rather than hardcoding unverified status behaviour.
+- The combat-page module is included in CI syntax checks.
+
+### Verification
+- The Node test suite covers probability bounds, speed ordering, COLLISION, ties, Unbreakable/Excision BITs, Guard shield, Evade checks, status stacking, EGO payment, and cumulative coin power.
+- CI also extracts and parses the browser module script and checks required UI controls.
+- This remains automated code verification, not a browser/device playtest.
+
+### Remaining blockers before claiming Limbus-level parity
+- Complete enemy targeting and multi-slot interception/retargeting, including part-based targeting and focused encounter rules.
+- Exact Guard/Evade/Counter/Offset timing edge cases and clashable defense variants.
+- Full Sanity/CORRUZIONE gain/loss triggers, Panic/Corrosion states, and EGO-specific corrosion behaviour.
+- Full status catalogue, per-status trigger/decay rules, and status-specific coin/damage modifiers.
+- Exact offense/defense level damage scaling, damage adders, crits, physical and affinity resistance tiers, and stagger recovery/threshold shifting.
+- Sin resonance, resource generation conditions, EGO costs and effects by skill.
+- Enemy multi-slot growth and encounter-specific skill-slot rules.
+- A real browser end-to-end pass on desktop and mobile, plus substantial original character art, poses, hit reactions, attack animation, EGO cinematics, and combat camera direction.
+
+The current implementation is therefore an expanded playable prototype and a much more testable base, not a finished Limbus-equivalent combat system. Do not mark the project complete until the blockers above are addressed and verified.
+
+Reference pages consulted:
+- https://limbuscompany.wiki.gg/wiki/Coins
+- https://limbuscompany.wiki.gg/wiki/Skills
+- https://limbuscompany.wiki.gg/wiki/Sanity
+- https://limbuscompany.wiki.gg/wiki/Combat
+- https://limbuscompany.wiki.gg/wiki/Stagger
+- https://www.prydwen.gg/limbus-company/guides/combat-mechanics
