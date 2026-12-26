@@ -394,3 +394,41 @@ References:
 - https://limbuscompany.wiki.gg/wiki/Sinking
 
 Status: expanded playable prototype; **NOT COMPLETE / NOT Limbus-level parity**.
+
+
+## 20. Per-coin damage formula pass — 26 Dec 2026
+
+The previous simplified damage calculation has been replaced with a source-derived static/dynamic modifier model. This is a material correction: Clash Power no longer gets incorrectly added to attack damage.
+
+### Implemented
+- Each BIT's final Coin Roll is used independently to calculate damage.
+- Static modifier components are added: physical damage-type resistance, Sin-affinity resistance, Offense/Defense Level advantage, Critical Hit modifier, and Clash Count (+3% per exchange).
+- Resistance conversion follows the nonlinear scale: x0 gives -50%; values below x1 use (x-1)/2; values at or above x1 use x-1, clamped to x0–x2.
+- Stagger replaces the physical resistance modifier with +1 / +1.5 / +2 for Stagger / Stagger+ / Stagger++.
+- Offense/Defense damage advantage uses (Offense Level - Defense Level) / (absolute difference + 25).
+- Critical hits have a +20% static modifier when a BIT is explicitly marked critical.
+- Static and dynamic modifiers multiply separately; final damage is floored and cannot fall below 1 or 5% of the Coin Roll.
+- Dynamic modifier and attack-adder hooks are exposed for later status/passive/skill effects.
+- A defender using Evade or Power Guard contributes that Defense Skill's Defense Level to the damage calculation.
+- Clash Power remains a separate mechanic: only the higher-Level skill receives +1 per 3 Level difference; this bonus does not increase Coin Roll damage.
+- A losing Power Guard subtracts its final power from the incoming Coin Roll before damage calculation.
+
+### Verification
+- 51 automated tests currently pass, including resistance conversion, Offense/Defense diminishing returns, Stagger multipliers, Clash Count, critical modifier, minimum damage, and browser combat initialization.
+- CI test run: https://github.com/Gialloo/Gacha-Game-New/actions/runs/52007372323
+- Pages deploy for combat commit `79eb92285695b30978d88531a20ffbf025aef27a` completed successfully: https://github.com/Gialloo/Gacha-Game-New/actions/runs/52007372336
+
+### Still incomplete
+- Dynamic modifier catalogue (all statuses, passives, gifts, skill conditionals).
+- Poise/critical chance generation, crit count, and all critical-specific modifiers.
+- Attack Adders / Attack HP Adders and skill-specific bonus damage.
+- Focused Encounter Part Defense Level, Part HP, Part destruction and part-specific resistances.
+- Full per-Identity damage and defense passives, and the complete enemy resistance/status data.
+- Observation Level remains intentionally omitted because the current reference formula reports it as zero in combat.
+
+Reference:
+- https://limbuscompany.wiki.gg/wiki/Damage_Formula
+- https://limbuscompany.wiki.gg/wiki/Damage
+- https://limbuscompany.wiki.gg/wiki/Defense_Level
+
+Status remains **NOT COMPLETE**. The static damage core is implemented; full dynamic combat parity and production QA are not.
