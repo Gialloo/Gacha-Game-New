@@ -318,3 +318,17 @@ export function calculateClashPowerModifier(attacker,defender,attackerThread,def
     (defenderThread.offenseLevel??defenderThread.defenseLevel??0);
   return Math.floor((attackerLevel-defenderLevel)/3);
 }
+
+export function raiseStaggerThreshold(target,amount) {
+  const thresholds=target.staggerThresholds??[];
+  if(!thresholds.length||amount<=0)return {raised:0,staggeredNow:false,thresholds:[...thresholds]};
+  const index=Math.min(target.staggerLevel??0,thresholds.length-1);
+  thresholds[index]=Math.min(target.maxHp??Infinity,thresholds[index]+amount);
+  thresholds.sort((a,b)=>b-a);
+  let staggeredNow=false;
+  if((target.shield??0)===0&&target.hp<=thresholds[index]&&!target.staggered){
+    target.staggerLevel=Math.max(target.staggerLevel??0,index+1);
+    target.staggered=true;target.staggerTurnsRemaining=2;staggeredNow=true;
+  }
+  return {raised:amount,staggeredNow,thresholds:[...thresholds]};
+}
