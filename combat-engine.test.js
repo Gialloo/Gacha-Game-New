@@ -247,11 +247,16 @@ test("Power Guard raises the next Stagger threshold and can immediately Stagger"
 test("Power Guard cannot raise a threshold above maximum HP",()=>{
   const target=createUnitState({id:"target",hp:100,maxHp:100,staggerThresholds:[90]});
   const result=raiseStaggerThreshold(target,50);
-  assert.deepEqual(result.thresholds,[100]);
+  assert.deepEqual(result.thresholds,[100]);assert.equal(result.raised,10);
 });
 test("Power Guard and Clash Counter are wired into the live combat page",()=>{
   const html=readFileSync(new URL("./combat.html",import.meta.url),"utf8");
   assert.match(html,/defenseAction\("POWER GUARD"\)/);
   assert.match(html,/defenseAction\("CLASH COUNTER"\)/);
   assert.match(html,/raiseStaggerThreshold/);
+});
+
+test("Clashable Counter uses its Offense Level rather than Defense Level",()=>{
+  const attacker={offense:30,defense:10},defender={offense:20,defense:40};
+  assert.equal(calculateClashPowerModifier(attacker,defender,{defense:"COUNTER"},{offenseLevel:0}),3);
 });
