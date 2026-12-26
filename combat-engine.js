@@ -360,10 +360,24 @@ export function calculateResonance(actions) {
   }
   return result;
 }
-export function calculateLevelPower(attacker,defender,thread,bonus=0) {
+export function calculateLevelPower(attacker,defender,thread,bonus=0,defenseBonus=0) {
   const attackLevel=(attacker.offense??0)+(thread.offenseLevel??0)+bonus;
-  const defenseLevel=(defender.defense??0)+(thread.defenseLevel??0);
-  return Math.floor((attackLevel-defenseLevel)/3);
+  const defenseLevel=(defender.defense??0)+(thread.defenseLevel??0)+defenseBonus;
+  return attackLevel-defenseLevel;
+}
+export function resistanceModifier(value=1) {
+  if(value<0)return -0.5;
+  if(value<1)return (value-1)/2;
+  return value-1;
+}
+export function calculateCoinDamage({coinRoll,physicalResistance=1,sinResistance=1,levelDifference=0,staggerLevel=0,clashCount=0,critical=false,staticModifier=0,dynamicModifier=0}) {
+  const physical=staggerLevel>0?staggerLevel*0.5+0.5:resistanceModifier(physicalResistance);
+  const sin=resistanceModifier(sinResistance);
+  const level=levelDifference/(Math.abs(levelDifference)+25);
+  const crit=critical?0.2:0;
+  const staticTotal=physical+sin+level+crit+(clashCount*0.03)+staticModifier;
+  const raw=coinRoll*(1+staticTotal)*(1+dynamicModifier);
+  return Math.max(1,Math.floor(Math.max(raw,coinRoll*0.05)));
 }
 
 export function calculateClashPowerModifier(attacker,defender,attackerThread,defenderThread,bonus=0) {
