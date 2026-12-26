@@ -113,8 +113,8 @@ else if(lastB>lastA){ac--;b.corruption=Math.max(0,b.corruption-3);a.corruption=M
 else{$("collisionResult").textContent="Equal Clash Power — no BIT is broken. Another exchange."; if(rounds>=12){ac--;bc--}}
 $("collisionProgress").style.width=(rounds/Math.max(sa.bits,sb.bits)*100)+"%";
 }
-const winner=ac>0?a:bc>0?b:null;
-log("COLLISION "+a.name+" ("+sa.name+") vs "+b.name+" ("+sb.name+"): "+(winner?winner.name+" wins with "+(winner===a?ac:bc)+" BIT remaining.":"Mutual packet collapse."),winner===a?"good":winner===b?"bad":"warn");
+const winner=bc===0?a:ac===0?b:null;
+log("COLLISION "+a.name+" ("+sa.name+") vs "+b.name+" ("+sb.name+"): "+(winner?winner.name+" wins with "+(winner===a?ac:bc)+" BIT remaining.":"The exchange ends unresolved; neither THREAD breaks."),winner===a?"good":winner===b?"bad":"warn");
 $("collisionResult").textContent=winner?winner.name+" wins — "+(winner===a?ac:bc)+" BIT remain.":"Both THREADs exhausted.";
 return {winner,remaining:winner===a?ac:winner===b?bc:0,rounds};
 }
@@ -146,7 +146,7 @@ enemies.filter(e=>e.hp>0).forEach(e=>{const actor=party.find(p=>p.id===e.intentT
 all.sort((x,y)=>y.speed-x.speed);
 for(const action of all){
 const actor=action.side==="ally"?party.find(u=>u.id===action.actor):enemies.find(u=>u.id===action.actor);
-if(!actor||actor.hp<=0)continue;
+if(!actor||actor.hp<=0||action._used)continue;
 const targetUnit=action.side==="ally"?enemies.find(u=>u.id===action.target):party.find(u=>u.id===action.target);
 if(!targetUnit||targetUnit.hp<=0)continue;
 const opposing=all.find(o=>o.side!==action.side&&o.actor===targetUnit.id&&o.target===actor.id&&o._used!==true);
