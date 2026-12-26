@@ -273,7 +273,7 @@ async function showCollision(a,d,result){
  $("clashView").classList.remove("open");
 }
 function attackDamage(attacker,target,thread,attack){
- const raw=attack.hits.reduce((sum,h)=>sum+h.power,0);
+ const raw=attack.hits.reduce((sum,h)=>sum+(h.finalPower??h.power),0);
  const levelMod=Math.floor(((attacker.offense??25)-(target.defense??25))/3);
  const final=Math.max(1,raw+levelMod);
  const result=applyDamage(target,final,thread.type);
