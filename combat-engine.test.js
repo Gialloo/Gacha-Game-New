@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   bitOneChance, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
-  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion, calculateCoinDamage, resistanceModifier, calculateLevelPower
+  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion, calculateCoinDamage, resistanceModifier, calculateLevelPower, payEgoCostUnstable
 } from "./combat-engine.js";
 
 test("CORRUZIONE is the inverse Sanity scale and clamps BIT=1 odds",()=>{
@@ -75,7 +75,7 @@ test("combat page module parses and exposes required interaction controls",()=>{
   assert.ok(source,"module script exists");
   const executable=source.split("\n").filter(line=>!line.startsWith("import ")).join("\n");
   assert.doesNotThrow(()=>new Function(executable));
-  for(const id of ["enemyField","allyField","dashboard","skillList","targetList","guardBtn","powerGuardBtn","evadeBtn","counterBtn","clashCounterBtn","commitBtn","clashView"])
+  for(const id of ["enemyField","allyField","dashboard","skillList","targetList","guardBtn","powerGuardBtn","evadeBtn","counterBtn","clashCounterBtn","overclockBtn","commitBtn","clashView"])
     assert.match(html,new RegExp('id="'+id+'"'));
 });
 
@@ -358,4 +358,22 @@ test("EGO use that reaches -45 SP can still force full Corrosion next Turn Start
   applyEgoCorruzioneCost(unit,ego);
   assert.equal(rollEgoCorrosion(unit,ego,()=>0).corroded,true);
   assert.equal(resolveTurnMentalState(unit),"CORROSION");
+});
+
+test("Unstable Overclock spends 1.5x EGO resources into a negative pool",()=>{
+  const pool={LUMEN:1};
+  payEgoCostUnstable(pool,{LUMEN:3});
+  assert.equal(pool.LUMEN,-2);
+});
+test("Stable Overclock does not roll an additional Corrosion chance",()=>{
+  const ego={ego:true,overclock:true,corrosionThread:{id:"corrosion"}};
+  const unit=createUnitState({id:"u",corruzione:100});
+  assert.equal(rollEgoCorrosion(unit,ego,()=>0).corroded,false);
+});
+test("combat page exposes the Overclock selection control and stable/unstable paths",()=>{
+  const html=readFileSync(new URL("./combat.html",import.meta.url),"utf8");
+  assert.match(html,/id="overclockBtn"/);
+  assert.match(html,/unstableOverclock/);
+  assert.match(html,/payEgoCostUnstable/);
+  assert.match(html,/targetMode:stable\?"CONTROLLED":"INDISCRIMINATE"/);
 });
