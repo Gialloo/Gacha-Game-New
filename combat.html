@@ -361,7 +361,8 @@ async function resolveAction(action){
   log("<b>OFFSET</b> · "+actor.name+" and "+target.name+" cancel their paired actions.");
   return;
  }
- const needsEgoPayment=action.thread.ego&&(!action.thread.corrosion||action.thread.unstableOverclock);\n if(needsEgoPayment&&!action.thread.unstableOverclock&&!canPayEgoCost(resources,action.thread.cost)){
+ const needsEgoPayment=action.thread.ego&&(!action.thread.corrosion||action.thread.unstableOverclock);
+ if(needsEgoPayment&&!action.thread.unstableOverclock&&!canPayEgoCost(resources,action.thread.cost)){
   log("EGO cancelled: insufficient affinity resources.");action.resolved=true;return;
  }
  if(needsEgoPayment){if(action.thread.unstableOverclock)payEgoCostUnstable(resources,action.thread.cost);else payEgoCost(resources,action.thread.cost);}
