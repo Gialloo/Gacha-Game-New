@@ -169,7 +169,7 @@ export function triggerOnHitStatuses(target,context={}) {
       status.count=Math.max(0,status.count-1);
       events.push({id,corruzione:target.corruzione});
     } else if(status.onHitDamage>0&&status.count>0) {
-      const result=applyDamage(target,status.onHitDamage,status.damageType??"BLUNT",status.affinity??null);
+      const result=applyDamage(target,status.onHitDamage,"TRUE",null,{ignoreResistances:true});
       status.count=Math.max(0,status.count-(status.onHitDecay??1));
       events.push({id,result});
     }
@@ -183,10 +183,10 @@ export function tickStatuses(target,timing) {
     if((status.timing??"TURN_END")!==timing)continue;
     if(id==="BURN") {
       const damage=Math.max(0,status.potency??0);
-      const result=applyDamage(target,damage,status.damageType??"BLUNT",status.affinity??null);
+      const result=applyDamage(target,damage,"TRUE",null,{ignoreResistances:true});
       events.push({id,result});
     } else if(status.turnEndDamage>0) {
-      const result=applyDamage(target,status.turnEndDamage,status.damageType??"BLUNT",status.affinity??null);
+      const result=applyDamage(target,status.turnEndDamage,"TRUE",null,{ignoreResistances:true});
       events.push({id,result});
     }
     status.count=Math.max(0,status.count-(status.decay??1));
