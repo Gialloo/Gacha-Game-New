@@ -109,7 +109,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
  </div>
 </div>
 <script type="module">
-import { bitOneChance, resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, useEgo } from "./combat-engine.js";
+import { bitOneChance, resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, useEgo, addStatus, recoverStagger } from "./combat-engine.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const party=[
@@ -284,7 +284,7 @@ async function resolveAction(action){
  const target=unitById(action.targetId);
  const enemyAction=enemyPlan.find(a=>a.targetId===actor.id&&unitById(a.unitId)?.hp>0&&!a.resolved);
  if(action.thread.ego){if(!canPayEgoCost(resources,action.thread.cost))return;useEgo(actor,resources,action.thread)}
- generateAffinityResource(resources,action.thread.affinity,1);
+ if(!action.thread.ego)generateAffinityResource(resources,action.thread.affinity,1);
  if(action.thread.defense==="GUARD"){const r=resolveGuard(actor,action.thread,random);log(actor.name+" gains "+r.shieldGained+" Shield.");action.resolved=true;return}\n if(action.thread.defense==="EVADE"){actor.pendingEvade=action.thread;log(actor.name+" prepares EVADE.");action.resolved=true;return}\n if(action.thread.defense==="COUNTER"){actor.pendingCounter=action.thread;log(actor.name+" prepares COUNTER.");action.resolved=true;return}
  if(target&&target.hp>0&&enemyAction){
   const defender=unitById(enemyAction.unitId);
@@ -329,7 +329,7 @@ async function commitTurn(){
   target.pendingCounter=null;
  }action.resolved=true}}
  if(!alive(enemies).length||!alive(party).length){phase="COMPLETE";$("phaseTitle").textContent=alive(enemies).length?"Defeat":"Victory";$("phaseHint").textContent="Encounter complete. Refresh to restart.";log("<b>ENCOUNTER COMPLETE</b>");render();return}
- turn++;beginTurn();
+ for(const u of [...party,...enemies])if(u.staggered)recoverStagger(u);\n turn++;beginTurn();
 }
 function bind(){
  $("dashboard").addEventListener("click",e=>{const b=e.target.closest("[data-slot]");if(b)chooseSlot(b.dataset.slot)});
