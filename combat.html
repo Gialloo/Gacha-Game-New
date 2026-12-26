@@ -412,13 +412,15 @@ async function resolveAction(action){
   }else if(result.winner==="ATTACKER"&&result.survivingAttack){
    const hitTarget=action.thread.corrosion?unitById(action.targetId):defender;
    if(hitTarget&&hitTarget.hp>0){
-    const hit=attackDamage(actor,hitTarget,action.thread,{...result.survivingAttack,levelBonus:actorDamageLevel,powerReduction:guardOnDefender?guardPower:0,defenseLevelBonus:guardOnDefender?(opposingAction.thread.defenseLevel??0):0,clashCount:result.exchanges.length});
+    const levelForTarget=action.thread.corrosion?calculateLevelPower(actor,hitTarget,action.thread,actorBonus,hitTarget.pendingEvade?.thread.defenseLevel??0):actorDamageLevel;
+    const hit=attackDamage(actor,hitTarget,action.thread,{...result.survivingAttack,levelBonus:levelForTarget,powerReduction:guardOnDefender?guardPower:0,defenseLevelBonus:guardOnDefender?(opposingAction.thread.defenseLevel??0):0,clashCount:result.exchanges.length});
     log("<b>"+actor.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+hitTarget.name+(hit.staggered?" · STAGGER!":"")+".");
    }
   }else if(result.winner==="DEFENDER"&&result.survivingAttack){
    const hitTarget=opposingAction.thread.corrosion?unitById(opposingAction.targetId):actor;
    if(hitTarget&&hitTarget.hp>0){
-    const hit=attackDamage(defender,hitTarget,opposingAction.thread,{...result.survivingAttack,levelBonus:defenderDamageLevel,powerReduction:guardOnAttacker?guardPower:0,defenseLevelBonus:guardOnAttacker?(action.thread.defenseLevel??0):0,clashCount:result.exchanges.length});
+    const levelForTarget=opposingAction.thread.corrosion?calculateLevelPower(defender,hitTarget,opposingAction.thread,defenderBonus,hitTarget.pendingEvade?.thread.defenseLevel??0):defenderDamageLevel;
+    const hit=attackDamage(defender,hitTarget,opposingAction.thread,{...result.survivingAttack,levelBonus:levelForTarget,powerReduction:guardOnAttacker?guardPower:0,defenseLevelBonus:guardOnAttacker?(action.thread.defenseLevel??0):0,clashCount:result.exchanges.length});
     log("<b>"+defender.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+hitTarget.name+(hit.staggered?" · STAGGER!":"")+".");
    }
   }else log("COLLISION ended without a winner.");
