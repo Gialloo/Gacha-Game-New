@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
   <div id="skillList" class="skill-list"></div>
   <div class="eyebrow" style="margin-top:12px">Target / interception</div>
   <div id="targetList" class="targets"></div>
-  <div class="actions"><button id="guardBtn" class="btn secondary">Guard</button><button id="evadeBtn" class="btn secondary">Evade</button><button id="counterBtn" class="btn secondary">Counter</button><button id="commitBtn" class="btn primary">Commit turn</button></div>
+  <div class="actions"><button id="guardBtn" class="btn secondary">Guard</button><button id="powerGuardBtn" class="btn secondary">Power Guard</button><button id="evadeBtn" class="btn secondary">Evade</button><button id="counterBtn" class="btn secondary">Counter</button><button id="clashCounterBtn" class="btn secondary">Clash Counter</button><button id="commitBtn" class="btn primary">Commit turn</button></div>
   <div class="actions"><button id="undoBtn" class="btn secondary">Undo slot</button><button id="resetBtn" class="btn secondary">Reset plan</button></div>
   <div id="selectionHint" style="font-size:8px;color:#b6aaab;margin-top:7px">Choose a slot on the dashboard.</div>
  </section>
@@ -109,7 +109,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
  </div>
 </div>
 <script type="module">
-import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateClashPowerModifier, shouldOffset } from "./combat-engine.js";
+import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateClashPowerModifier, shouldOffset } from "./combat-engine.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const party=[
@@ -197,7 +197,7 @@ function render(){
  $("phaseHint").textContent=phase==="PLANNING"?"Assign a THREAD to every available slot. Select a target, then commit.":"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
  renderField();renderDashboard();renderSkills();renderTargets();renderResources();
  $("commitBtn").disabled=phase!=="PLANNING"||plan.length<party.filter(u=>u.hp>0).length;
- $("guardBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("evadeBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("counterBtn").disabled=phase!=="PLANNING"||!selectedSlot;
+ $("guardBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("powerGuardBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("evadeBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("counterBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("clashCounterBtn").disabled=phase!=="PLANNING"||!selectedSlot;
  $("undoBtn").disabled=phase!=="PLANNING"||!selectedSlot||!selectedAction();
  $("resetBtn").disabled=phase!=="PLANNING";
 }
@@ -249,7 +249,10 @@ function defenseAction(type="GUARD"){
  const s=u.slots.find(s=>s.id===selectedSlot.slotId);
  const idx=plan.findIndex(a=>a.slotId===s.id);if(idx>=0)plan.splice(idx,1);
  const incoming=enemyPlan.find(a=>a.targetId===u.id&&!a.resolved);
- plan.push({unitId:u.id,slotId:s.id,slotIndex:s.index,speed:u.speed+(s.speedModifier??0),thread:{id:"def-"+type.toLowerCase(),name:type,rank:"DEF",type:"DEFENSE",basePower:type==="GUARD"?4:5,bits:[{coinPower:2}],defense:type,affinity:null},targetId:incoming?.unitId??null,targetSlotId:incoming?.slotId??null,targetName:incoming?.targetName??"Self",resolved:false});
+ const defense=type.includes("GUARD")?"GUARD":type.includes("COUNTER")?"COUNTER":type;
+ const clashable=type==="POWER GUARD"||type==="CLASH COUNTER";
+ const thread={id:"def-"+type.toLowerCase().replaceAll(" ","-"),name:type,rank:"DEF",type:"DEFENSE",basePower:defense==="GUARD"?4:5,bits:[{coinPower:2}],defense,clashable,affinity:null};
+ plan.push({unitId:u.id,slotId:s.id,slotIndex:s.index,speed:u.speed+(s.speedModifier??0),thread,targetId:incoming?.unitId??null,targetSlotId:incoming?.slotId??null,targetName:incoming?.targetName??"Self",resolved:false});
  log("<b>"+u.name+"</b> prepared "+type+".");
  render();
 }
@@ -418,7 +421,7 @@ function bind(){
  $("skillList").addEventListener("click",e=>{const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
  $("targetList").addEventListener("click",e=>{const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;renderTargets();assignThread()}});
  $("allyField").addEventListener("click",e=>{const f=e.target.closest("[data-unit]");if(f){const u=party.find(x=>x.id===f.dataset.unit);if(u?.slots[0])chooseSlot(u.slots[0].id)}});
- $("guardBtn").onclick=()=>defenseAction("GUARD");$("evadeBtn").onclick=()=>defenseAction("EVADE");$("counterBtn").onclick=()=>defenseAction("COUNTER");$("commitBtn").onclick=commitTurn;$("undoBtn").onclick=undo;$("resetBtn").onclick=resetPlan;
+ $("guardBtn").onclick=()=>defenseAction("GUARD");$("powerGuardBtn").onclick=()=>defenseAction("POWER GUARD");$("evadeBtn").onclick=()=>defenseAction("EVADE");$("counterBtn").onclick=()=>defenseAction("COUNTER");$("clashCounterBtn").onclick=()=>defenseAction("CLASH COUNTER");$("commitBtn").onclick=commitTurn;$("undoBtn").onclick=undo;$("resetBtn").onclick=resetPlan;
  $("clashNext").onclick=()=>{$("clashView").classList.remove("open")};
 }
 bind();beginTurn();log("Encounter loaded. Select a dashboard slot to plan your first THREAD.");
