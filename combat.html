@@ -247,7 +247,8 @@ function defenseAction(){
  const u=unitById(selectedSlot.unitId);
  const s=u.slots.find(s=>s.id===selectedSlot.slotId);
  const idx=plan.findIndex(a=>a.slotId===s.id);if(idx>=0)plan.splice(idx,1);
- plan.push({unitId:u.id,slotId:s.id,thread:{id:"def-"+type.toLowerCase(),name:type,rank:"DEF",type:"DEFENSE",basePower:type==="GUARD"?4:5,bits:[{coinPower:2}],defense:type,affinity:null},targetId:null,targetName:"Self"});
+ const incoming=enemyPlan.find(a=>a.targetId===u.id&&!a.resolved);
+ plan.push({unitId:u.id,slotId:s.id,thread:{id:"def-"+type.toLowerCase(),name:type,rank:"DEF",type:"DEFENSE",basePower:type==="GUARD"?4:5,bits:[{coinPower:2}],defense:type,affinity:null},targetId:incoming?.unitId??null,targetName:incoming?.targetName??"Self"});
  log("<b>"+u.name+"</b> prepared "+type+".");
  render();
 }
@@ -284,12 +285,13 @@ async function resolveAction(action){
  const target=unitById(action.targetId);
  const opposingPlan=enemies.includes(actor)?plan:enemyPlan;
  const opposingAction=opposingPlan.find(a=>a.unitId===target?.id&&a.targetId===actor.id&&unitById(a.unitId)?.hp>0&&!a.resolved);
+ if(opposingAction&&(["GUARD","EVADE"].includes(action.thread.defense)||["GUARD","EVADE"].includes(opposingAction.thread.defense))){action.resolved=true;opposingAction.resolved=true;log("<b>OFFSET</b> · "+actor.name+" and "+target.name+" cancel their paired actions.");return;}
  if(action.thread.ego){if(!canPayEgoCost(resources,action.thread.cost))return;useEgo(actor,resources,action.thread)}
  if(!action.thread.ego&&!enemies.includes(actor))generateAffinityResource(resources,action.thread.affinity,1);
  if(action.thread.defense==="GUARD"){const r=resolveGuard(actor,action.thread,random);log(actor.name+" gains "+r.shieldGained+" Shield.");action.resolved=true;return}
  if(action.thread.defense==="EVADE"){actor.pendingEvade=action.thread;log(actor.name+" prepares EVADE.");action.resolved=true;return}
  if(action.thread.defense==="COUNTER"){actor.pendingCounter=action.thread;log(actor.name+" prepares COUNTER.");action.resolved=true;return}
- if(target&&target.hp>0&&opposingAction){
+ if(target&&target.hp>0&&opposingAction&&opposingAction.thread.defense!=="COUNTER"){
   const defender=target;
   const result=resolveCollision({attacker:actor,defender,attackerThread:action.thread,defenderThread:opposingAction.thread,random});
   await showCollision(actor,defender,result);
