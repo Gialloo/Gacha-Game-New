@@ -109,7 +109,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
  </div>
 </div>
 <script type="module">
-import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateClashPowerModifier, shouldOffset } from "./combat-engine.js";
+import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateClashPowerModifier, shouldOffset } from "./combat-engine.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const party=[
@@ -165,7 +165,7 @@ function renderField(){
 }
 function fighterHTML(u,ally){
  const dead=u.hp<=0,selected=selectedSlot&&selectedSlot.unitId===u.id;
- const pct=Math.max(0,u.hp/u.maxHp*100),tags=[u.staggered?"STAGGER "+u.staggerLevel:"","CORR "+u.corruzione,...Object.entries(u.statuses??{}).map(([id,s])=>id+" "+s.potency+"/"+s.count)].filter(Boolean).join(" · ");
+ const pct=Math.max(0,u.hp/u.maxHp*100),tags=[u.staggered?"STAGGER "+u.staggerLevel:"",u.panicked?"PANIC":u.lowMorale?"LOW MORALE":"", "CORR "+u.corruzione,...Object.entries(u.statuses??{}).map(([id,s])=>id+" "+s.potency+"/"+s.count)].filter(Boolean).join(" · ");
  const thresholdMarks=(u.staggerThresholds??[]).map(v=>'<i style="left:'+Math.max(0,Math.min(100,v/u.maxHp*100))+'%"></i>').join("");
  const intents=(ally?plan:enemyPlan).filter(a=>a.unitId===u.id);
  return '<div class="fighter '+(ally?"ally ":"")+(dead?"dead ":"")+(selected?"selected":"")+'" data-unit="'+u.id+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name">'+u.name+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold">'+thresholdMarks+'</div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent">'+(intents.length?intents.map(a=>a.thread.name+(a.targetId?" → "+(unitById(a.targetId)?.name??"—"):"")).join(" / "):"")+'</div><div class="fighter-tags">'+tags+'</div></div></div>';
@@ -235,7 +235,7 @@ function makeEnemyPlan(){
 }
 function beginTurn(){
  const all=rollTurnSpeeds([...party,...enemies],random);
- all.forEach(x=>{const u=unitById(x.unitId);u.speed=x.speed});
+ all.forEach(x=>{const u=unitById(x.unitId);u.speed=x.speed});\n for(const u of [...party,...enemies]){const mental=resolveTurnMentalState(u);if(mental==="PANIC")log("<b>"+u.name+"</b> PANICS and cannot act this turn.");else if(mental==="PANIC_RECOVERED")log(u.name+" recovers from PANIC.");else if(mental==="LOW_MORALE")log(u.name+" enters LOW MORALE.");}
  party.forEach(u=>{if(u.hp>0&&u.slots.length===0)u.slots.push({id:u.id+"-slot-1",index:0})});
  enemies.forEach(u=>{if(u.hp>0&&u.slots.length===0)u.slots.push({id:u.id+"-slot-1",index:0})});
  if(turn>1){growGeneralEncounterSlots(party,turn-1,{maxTotal:12,maxPerUnit:3});growEnemySlots(enemies,{maxPerUnit:2})}
@@ -293,7 +293,7 @@ function attackDamage(attacker,target,thread,attack){
 }
 async function resolveAction(action){
  const actor=unitById(action.unitId);
- if(action.resolved||!actor||actor.hp<=0||actor.staggered){action.resolved=true;return;}
+ if(action.resolved||!actor||actor.hp<=0||actor.staggered||actor.panicked){action.resolved=true;return;}
  const opponents=enemies.includes(actor)?party:enemies;
  const plannedTargetId=action.targetId;
  const target=recheckTarget(action,opponents,[...plan,...enemyPlan]);
