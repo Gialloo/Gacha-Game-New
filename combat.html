@@ -97,7 +97,7 @@ $("phase").textContent=phase==="plan"?"Assign your THREADs":phase==="resolve"?"R
 $("phaseHint").textContent=phase==="plan"?"Select one THREAD and a target for each available companion.":phase==="resolve"?"The queued actions resolve in SPEED order.":"Watch the BIT results.";
 $("status").textContent=queue.length+" / "+alive(party).length+" actions queued.";
 }
-function queueAction(){const actor=party[selected],skill=actor.skills.find(s=>s.id===selection);if(!skill||!target)return;spend(skill);queue.push({actor:actor.id,skill,target, speed:actor.speedRoll});resources[skill.aff]++;selection=null;target=null;const next=party.findIndex((u,i)=>u.hp>0&&!u.skipAction&&!queue.some(q=>q.actor===u.id));if(next>=0)selected=next;if(queue.length>=alive(party).filter(u=>!u.skipAction).length)phase="resolve";render()}
+function queueAction(){const actor=party[selected],skill=actor.skills.find(s=>s.id===selection);if(!skill||!target)return;spend(skill);if(skill.ego)actor.corruption=Math.min(100,actor.corruption+20);const corroded=!!skill.ego&&actor.corruption>=80&&Math.random()<clamp((actor.corruption-75)/25,0,1);const finalTarget=corroded?(alive(party).find(u=>u.id!==actor.id)?.id||actor.id):target;queue.push({actor:actor.id,skill,target:finalTarget,speed:actor.speedRoll,corroded});if(corroded)log(actor.name+" suffers EGO CORROSION — its EGO turns against an ally.","bad");resources[skill.aff]++;selection=null;target=null;const next=party.findIndex((u,i)=>u.hp>0&&!u.skipAction&&!queue.some(q=>q.actor===u.id));if(next>=0)selected=next;if(queue.length>=alive(party).filter(u=>!u.skipAction).length)phase="resolve";render()}
 function prepareTurn(){queue=[];enemyQueue=[];party.forEach(u=>{u.speedRoll=rand(...u.speed);u.skipAction=!!u.staggered});enemies.forEach(e=>{e.speedRoll=rand(...e.speed);e.skipAction=!!e.staggered;e.intent=e.skills[rand(0,e.skills.length-1)];e.intentTarget=alive(party)[rand(0,alive(party).length-1)]?.id||null});selected=party.findIndex(u=>u.hp>0&&!u.skipAction);if(selected<0)selected=party.findIndex(u=>u.hp>0);phase=party.some(u=>u.hp>0&&!u.skipAction)?"plan":"resolve";render()}
 function clash(a,b,sa,sb){
 let ac=sa.bits,bc=sb.bits,rounds=0,lastA=0,lastB=0;
@@ -113,7 +113,7 @@ else if(lastB>lastA){ac--;b.corruption=Math.max(0,b.corruption-3);a.corruption=M
 else{$("collisionResult").textContent="Equal Clash Power — no BIT is broken. Another exchange."; if(rounds>=12){ac--;bc--}}
 $("collisionProgress").style.width=(rounds/Math.max(sa.bits,sb.bits)*100)+"%";
 }
-const winner=bc===0?a:ac===0?b:null;
+const winner=ac===0&&bc===0?null:bc===0?a:ac===0?b:null;
 log("COLLISION "+a.name+" ("+sa.name+") vs "+b.name+" ("+sb.name+"): "+(winner?winner.name+" wins with "+(winner===a?ac:bc)+" BIT remaining.":"The exchange ends unresolved; neither THREAD breaks."),winner===a?"good":winner===b?"bad":"warn");
 $("collisionResult").textContent=winner?winner.name+" wins — "+(winner===a?ac:bc)+" BIT remain.":"Both THREADs exhausted.";
 return {winner,remaining:winner===a?ac:winner===b?bc:0,rounds};
@@ -147,9 +147,9 @@ all.sort((x,y)=>y.speed-x.speed);
 for(const action of all){
 const actor=action.side==="ally"?party.find(u=>u.id===action.actor):enemies.find(u=>u.id===action.actor);
 if(!actor||actor.hp<=0||actor.skipAction||action._used)continue;
-const targetUnit=action.side==="ally"?enemies.find(u=>u.id===action.target):party.find(u=>u.id===action.target);
+const targetUnit=action.side==="ally"?(action.corroded?party.find(u=>u.id===action.target):enemies.find(u=>u.id===action.target)):party.find(u=>u.id===action.target);
 if(!targetUnit||targetUnit.hp<=0)continue;
-const opposing=all.find(o=>o.side!==action.side&&o.actor===targetUnit.id&&o.target===actor.id&&o._used!==true);
+const opposing=action.corroded?null:all.find(o=>o.side!==action.side&&o.actor===targetUnit.id&&o.target===actor.id&&o._used!==true);
 if(opposing){
 action._used=true;opposing._used=true;
 const foe=action.side==="ally"?enemies.find(u=>u.id===opposing.actor):party.find(u=>u.id===opposing.actor);
