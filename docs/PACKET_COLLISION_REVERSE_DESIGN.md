@@ -364,7 +364,7 @@ This pass moves the prototype closer to the requested Limbus-style encounter flo
 **Resonance and regression coverage**
 - Standard and Absolute Resonance are calculated from the selected skill sequence and feed the prototype's Offense Level bonus.
 - CI tests cover collision, Unbreakable/Excision, defensive actions, target rechecks, multi-slot growth, resonance, EGO timing/corrosion, status triggers, stagger thresholds/duration, Panic and the browser module's initialization.
-- The current test file contains 46 automated tests. The CI run for commit `6e309b83487f3e8e0aba2b710d81ab7bd314285a` completed successfully.
+- At this checkpoint the test file contained 46 automated tests; section 20 records the current 51-test suite. The CI run for commit `6e309b83487f3e8e0aba2b710d81ab7bd314285a` completed successfully.
 
 ### Remaining blockers — do not mark complete
 
