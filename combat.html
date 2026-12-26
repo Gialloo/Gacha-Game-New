@@ -41,19 +41,19 @@
 (()=>{
 const AFF=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const party=[
-{id:"luna",name:"Luna",emoji:"🦊",role:"Compiler",hp:130,max:130,corruption:8,stagger:75,aff:"LUMEN",speed:[3,7],skills:[
+{id:"luna",name:"Luna",emoji:"🦊",role:"Compiler",hp:130,max:130,corruption:50,stagger:75,aff:"LUMEN",speed:[3,7],skills:[
 {id:"s1",name:"Star Needle",type:"Pierce",base:4,coin:3,bits:1,aff:"LUMEN",effect:"On hit: 3 Rupture"},
 {id:"s2",name:"Orbit Break",type:"Slash",base:3,coin:2,bits:2,aff:"EMBER",effect:"On hit: 2 Burn"},
 {id:"s3",name:"Nova Cascade",type:"Blunt",base:2,coin:3,bits:3,aff:"PRISM",effect:"On hit: bonus damage"},
 {id:"ego",name:"Astral Overwrite",type:"EGO",base:7,coin:5,bits:3,aff:"LUMEN",cost:{LUMEN:2,PRISM:1},ego:true,effect:"Heavy hit · 5 Stagger damage"}
 ]},
-{id:"mira",name:"Mira",emoji:"🦋",role:"Glitch Weaver",hp:112,max:112,corruption:15,stagger:65,aff:"TIDE",speed:[4,8],skills:[
+{id:"mira",name:"Mira",emoji:"🦋",role:"Glitch Weaver",hp:112,max:112,corruption:50,stagger:65,aff:"TIDE",speed:[4,8],skills:[
 {id:"s1",name:"Glass Thread",type:"Pierce",base:4,coin:2,bits:1,aff:"TIDE",effect:"On hit: 2 Sinking"},
 {id:"s2",name:"Folded Horizon",type:"Slash",base:3,coin:3,bits:2,aff:"GROVE",effect:"On hit: 2 Rupture"},
 {id:"s3",name:"Dream Fracture",type:"Blunt",base:2,coin:3,bits:3,aff:"UMBRA",effect:"On hit: 3 Sinking"},
 {id:"ego",name:"Blue Hour",type:"EGO",base:6,coin:5,bits:3,aff:"TIDE",cost:{TIDE:2,UMBRA:1},ego:true,effect:"Heavy hit · lower Corruption"}
 ]},
-{id:"pippin",name:"Pippin",emoji:"🐸",role:"Firewall",hp:150,max:150,corruption:3,stagger:90,aff:"GROVE",speed:[2,6],skills:[
+{id:"pippin",name:"Pippin",emoji:"🐸",role:"Firewall",hp:150,max:150,corruption:50,stagger:90,aff:"GROVE",speed:[2,6],skills:[
 {id:"s1",name:"Shield Bash",type:"Blunt",base:5,coin:2,bits:1,aff:"GROVE",effect:"On hit: 3 Tremor"},
 {id:"s2",name:"Iron Reboot",type:"Slash",base:4,coin:2,bits:2,aff:"EMBER",effect:"On hit: 2 Burn"},
 {id:"s3",name:"Fortress Crash",type:"Blunt",base:3,coin:3,bits:3,aff:"GROVE",effect:"On hit: 5 Tremor"},
@@ -61,9 +61,9 @@ const party=[
 ]}
 ];
 const enemies=[
-{id:"drone",name:"Null Drone",emoji:"🤖",hp:115,max:115,corruption:0,stagger:65,speed:[2,6],skills:[{name:"Null Pulse",base:4,coin:2,bits:2,aff:"UMBRA",effect:"2 Sinking"},{name:"Static Bite",base:3,coin:3,bits:3,aff:"EMBER",effect:"2 Burn"}]},
-{id:"wisp",name:"Packet Wisp",emoji:"👾",hp:95,max:95,corruption:0,stagger:55,speed:[4,8],skills:[{name:"Echo Needle",base:4,coin:2,bits:2,aff:"TIDE",effect:"2 Rupture"},{name:"Lost Signal",base:3,coin:3,bits:3,aff:"UMBRA",effect:"3 Sinking"}]},
-{id:"kernel",name:"Broken Kernel",emoji:"🧿",hp:160,max:160,corruption:0,stagger:85,speed:[1,5],skills:[{name:"Kernel Slam",base:5,coin:2,bits:2,aff:"GROVE",effect:"3 Tremor"},{name:"Overheat",base:3,coin:3,bits:3,aff:"EMBER",effect:"3 Burn"}]}
+{id:"drone",name:"Null Drone",emoji:"🤖",hp:115,max:115,corruption:50,stagger:65,speed:[2,6],skills:[{name:"Null Pulse",base:4,coin:2,bits:2,aff:"UMBRA",effect:"2 Sinking"},{name:"Static Bite",base:3,coin:3,bits:3,aff:"EMBER",effect:"2 Burn"}]},
+{id:"wisp",name:"Packet Wisp",emoji:"👾",hp:95,max:95,corruption:50,stagger:55,speed:[4,8],skills:[{name:"Echo Needle",base:4,coin:2,bits:2,aff:"TIDE",effect:"2 Rupture"},{name:"Lost Signal",base:3,coin:3,bits:3,aff:"UMBRA",effect:"3 Sinking"}]},
+{id:"kernel",name:"Broken Kernel",emoji:"🧿",hp:160,max:160,corruption:50,stagger:85,speed:[1,5],skills:[{name:"Kernel Slam",base:5,coin:2,bits:2,aff:"GROVE",effect:"3 Tremor"},{name:"Overheat",base:3,coin:3,bits:3,aff:"EMBER",effect:"3 Burn"}]}
 ];
 const resources=Object.fromEntries(AFF.map(x=>[x,0]));
 const $=id=>document.getElementById(id), alive=a=>a.filter(x=>x.hp>0);
@@ -83,10 +83,10 @@ $("turn").textContent=turn;
 $("enemies").innerHTML=enemies.map(e=>'<div class="unit '+(e.hp<=0?"dead":"")+'"><div class="unit-top"><span class="emoji">'+e.emoji+'</span><span class="unit-name">'+e.name+'</span></div>'+bar(e)+'<div class="intent">'+(e.hp>0?(e.intent?e.intent.name:"Preparing THREAD"):"Disconnected")+'</div><div class="stats"><span>POWER '+(e.intent?e.intent.base:"—")+'</span><span>BIT '+(e.intent?e.intent.bits:"—")+'</span></div><div class="tagrow">'+(e.hp>0?'<span class="tag">SPEED '+e.speedRoll+'</span>':'')+(e.staggered?'<span class="tag stagger">STAGGERED</span>':'')+'</div><div class="sub">'+statusText(e)+'</div></div>').join("");
 $("party").innerHTML=party.map((u,i)=>'<div class="unit '+(u.hp<=0?"dead ":"")+(i===selected?"active":"")+'"><div class="unit-top"><span class="emoji">'+u.emoji+'</span><span class="unit-name">'+u.name+'</span></div>'+bar(u)+'<div class="stats"><span>CORRUPTION '+u.corruption+'</span><span>'+Math.round(pct(u))+'% BIT=1</span></div><div class="bar corruption"><span style="width:'+u.corruption+'%"></span></div><div class="tagrow"><span class="tag">SPEED '+u.speedRoll+'</span>'+(u.staggered?'<span class="tag stagger">STAGGERED</span>':'')+'</div><div class="sub">'+statusText(u)+'</div></div>').join("");
 $("resources").innerHTML=AFF.map(a=>'<span class="resource">'+a+' <b>'+resources[a]+'</b></span>').join("");
-$("unitSelect").innerHTML=party.map((u,i)=>'<button class="btn '+(i===selected?"primary":"")+'" data-unit="'+i+'" '+(u.hp<=0||u.staggered||queue.some(q=>q.actor===u.id)?"disabled":"")+'>'+u.emoji+' '+u.name+'</button>').join("");
+$("unitSelect").innerHTML=party.map((u,i)=>'<button class="btn '+(i===selected?"primary":"")+'" data-unit="'+i+'" '+(u.hp<=0||u.skipAction||queue.some(q=>q.actor===u.id)?"disabled":"")+'>'+u.emoji+' '+u.name+'</button>').join("");
 document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{selected=+b.dataset.unit;selection=null;target=null;render()});
 const actor=party[selected];$("actorName").textContent=actor.name;
-$("skills").innerHTML=actor.skills.map(s=>'<button class="skill '+(selection===s.id?"selected":"")+'" data-skill="'+s.id+'" '+(phase!=="plan"||actor.hp<=0||actor.staggered||queue.some(q=>q.actor===actor.id)||!costOK(s)?"disabled":"")+'><b>'+s.name+(s.ego?" · EGO":"")+'</b><small>'+s.type+' · POWER '+s.base+' · BIT '+s.bits+' · Coin POWER +'+s.coin+' · '+s.aff+'</small><small>'+s.effect+(s.cost?" · Cost "+Object.entries(s.cost).map(([k,v])=>v+" "+k).join(", "):"")+'</small></button>').join("");
+$("skills").innerHTML=actor.skills.map(s=>'<button class="skill '+(selection===s.id?"selected":"")+'" data-skill="'+s.id+'" '+(phase!=="plan"||actor.hp<=0||actor.skipAction||queue.some(q=>q.actor===actor.id)||!costOK(s)?"disabled":"")+'><b>'+s.name+(s.ego?" · EGO":"")+'</b><small>'+s.type+' · POWER '+s.base+' · BIT '+s.bits+' · Coin POWER +'+s.coin+' · '+s.aff+'</small><small>'+s.effect+(s.cost?" · Cost "+Object.entries(s.cost).map(([k,v])=>v+" "+k).join(", "):"")+'</small></button>').join("");
 document.querySelectorAll("[data-skill]").forEach(b=>b.onclick=()=>{selection=b.dataset.skill;render()});
 $("targets").innerHTML=enemies.map(e=>'<button class="target '+(target===e.id?"selected":"")+'" data-target="'+e.id+'" '+(phase!=="plan"||e.hp<=0?"disabled":"")+'>'+e.emoji+' '+e.name+'</button>').join("");
 document.querySelectorAll("[data-target]").forEach(b=>b.onclick=()=>{target=b.dataset.target;render()});
@@ -98,7 +98,7 @@ $("phaseHint").textContent=phase==="plan"?"Select one THREAD and a target for ea
 $("status").textContent=queue.length+" / "+alive(party).length+" actions queued.";
 }
 function queueAction(){const actor=party[selected],skill=actor.skills.find(s=>s.id===selection);if(!skill||!target)return;spend(skill);queue.push({actor:actor.id,skill,target, speed:actor.speedRoll});resources[skill.aff]++;selection=null;target=null;const next=party.findIndex((u,i)=>u.hp>0&&!u.staggered&&!queue.some(q=>q.actor===u.id));if(next>=0)selected=next;if(queue.length>=alive(party).filter(u=>!u.staggered).length)phase="resolve";render()}
-function prepareTurn(){queue=[];enemyQueue=[];party.forEach(u=>{u.speedRoll=rand(...u.speed);u.staggered=false});enemies.forEach(e=>{e.speedRoll=rand(...e.speed);e.intent=e.skills[rand(0,e.skills.length-1)];e.intentTarget=alive(party)[rand(0,alive(party).length-1)]?.id||null});selected=party.findIndex(u=>u.hp>0&&!u.staggered);phase="plan";render()}
+function prepareTurn(){queue=[];enemyQueue=[];party.forEach(u=>{u.speedRoll=rand(...u.speed);u.skipAction=!!u.staggered});enemies.forEach(e=>{e.speedRoll=rand(...e.speed);e.skipAction=!!e.staggered;e.intent=e.skills[rand(0,e.skills.length-1)];e.intentTarget=alive(party)[rand(0,alive(party).length-1)]?.id||null});selected=party.findIndex(u=>u.hp>0&&!u.skipAction);phase="plan";render()}
 function clash(a,b,sa,sb){
 let ac=sa.bits,bc=sb.bits,rounds=0,lastA=0,lastB=0;
 $("collision").classList.add("show");$("leftName").textContent=a.name+" · "+sa.name;$("rightName").textContent=b.name+" · "+sb.name;$("collisionTitle").textContent="COLLISION";$("collisionResult").textContent="Clash begins — compare current THREAD power.";
@@ -142,11 +142,11 @@ function enemySkill(e){return {...e.intent,id:"enemy-"+e.id}}
 function resolve(){
 phase="resolve";render();
 const all=queue.map(q=>({...q,side:"ally"}));
-enemies.filter(e=>e.hp>0).forEach(e=>{const actor=party.find(p=>p.id===e.intentTarget)||alive(party)[0];if(actor)all.push({actor:e.id,skill:enemySkill(e),target:actor.id,speed:e.speedRoll,side:"enemy"})});
+enemies.filter(e=>e.hp>0&&!e.skipAction).forEach(e=>{const actor=party.find(p=>p.id===e.intentTarget)||alive(party)[0];if(actor)all.push({actor:e.id,skill:enemySkill(e),target:actor.id,speed:e.speedRoll,side:"enemy"})});
 all.sort((x,y)=>y.speed-x.speed);
 for(const action of all){
 const actor=action.side==="ally"?party.find(u=>u.id===action.actor):enemies.find(u=>u.id===action.actor);
-if(!actor||actor.hp<=0||action._used)continue;
+if(!actor||actor.hp<=0||actor.skipAction||action._used)continue;
 const targetUnit=action.side==="ally"?enemies.find(u=>u.id===action.target):party.find(u=>u.id===action.target);
 if(!targetUnit||targetUnit.hp<=0)continue;
 const opposing=all.find(o=>o.side!==action.side&&o.actor===targetUnit.id&&o.target===actor.id&&o._used!==true);
@@ -160,8 +160,8 @@ else if(result.winner===foe)attack(foe,actor,foeSkill,result.remaining);
 }else attack(actor,targetUnit,action.skill,action.skill.bits);
 if(targetUnit.hp<=0){log(targetUnit.name+" disconnected.","warn");if(action.side==="ally")party.forEach(u=>u.corruption=Math.max(0,u.corruption-4));else party.forEach(u=>u.corruption=Math.min(100,u.corruption+8))}
 }
-party.forEach(u=>{const st=u.status||{};if(st.Burn){u.hp=Math.max(0,u.hp-st.Burn);st.Burn=Math.max(0,st.Burn-1);log(u.name+" suffers Burn damage.","bad")}if(st.Sinking){u.corruption=Math.min(100,u.corruption+st.Sinking);st.Sinking=Math.max(0,st.Sinking-1)}});
-enemies.forEach(e=>{const st=e.status||{};if(st.Burn){e.hp=Math.max(0,e.hp-st.Burn);st.Burn=Math.max(0,st.Burn-1)}if(st.Rupture){e.hp=Math.max(0,e.hp-st.Rupture);st.Rupture=Math.max(0,st.Rupture-1)}});
+party.forEach(u=>{if(u.skipAction){u.staggered=false;u.skipAction=false;u.stagger=u.max*.55}const st=u.status||{};if(st.Burn){u.hp=Math.max(0,u.hp-st.Burn);st.Burn=Math.max(0,st.Burn-1);log(u.name+" suffers Burn damage.","bad")}if(st.Sinking){u.corruption=Math.min(100,u.corruption+st.Sinking);st.Sinking=Math.max(0,st.Sinking-1)}});
+enemies.forEach(e=>{if(e.skipAction){e.staggered=false;e.skipAction=false;e.stagger=e.max*.55}const st=e.status||{};if(st.Burn){e.hp=Math.max(0,e.hp-st.Burn);st.Burn=Math.max(0,st.Burn-1)}if(st.Rupture){e.hp=Math.max(0,e.hp-st.Rupture);st.Rupture=Math.max(0,st.Rupture-1)}});
 $("collision").classList.remove("show");
 if(!alive(enemies).length){finish(true);return}if(!alive(party).length){finish(false);return}
 turn++;prepareTurn();
