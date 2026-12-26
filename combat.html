@@ -73,7 +73,7 @@ function sendAction(){const p=party[selected];if(!chosenAction||!chosenTarget)re
 function resolveRound(){
 const delivered=new Set();
 for(let i=0;i<enemies.length;i++){const e=enemies[i];if(e.hp<=0)continue;const target=party.find(p=>p.id===enemyIntents[i]&&p.hp>0)||alive(party)[0];if(!target)continue;
-const pThread=target.pending;const collision=!!pThread;let enemyPassed=0,playerPassed=0,enemyActive=e.bits.split("").filter(x=>x==="1").length,playerActive=pThread?pThread.bits.split("").filter(x=>x==="1").length:0;
+const pThread=target.pending;const collision=!!pThread&&!delivered.has(target.id);let enemyPassed=0,playerPassed=0,enemyActive=e.bits.split("").filter(x=>x==="1").length,playerActive=pThread?pThread.bits.split("").filter(x=>x==="1").length:0;
 if(collision){for(let k=0;k<4;k++){const eb=e.bits[k]==="1",pb=pThread.bits[k]==="1";if(eb&&!pb)enemyPassed++;if(pb&&!eb)playerPassed++}}
 else enemyPassed=enemyActive;
 const enemyDamage=enemyActive?Math.max(0,Math.round(e.power*enemyPassed/enemyActive)):0;
