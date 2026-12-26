@@ -292,12 +292,12 @@ async function resolveAction(action){
  const actor=unitById(action.unitId);
  if(action.resolved||!actor||actor.hp<=0||actor.staggered){action.resolved=true;return;}
  const opponents=enemies.includes(actor)?party:enemies;
- const target=recheckTarget(action,opponents,[...plan,...enemyPlan]);
+ const plannedTargetId=action.targetId;\n const target=recheckTarget(action,opponents,[...plan,...enemyPlan]);
  const opposingPlan=enemies.includes(actor)?plan:enemyPlan;
  let opposingAction=enemies.includes(actor)
   ?plan.find(a=>a.targetSlotId===action.slotId&&a.unitId===target?.id&&!a.resolved)
   :enemyPlan.find(a=>a.slotId===action.targetSlotId&&a.unitId===target?.id&&!a.resolved);
- if(!enemies.includes(actor)&&target&&(!action.targetSlotId||!enemyPlan.some(a=>a.slotId===action.targetSlotId&&!a.resolved))){
+ if(!enemies.includes(actor)&&target&&target.id!==plannedTargetId){
   const replacementSlot=enemyPlan.find(a=>a.unitId===target.id&&!a.resolved);
   action.targetSlotId=replacementSlot?.slotId??null;opposingAction=replacementSlot??null;
  }
@@ -329,7 +329,7 @@ async function resolveAction(action){
   action.resolved=true;return;
  }
  if(target&&target.hp>0&&opposingAction&&!opposingAction.resolved&&!ownDefense&&
-   (enemies.includes(actor)||((action.speed??actor.speed)>(opposingAction.speed??target.speed)))&&
+   (!enemies.includes(actor)&&((action.speed??actor.speed)>(opposingAction.speed??target.speed)))&&
    opposingAction.thread.defense!=="COUNTER"){
   const defender=target,allyRes=calculateResonance(plan);
   const actorBonus=enemies.includes(actor)?0:(allyRes.bonuses[action.slotId]??0);
