@@ -292,7 +292,8 @@ async function resolveAction(action){
  const actor=unitById(action.unitId);
  if(action.resolved||!actor||actor.hp<=0||actor.staggered){action.resolved=true;return;}
  const opponents=enemies.includes(actor)?party:enemies;
- const plannedTargetId=action.targetId;\n const target=recheckTarget(action,opponents,[...plan,...enemyPlan]);
+ const plannedTargetId=action.targetId;
+ const target=recheckTarget(action,opponents,[...plan,...enemyPlan]);
  const opposingPlan=enemies.includes(actor)?plan:enemyPlan;
  let opposingAction=enemies.includes(actor)
   ?plan.find(a=>a.targetSlotId===action.slotId&&a.unitId===target?.id&&!a.resolved)
