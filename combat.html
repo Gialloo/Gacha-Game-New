@@ -383,8 +383,8 @@ async function resolveAction(action){
   const defenderBonus=enemies.includes(defender)?0:(allyRes.bonuses[opposingAction.slotId]??0);
   const actorClashLevel=calculateClashPowerModifier(actor,defender,action.thread,opposingAction.thread,actorBonus);
   const defenderClashLevel=calculateClashPowerModifier(defender,actor,opposingAction.thread,action.thread,defenderBonus);
-  const actorDamageLevel=calculateLevelPower(actor,defender,action.thread,actorBonus);
-  const defenderDamageLevel=calculateLevelPower(defender,actor,opposingAction.thread,defenderBonus);
+  const actorDamageLevel=calculateLevelPower(actor,defender,action.thread,actorBonus,opposingAction.thread.defense==="GUARD"?(opposingAction.thread.defenseLevel??0):0);
+  const defenderDamageLevel=calculateLevelPower(defender,actor,opposingAction.thread,defenderBonus,action.thread.defense==="GUARD"?(action.thread.defenseLevel??0):0);
   const result=resolveCollision({attacker:actor,defender,attackerThread:action.thread,defenderThread:opposingAction.thread,random,
    attackerModifiers:{basePower:actorClashLevel},defenderModifiers:{basePower:defenderClashLevel},
    beforeAttack:({attackerThread,defenderThread})=>{
@@ -437,7 +437,7 @@ async function resolveAction(action){
    if(activateEgoCorrosion(actor,original,null,action)){target=unitById(action.targetId);opposingAction=null;}
   }
   if(target&&target.hp>0){
-   const levelBonus=calculateLevelPower(actor,target,action.thread,enemies.includes(actor)?0:(calculateResonance(plan).bonuses[action.slotId]??0));
+   const levelBonus=calculateLevelPower(actor,target,action.thread,enemies.includes(actor)?0:(calculateResonance(plan).bonuses[action.slotId]??0),target.pendingEvade?.thread.defenseLevel??0);
    const attack=resolveOneSidedAttack(actor,action.thread,random);
    let total=0,evade=target.pendingEvade;
    for(const coin of attack.hits){
