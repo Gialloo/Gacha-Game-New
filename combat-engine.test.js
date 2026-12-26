@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   bitOneChance, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
-  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState
+  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion
 } from "./combat-engine.js";
 
 test("CORRUZIONE is the inverse Sanity scale and clamps BIT=1 odds",()=>{
@@ -282,4 +282,27 @@ test("enemies without Panic Recovery remain panicked at Corruzione 100",()=>{
 test("Low Morale is detected at the inverse-Sanity -30 threshold",()=>{
   const u=createUnitState({id:"u",corruzione:84});
   assert.equal(resolveTurnMentalState(u),"LOW_MORALE");assert.equal(u.lowMorale,true);
+});
+
+test("EGO Corrosion chance follows post-cost SP bands",()=>{
+  assert.equal(getEgoCorrosionChance(74),0);
+  assert.equal(getEgoCorrosionChance(75),25);
+  assert.equal(getEgoCorrosionChance(88),75);
+  assert.equal(getEgoCorrosionChance(100),100);
+});
+test("EGO use can roll into its original Corrosion variant",()=>{
+  const variant={id:"corrosion",name:"Original Corrosion Skill",bits:[{coinPower:4}]};
+  const ego={ego:true,corrosionThread:variant};
+  const unit=createUnitState({id:"u",corruzione:75});
+  assert.equal(rollEgoCorrosion(unit,ego,()=>0.2).corroded,true);
+  assert.equal(rollEgoCorrosion(unit,ego,()=>0.3).corroded,false);
+  assert.equal(rollEgoCorrosion(unit,{...ego,stable:true},()=>0).corroded,false);
+});
+test("Corruzione 100 forces one turn of EGO Corrosion when available",()=>{
+  const variant={id:"corrosion",name:"Forced Corrosion",bits:[{coinPower:5}]};
+  const unit=createUnitState({id:"u",corruzione:100,threads:[{ego:true,corrosionThread:variant}]});
+  assert.equal(resolveTurnMentalState(unit),"CORROSION");
+  assert.equal(unit.corroded,true);assert.equal(unit.forcedCorrosionThread,variant);
+  assert.equal(resolveTurnMentalState(unit),"CORROSION_RECOVERED");
+  assert.equal(unit.corruzione,50);assert.equal(unit.corroded,false);
 });
