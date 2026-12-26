@@ -1,0 +1,8 @@
+{
+  "name": "packet-collision-combat",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test combat-engine.test.js"
+  }
+}
