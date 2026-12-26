@@ -174,7 +174,7 @@ function slotsFor(u){return u.slots.length?u.slots:[{id:u.id+"-slot-1",index:0}]
 function selectedAction(){return plan.find(a=>a.slotId===selectedSlot?.slotId)}
 function renderDashboard(){
  const sorted=party.filter(u=>u.hp>0).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
- $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+'" data-slot="'+s.id+'"><b>'+(a?a.thread.name:"EMPTY SLOT")+'</b><small>'+(a?a.thread.rank+" · "+a.targetName:"Choose THREAD")+'</small></button>'}).join("")+'</div></div>').join("");
+ $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+'" data-slot="'+s.id+'"><b>'+(a?a.thread.name:"EMPTY SLOT")+'</b><small>'+(a?a.thread.rank+" · "+a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):"Choose THREAD")+'</small></button>'}).join("")+'</div></div>').join("");
 }
 function renderSkills(){
  if(!selectedSlot){$("skillList").innerHTML='<div style="font-size:8px;color:#aaa">Select a unit slot to view its THREADs.</div>';return}
@@ -270,16 +270,18 @@ async function showCollision(a,d,result){
  $("clashView").classList.remove("open");
 }
 function attackDamage(attacker,target,thread,attack){
- const levelMod=Math.floor(((attacker.offense??25)-(target.defense??25))/3);
- let total=0,staggered=false,last=null;
+ const levelMod=attack.levelBonus??calculateLevelPower(attacker,target,thread,0);
+ let total=0,staggered=false,last=null,statusEvents=[];
  for(const coin of attack.hits){
   if(target.hp<=0)break;
   const final=Math.max(1,(coin.finalPower??coin.power??0)+levelMod);
   last=applyDamage(target,final,thread.type,thread.affinity);
   total+=last.damage;staggered=staggered||last.staggeredNow;
+  statusEvents.push(...triggerOnHitStatuses(target,{attacker,thread,coin}));
+  if(coin.onHit?.status)addStatus(target,coin.onHit.status,coin.onHit.potency??1,coin.onHit.count??1,coin.onHit.metadata??{});
   if(coin.payload?.status)addStatus(target,coin.payload.status,coin.payload.potency??1,coin.payload.count??1,coin.payload.metadata??{});
  }
- return {damage:total,staggered,defeated:target.hp<=0,details:last};
+ return {damage:total,staggered,defeated:target.hp<=0,details:last,statusEvents};
 }
 async function resolveAction(action){
  const actor=unitById(action.unitId);
@@ -314,7 +316,7 @@ async function resolveAction(action){
   log("<b>"+actor.name+"</b> prepares COUNTER.");
   action.resolved=true;return;
  }
- if(target&&target.hp>0&&opposingAction&&!opposingAction.resolved){
+ if(target&&target.hp>0&&opposingAction&&!opposingAction.resolved&&opposingAction.thread.defense!=="COUNTER"){
   const defender=target,allyRes=calculateResonance(plan);
   const actorBonus=enemies.includes(actor)?0:(allyRes.bonuses[action.slotId]??0);
   const defenderBonus=enemies.includes(defender)?0:(allyRes.bonuses[opposingAction.slotId]??0);
@@ -389,7 +391,7 @@ async function commitTurn(){
   render();await wait(180);
  }
  if(!alive(enemies).length||!alive(party).length){phase="COMPLETE";$("phaseTitle").textContent=alive(enemies).length?"Defeat":"Victory";$("phaseHint").textContent="Encounter complete. Refresh to restart.";log("<b>ENCOUNTER COMPLETE</b>");render();return}
- for(const u of [...party,...enemies]){for(const event of tickStatuses(u,"TURN_END"))log("<b>"+u.name+"</b> suffers "+(event.result?.damage??0)+" end-turn status damage.");if(u.staggered){recoverStagger(u);log(u.name+" recovers one STAGGER level.");}u.shield=0;}
+ for(const u of [...party,...enemies]){for(const event of tickStatuses(u,"TURN_END"))log("<b>"+u.name+"</b> suffers "+(event.result?.damage??0)+" end-turn status damage.");if(u.staggered){recoverStagger(u);log(u.name+" recovers one STAGGER level.");}u.shield=0;u.pendingEvade=null;u.pendingCounter=null;}
  turn++;beginTurn();
 }
 function bind(){
