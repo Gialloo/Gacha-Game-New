@@ -92,6 +92,13 @@ export function resolveCollision({attacker,defender,attackerThread,defenderThrea
     if(outcome==="TIE" && !clashBits(aThread).length && !clashBits(dThread).length){stalemate=true;break;}
   }
   if(!winner && exchanges.length>=maxExchanges)stalemate=true;
+  if(winner==="ATTACKER") {
+    applyClashCorruzione(attacker,"WIN",exchanges.length);
+    applyClashCorruzione(defender,"LOSS",exchanges.length);
+  } else if(winner==="DEFENDER") {
+    applyClashCorruzione(defender,"WIN",exchanges.length);
+    applyClashCorruzione(attacker,"LOSS",exchanges.length);
+  }
   if(beforeAttack)beforeAttack({winner,attacker,defender,attackerThread:aThread,defenderThread:dThread});
   const winningUnit=winner==="ATTACKER"?attacker:winner==="DEFENDER"?defender:null;
   const winningThread=winner==="ATTACKER"?aThread:winner==="DEFENDER"?dThread:null;
@@ -107,7 +114,7 @@ export function createUnitState(definition) {
   const maxHp=definition.maxHp??definition.hp??100;
   const thresholds=definition.staggerThresholds??(definition.staggerThreshold!=null?[definition.staggerThreshold]:[Math.ceil(maxHp*.5)]);
   return {...definition,hp:definition.hp??maxHp,maxHp,corruzione:clamp(definition.corruzione??50,0,100),
-    staggerThresholds:[...thresholds].sort((a,b)=>b-a),staggerLevel:0,staggered:false,staggerTurnsRemaining:0,speed:null,slots:[],
+    staggerThresholds:[...thresholds].sort((a,b)=>b-a),staggerLevel:0,staggered:false,staggerTurnsRemaining:0,panicked:false,panicRecoveryPending:false,panicRecovery:definition.panicRecovery??true,lowMorale:false,speed:null,slots:[],
     maxSlots:definition.maxSlots??LIMITS.UNIT_MAX_SLOTS,shield:definition.shield??0,
     statuses:{...(definition.statuses??{})},usedDefenseThisTurn:[],pendingEvade:null,pendingCounter:null};
 }
@@ -137,6 +144,29 @@ export function applyDamage(target,amount,damageType="BLUNT",affinity=null,optio
   target.staggerLevel=nextLevel;
   if(nextLevel>0&&target.staggerTurnsRemaining>0)target.staggered=true;
   return {damage,rawDamage:raw,shieldAbsorbed,hpBefore:before,hpAfter:target.hp,staggeredNow,staggerLevel:target.staggerLevel,defeated:target.hp===0};
+}
+export function applyClashCorruzione(unit,outcome,clashCount=1) {
+  const count=Math.max(1,clashCount);
+  const winBase=unit.clashCorruzioneWinBase??10,winGrowth=unit.clashCorruzioneWinGrowth??0.2;
+  const lossBase=unit.clashCorruzioneLossBase??5,lossGrowth=unit.clashCorruzioneLossGrowth??0.1;
+  const delta=outcome==="WIN"?-Math.round(winBase*(1+winGrowth*(count-1))):
+    outcome==="LOSS"?Math.round(lossBase*(1+lossGrowth*(count-1))):0;
+  unit.corruzione=clamp((unit.corruzione??50)+delta,0,100);
+  return {outcome,delta,corruzione:unit.corruzione};
+}
+export function resolveTurnMentalState(unit) {
+  if(unit.panicRecoveryPending&&unit.panicRecovery!==false) {
+    unit.corruzione=50;unit.panicked=false;unit.panicRecoveryPending=false;
+    unit.lowMorale=false;
+    return "PANIC_RECOVERED";
+  }
+  unit.lowMorale=(unit.corruzione??50)>=83.3333333333;
+  if((unit.corruzione??50)>=100) {
+    unit.panicked=true;unit.panicRecoveryPending=unit.panicRecovery!==false;
+    return "PANIC";
+  }
+  unit.panicked=false;
+  return unit.lowMorale?"LOW_MORALE":null;
 }
 export function recoverStagger(target) {
   target.staggerTurnsRemaining=Math.max(0,(target.staggerTurnsRemaining??1)-1);
