@@ -242,7 +242,7 @@ function beginTurn(){
  makeEnemyPlan();phase="PLANNING";log("<b>TURN "+turn+"</b> begins. Speed rolled for all units.");
  render();
 }
-function defenseAction(){
+function defenseAction(type="GUARD"){
  if(!selectedSlot)return;
  const u=unitById(selectedSlot.unitId);
  const s=u.slots.find(s=>s.id===selectedSlot.slotId);
