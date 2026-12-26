@@ -325,7 +325,7 @@ export function raiseStaggerThreshold(target,amount) {
   const thresholds=target.staggerThresholds??[];
   if(!thresholds.length||amount<=0)return {raised:0,staggeredNow:false,thresholds:[...thresholds]};
   const index=Math.min(target.staggerLevel??0,thresholds.length-1);
-  const raisedThreshold=Math.min(target.maxHp??Infinity,thresholds[index]+amount);
+  const previousThreshold=thresholds[index];\n  const raisedThreshold=Math.min(target.maxHp??Infinity,previousThreshold+amount);
   thresholds[index]=raisedThreshold;
   thresholds.sort((a,b)=>b-a);
   let staggeredNow=false;
@@ -333,5 +333,5 @@ export function raiseStaggerThreshold(target,amount) {
     target.staggerLevel=Math.max(target.staggerLevel??0,index+1);
     target.staggered=true;target.staggerTurnsRemaining=2;staggeredNow=true;
   }
-  return {raised:amount,staggeredNow,thresholds:[...thresholds]};
+  return {raised:raisedThreshold-previousThreshold,staggeredNow,thresholds:[...thresholds]};
 }
