@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   bitOneChance, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
-  addStatus, consumeStatus, useEgo
+  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset
 } from "./combat-engine.js";
 
 test("CORRUZIONE is the inverse Sanity scale and clamps BIT=1 odds",()=>{
@@ -75,4 +75,101 @@ test("combat page module parses and exposes required interaction controls",()=>{
   assert.doesNotThrow(()=>new Function(executable));
   for(const id of ["enemyField","allyField","dashboard","skillList","targetList","guardBtn","evadeBtn","counterBtn","commitBtn","clashView"])
     assert.match(html,new RegExp('id="'+id+'"'));
+});
+
+test("single staggerThreshold input is respected instead of silently replaced",()=>{
+  const u=createUnitState({id:"boss",maxHp:100,staggerThreshold:37});
+  assert.deepEqual(u.staggerThresholds,[37]);
+});
+test("crossing multiple stagger thresholds records the deepest level",()=>{
+  const u=createUnitState({id:"boss",hp:100,maxHp:100,staggerThresholds:[75,50,25]});
+  const result=applyDamage(u,80);
+  assert.equal(result.staggerLevel,3);assert.equal(result.staggeredNow,true);
+});
+test("stagger resistance overrides weak base resistance without multiplying it twice",()=>{
+  const u=createUnitState({id:"u",hp:100,maxHp:100,resistances:{SLASH:2},staggerThresholds:[90]});
+  applyDamage(u,10,"BLUNT"); // crosses the 90 threshold
+  const result=applyDamage(u,10,"SLASH");
+  assert.equal(result.rawDamage,20);
+});
+test("RUPTURE triggers fixed damage per hit and consumes count",()=>{
+  const u=createUnitState({id:"u",hp:100});addStatus(u,"RUPTURE",3,2);
+  const events=triggerOnHitStatuses(u);
+  assert.equal(u.hp,97);assert.equal(u.statuses.RUPTURE.count,1);assert.equal(events[0].damage,3);
+});
+test("SINKING increases inverse CORRUZIONE when hit and consumes count",()=>{
+  const u=createUnitState({id:"u",corruzione:20});addStatus(u,"SINKING",4,2);
+  triggerOnHitStatuses(u);
+  assert.equal(u.corruzione,24);assert.equal(u.statuses.SINKING.count,1);
+});
+test("BURN deals potency times count at turn end and decays count",()=>{
+  const u=createUnitState({id:"u",hp:100});addStatus(u,"BURN",3,2);
+  const events=tickStatuses(u,"TURN_END");
+  assert.equal(u.hp,94);assert.equal(u.statuses.BURN.count,1);assert.equal(events[0].result.damage,6);
+});
+test("Guard shield sums sequential final BIT power, not repeated base power",()=>{
+  const u=createUnitState({id:"u"});
+  const result=resolveGuard(u,{basePower:4,bits:[{coinPower:2},{coinPower:2}]},()=>0);
+  assert.equal(result.shieldGained,14); // 6 + 8
+});
+test("EGO CORRUZIONE cost can be applied separately after COLLISION",()=>{
+  const u=createUnitState({id:"u",corruzione:20});
+  assert.equal(applyEgoCorruzioneCost(u,{ego:true,corruzioneCost:12}),32);
+});
+test("general encounter slot growth rotates and respects total and per-unit caps",()=>{
+  const allies=[createUnitState({id:"a"}),createUnitState({id:"b"}),createUnitState({id:"c"})];
+  allies.forEach(u=>u.slots.push({id:u.id+"-slot-1",index:0}));
+  assert.equal(growGeneralEncounterSlots(allies,1).unitId,"a");
+  assert.equal(growGeneralEncounterSlots(allies,2).unitId,"b");
+  assert.equal(allies[0].slots.length,2);assert.equal(allies[1].slots.length,2);
+});
+test("enemy slots grow independently to encounter maximum",()=>{
+  const enemies=[createUnitState({id:"e1",maxSlots:2}),createUnitState({id:"e2",maxSlots:2})];
+  growEnemySlots(enemies,{maxPerUnit:2});
+  assert.deepEqual(enemies.map(u=>u.slots.length),[1,1]);
+  growEnemySlots(enemies,{maxPerUnit:2});
+  growEnemySlots(enemies,{maxPerUnit:2});
+  assert.deepEqual(enemies.map(u=>u.slots.length),[2,2]);
+});
+test("invalid dead target is rechecked and retargeted to a living unit",()=>{
+  const a=createUnitState({id:"a",hp:0}),b=createUnitState({id:"b",speedRange:[1,1]});
+  const action={targetId:"a",targetName:"a"};
+  assert.equal(recheckTarget(action,[a,b]).id,"b");assert.equal(action.targetId,"b");
+});
+test("resonance boosts same-affinity actions and absolute resonance requires adjacency",()=>{
+  const actions=[
+    {slotId:"a",speed:9,thread:{affinity:"LUMEN"}},
+    {slotId:"b",speed:8,thread:{affinity:"LUMEN"}},
+    {slotId:"c",speed:7,thread:{affinity:"LUMEN"}}
+  ];
+  const result=calculateResonance(actions);
+  assert.equal(result.bonuses.a,3);assert.equal(result.bonuses.b,5);assert.equal(result.bonuses.c,5);
+  assert.equal(result.chains[0].absolute,true);
+  const broken=calculateResonance([actions[0],{slotId:"x",speed:8,thread:{affinity:"EMBER"}},actions[1],actions[2]]);
+  assert.equal(broken.chains.find(x=>x.affinity==="LUMEN").absolute,false);
+});
+test("OFFSET is disabled for Counter and clashable defense",()=>{
+  assert.equal(shouldOffset({defense:"GUARD"},{type:"ATTACK"},true),true);
+  assert.equal(shouldOffset({defense:"COUNTER"},{type:"ATTACK"},true),false);
+  assert.equal(shouldOffset({defense:"GUARD",clashable:true},{type:"ATTACK"},true),false);
+  assert.equal(shouldOffset({defense:"GUARD"},{type:"ATTACK"},false),false);
+});
+test("COLLISION calls the EGO cost hook after exchanges and before the winning attack",()=>{
+  let called=0;
+  const r=resolveCollision({attacker:{id:"a",corruzione:0},defender:{id:"d",corruzione:0},
+    attackerThread:{basePower:8,bits:[{coinPower:0}]},defenderThread:{basePower:1,bits:[{coinPower:0}]},
+    random:()=>0,beforeAttack:()=>{called++;}});
+  assert.equal(r.winner,"ATTACKER");assert.equal(called,1);
+});
+test("combat page syntax and UI contract are covered",()=>{
+  const html=readFileSync(new URL("./combat.html",import.meta.url),"utf8");
+  const marker='<script type="module">',start=html.indexOf(marker)+marker.length,end=html.indexOf("</script>",start);
+  const source=html.slice(start,end).split("\n").filter(line=>!line.startsWith("import ")).join("\n");
+  assert.ok(start>=marker.length&&end>start);
+  assert.doesNotThrow(()=>new Function(source));
+  for(const id of ["enemyField","allyField","dashboard","skillList","targetList","guardBtn","evadeBtn","counterBtn","commitBtn","clashView"])
+    assert.match(html,new RegExp('id="'+id+'"'));
+  assert.match(source,/growGeneralEncounterSlots/);
+  assert.match(source,/applyEgoCorruzioneCost/);
+  assert.match(source,/tickStatuses/);
 });
