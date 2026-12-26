@@ -312,9 +312,9 @@ export function calculateLevelPower(attacker,defender,thread,bonus=0) {
 }
 
 export function calculateClashPowerModifier(attacker,defender,attackerThread,defenderThread,bonus=0) {
-  const attackerLevel=(attackerThread.defense?(attacker.defense??0):(attacker.offense??0))+
+  const attackerUsesDefense=attackerThread.defense==="GUARD"||attackerThread.defense==="EVADE";\n  const defenderUsesDefense=defenderThread.defense==="GUARD"||defenderThread.defense==="EVADE";\n  const attackerLevel=(attackerUsesDefense?(attacker.defense??0):(attacker.offense??0))+
     (attackerThread.offenseLevel??attackerThread.defenseLevel??0)+bonus;
-  const defenderLevel=(defenderThread.defense?(defender.defense??0):(defender.offense??0))+
+  const defenderLevel=(defenderUsesDefense?(defender.defense??0):(defender.offense??0))+
     (defenderThread.offenseLevel??defenderThread.defenseLevel??0);
   return Math.floor((attackerLevel-defenderLevel)/3);
 }
