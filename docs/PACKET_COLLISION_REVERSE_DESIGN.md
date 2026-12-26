@@ -240,3 +240,39 @@ The following cannot be declared complete from the current browser prototype:
 - multi-slot growth and full encounter-specific enemy slot behaviour.
 
 These require separate deterministic fixtures and end-to-end turn tests before the corresponding implementation gate can pass.
+
+
+## 17. Implementation status — 26 Dec 2026
+
+A first integrated combat-screen rebuild has now been pushed to `combat.html`. It replaces the prior portrait-card layout with a battlefield, enemy/ally formations, a speed-sorted skill dashboard, selectable THREADs, target assignment, a COLLISION overlay, affinity resource HUD, and a combat log. The page imports the shared `combat-engine.js` module.
+
+A deterministic Node test suite is included in `combat-engine.test.js`, with `package.json` and `.github/workflows/combat-tests.yml` intended to run it in GitHub Actions.
+
+**This is an integrated playable prototype, not feature parity or a completed Limbus-equivalent system.** The current UI/turn loop is still simplified. In particular:
+- the dashboard slot growth is a small encounter demo, not the complete encounter-specific slot allocation rules;
+- enemy AI, target re-checks, interception and multi-slot targeting are simplified;
+- Guard exists only as a basic shield placeholder; Evade, Counter, clashable variants and Offset are not implemented;
+- status effects, physical/affinity damage scaling, level modifiers and stagger recovery are incomplete;
+- EGO costs are demonstrated, but EGO Sanity/CORROSION and the full EGO rules are not implemented;
+- unbreakable/excision BIT interactions are not complete;
+- damage calculation is a prototype approximation and must not be presented as verified Limbus parity.
+
+The test suite currently targets the deterministic combat kernel only. It does not validate the full browser UI or end-to-end turn loop. A successful Pages deployment also does not imply combat correctness.
+
+### Current external reference checks
+
+The latest reference review confirms:
+- Clash resolution uses skill power and coin cracking; the winner proceeds to the one-sided attack phase with surviving coins.
+- Speed is rolled at Turn Start and orders actions; faster units can intercept in applicable situations.
+- General encounters can grow ally skill slots over successive turns.
+- Defense skills are distinct Guard / Evade / Counter actions, with clashable Guard and Counter variants and Offset conditions.
+- Stagger has threshold levels and changes damage vulnerability; it is not a generic one-turn skip.
+- EGO consumes affinity resources and Sanity, with the Sanity cost timing relevant to coin rolls.
+
+References:
+- https://limbuscompany.wiki.gg/wiki/Battles
+- https://limbuscompany.wiki.gg/wiki/Skills
+- https://limbuscompany.wiki.gg/wiki/Stagger
+- https://www.prydwen.gg/limbus-company/guides/combat-mechanics
+
+Do not mark the combat rebuild as complete until these missing systems are implemented and browser-tested at desktop and mobile widths, and the original `index.html` is confirmed unchanged.
