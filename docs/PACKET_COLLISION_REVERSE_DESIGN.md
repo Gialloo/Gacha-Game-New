@@ -432,3 +432,28 @@ Reference:
 - https://limbuscompany.wiki.gg/wiki/Defense_Level
 
 Status remains **NOT COMPLETE**. The static damage core is implemented; full dynamic combat parity and production QA are not.
+
+
+## 21. EGO Overclock pass — 26 Dec 2026
+
+A first Overclock implementation is now connected to the planning UI.
+
+### Implemented
+- An EGO can be selected and toggled into Overclock before target-slot assignment.
+- Overclock uses the EGO's original Corrosion skill variant and charges 1.5× affinity resources and 1.5× Corruzione cost (rounded up).
+- **Stable Overclock:** if resources are available, the Corrosion skill remains player-directed and can target/intercept an enemy skill slot.
+- **Unstable Overclock:** if resources are insufficient at selection or resolution, the skill becomes indiscriminate, selects a random living unit from either side, and the resource pool may go negative.
+- A Stable Overclock is rechecked at action resolution. If earlier actions have consumed its resources, it degrades to Unstable rather than silently spending an affordable amount.
+- Overclock does not roll an additional EGO Corrosion chance; it already uses the Corrosion skill variant.
+- Normal EGO Awakening still uses the post-cost Corrosion chance bands. Reaching -45 SP can still force full-turn Corrosion at the next Turn Start.
+
+### Verification
+- 56 automated tests currently pass, including Overclock resource depletion, no double Corrosion roll, the Overclock UI contract, and browser module initialization.
+- CI test run: https://github.com/Gialloo/Gacha-Game-New/actions/runs/52007856739
+
+### Remaining EGO blockers
+- Full EGO selection/slot replacement, EGO resource generation by exact skill use timing, Overclock cancellation/refund edge cases, and EGO Passives.
+- Full library of original character-specific Corrosion skills and their unique targeting rules, passives, and animation.
+- No EGO cinematic, art or audio has been produced yet.
+
+Status: Overclock prototype connected; full EGO system parity remains incomplete.
