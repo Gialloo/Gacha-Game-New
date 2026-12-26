@@ -109,7 +109,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
  </div>
 </div>
 <script type="module">
-import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset } from "./combat-engine.js";
+import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset } from "./combat-engine.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const party=[
@@ -361,10 +361,10 @@ async function resolveAction(action){
   log("<b>OFFSET</b> · "+actor.name+" and "+target.name+" cancel their paired actions.");
   return;
  }
- if(action.thread.ego&&!action.thread.corrosion&&!canPayEgoCost(resources,action.thread.cost)){
+ const needsEgoPayment=action.thread.ego&&(!action.thread.corrosion||action.thread.unstableOverclock);\n if(needsEgoPayment&&!action.thread.unstableOverclock&&!canPayEgoCost(resources,action.thread.cost)){
   log("EGO cancelled: insufficient affinity resources.");action.resolved=true;return;
  }
- if(action.thread.ego&&!action.thread.corrosion)payEgoCost(resources,action.thread.cost);
+ if(needsEgoPayment){if(action.thread.unstableOverclock)payEgoCostUnstable(resources,action.thread.cost);else payEgoCost(resources,action.thread.cost);}
  if(!action.thread.ego&&!enemies.includes(actor)&&action.thread.affinity)generateAffinityResource(resources,action.thread.affinity,1);
  if(ownDefense==="GUARD"&&(!action.thread.clashable||!opposingAction||opposingAction.thread.corrosion)){
   const guard=resolveGuard(actor,action.thread,random);
@@ -472,7 +472,7 @@ async function resolveAction(action){
    }
    target.pendingCounter=null;
   }
- }else if(action.thread.ego&&!action.thread.corrosion)applyEgoCorruzioneCost(actor,action.thread);
+ }else if(action.thread.ego&&(!action.thread.corrosion||action.thread.unstableOverclock))applyEgoCorruzioneCost(actor,action.thread);
  action.resolved=true;
 }
 async function commitTurn(){
