@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   bitOneChance, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
-  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger
+  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold
 } from "./combat-engine.js";
 
 test("CORRUZIONE is the inverse Sanity scale and clamps BIT=1 odds",()=>{
@@ -75,7 +75,7 @@ test("combat page module parses and exposes required interaction controls",()=>{
   assert.ok(source,"module script exists");
   const executable=source.split("\n").filter(line=>!line.startsWith("import ")).join("\n");
   assert.doesNotThrow(()=>new Function(executable));
-  for(const id of ["enemyField","allyField","dashboard","skillList","targetList","guardBtn","evadeBtn","counterBtn","commitBtn","clashView"])
+  for(const id of ["enemyField","allyField","dashboard","skillList","targetList","guardBtn","powerGuardBtn","evadeBtn","counterBtn","clashCounterBtn","commitBtn","clashView"])
     assert.match(html,new RegExp('id="'+id+'"'));
 });
 
@@ -234,4 +234,24 @@ test("Burn fixed damage ignores physical resistance but still consumes shield fi
   addStatus(u,"BURN",5,1);
   const event=tickStatuses(u,"TURN_END")[0];
   assert.equal(event.result.rawDamage,5);assert.equal(event.result.shieldAbsorbed,2);assert.equal(u.hp,97);
+});
+
+test("Power Guard raises the next Stagger threshold and can immediately Stagger",()=>{
+  const target=createUnitState({id:"target",hp:80,maxHp:100,staggerThresholds:[75,50]});
+  const result=raiseStaggerThreshold(target,10);
+  assert.deepEqual(result.thresholds,[85,50]);
+  assert.equal(result.staggeredNow,true);
+  assert.equal(target.staggered,true);
+  assert.equal(target.staggerTurnsRemaining,2);
+});
+test("Power Guard cannot raise a threshold above maximum HP",()=>{
+  const target=createUnitState({id:"target",hp:100,maxHp:100,staggerThresholds:[90]});
+  const result=raiseStaggerThreshold(target,50);
+  assert.deepEqual(result.thresholds,[100]);
+});
+test("Power Guard and Clash Counter are wired into the live combat page",()=>{
+  const html=readFileSync(new URL("./combat.html",import.meta.url),"utf8");
+  assert.match(html,/defenseAction\("POWER GUARD"\)/);
+  assert.match(html,/defenseAction\("CLASH COUNTER"\)/);
+  assert.match(html,/raiseStaggerThreshold/);
 });
