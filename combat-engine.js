@@ -366,9 +366,10 @@ export function calculateLevelPower(attacker,defender,thread,bonus=0,defenseBonu
   return attackLevel-defenseLevel;
 }
 export function resistanceModifier(value=1) {
-  if(value<0)return -0.5;
-  if(value<1)return (value-1)/2;
-  return value-1;
+  const x=clamp(value,0,2);
+  if(x===0)return -0.5;
+  if(x<1)return (x-1)/2;
+  return x-1;
 }
 export function calculateCoinDamage({coinRoll,physicalResistance=1,sinResistance=1,levelDifference=0,staggerLevel=0,clashCount=0,critical=false,staticModifier=0,dynamicModifier=0}) {
   const physical=staggerLevel>0?staggerLevel*0.5+0.5:resistanceModifier(physicalResistance);
@@ -387,7 +388,7 @@ export function calculateClashPowerModifier(attacker,defender,attackerThread,def
     (attackerThread.offenseLevel??attackerThread.defenseLevel??0)+bonus;
   const defenderLevel=(defenderUsesDefense?(defender.defense??0):(defender.offense??0))+
     (defenderThread.offenseLevel??defenderThread.defenseLevel??0);
-  return Math.floor((attackerLevel-defenderLevel)/3);
+  return Math.max(0,Math.floor((attackerLevel-defenderLevel)/3));
 }
 
 export function raiseStaggerThreshold(target,amount) {
