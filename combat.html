@@ -184,8 +184,8 @@ function renderSkills(){
  $("skillList").innerHTML=u.threads.map(t=>'<button class="skill '+(selectedThread?.id===t.id?"selected":"")+'" data-thread="'+t.id+'"><span class="rank">'+t.rank+'</span><span><strong>'+t.name+'</strong><small>'+t.description+' · '+t.type+' · '+t.affinity+'</small></span><span class="coins">'+t.basePower+' POWER<br>'+t.bits.length+' BIT</span></button>').join("");
 }
 function renderTargets(){
- const valid=alive(enemies);
- $("targetList").innerHTML=valid.map(e=>'<button class="target '+(selectedTarget===e.id?"selected":"")+'" data-target="'+e.id+'">'+e.name+' · '+e.hp+' HP</button>').join("")||"No targets";
+ const valid=enemyPlan.filter(a=>unitById(a.unitId)?.hp>0&&!a.resolved);
+ $("targetList").innerHTML=valid.map(a=>{const e=unitById(a.unitId);return '<button class="target '+(selectedTarget===a.slotId?"selected":"")+'" data-target="'+a.slotId+'">'+e.name+' · '+a.thread.name+' · SPD '+a.speed+' · → '+(unitById(a.targetId)?.name??"—")+'</button>'}).join("")||"No enemy slots available";
 }
 function renderResources(){
  $("resources").innerHTML=affinities.map(a=>'<span class="res">'+a+' '+resources[a]+'</span>').join("");
@@ -216,10 +216,13 @@ function chooseThread(id){
 }
 function assignThread(){
  if(!selectedSlot||!selectedThread||!selectedTarget)return;
+ const targetAction=enemyPlan.find(a=>a.slotId===selectedTarget&&!a.resolved);
+ if(!targetAction)return;
+ const target=unitById(targetAction.unitId);
  const u=unitById(selectedSlot.unitId),slot=u.slots.find(s=>s.id===selectedSlot.slotId);
  const old=plan.findIndex(a=>a.slotId===slot.id);if(old>=0)plan.splice(old,1);
- plan.push({unitId:u.id,slotId:slot.id,slotIndex:slot.index,speed:u.speed+(slot.speedModifier??0),thread:selectedThread,targetId:selectedTarget,targetName:unitById(selectedTarget).name,resolved:false});
- log("<b>"+u.name+"</b> assigned "+selectedThread.name+" → "+unitById(selectedTarget).name+".");
+ plan.push({unitId:u.id,slotId:slot.id,slotIndex:slot.index,speed:u.speed+(slot.speedModifier??0),thread:selectedThread,targetId:target.id,targetSlotId:targetAction.slotId,targetName:target.name,resolved:false});
+ log("<b>"+u.name+"</b> assigned "+selectedThread.name+" → "+target.name+" / "+targetAction.thread.name+".");
  selectedThread=null;selectedTarget=null;render();
 }
 function makeEnemyPlan(){
@@ -246,7 +249,7 @@ function defenseAction(type="GUARD"){
  const s=u.slots.find(s=>s.id===selectedSlot.slotId);
  const idx=plan.findIndex(a=>a.slotId===s.id);if(idx>=0)plan.splice(idx,1);
  const incoming=enemyPlan.find(a=>a.targetId===u.id&&!a.resolved);
- plan.push({unitId:u.id,slotId:s.id,slotIndex:s.index,speed:u.speed+(s.speedModifier??0),thread:{id:"def-"+type.toLowerCase(),name:type,rank:"DEF",type:"DEFENSE",basePower:type==="GUARD"?4:5,bits:[{coinPower:2}],defense:type,affinity:null},targetId:incoming?.unitId??null,targetName:incoming?.targetName??"Self",resolved:false});
+ plan.push({unitId:u.id,slotId:s.id,slotIndex:s.index,speed:u.speed+(s.speedModifier??0),thread:{id:"def-"+type.toLowerCase(),name:type,rank:"DEF",type:"DEFENSE",basePower:type==="GUARD"?4:5,bits:[{coinPower:2}],defense:type,affinity:null},targetId:incoming?.unitId??null,targetSlotId:incoming?.slotId??null,targetName:incoming?.targetName??"Self",resolved:false});
  log("<b>"+u.name+"</b> prepared "+type+".");
  render();
 }
@@ -291,9 +294,16 @@ async function resolveAction(action){
  const opponents=enemies.includes(actor)?party:enemies;
  const target=recheckTarget(action,opponents,[...plan,...enemyPlan]);
  const opposingPlan=enemies.includes(actor)?plan:enemyPlan;
- const opposingAction=opposingPlan.find(a=>a.unitId===target?.id&&a.targetId===actor.id&&unitById(a.unitId)?.hp>0&&!a.resolved);
+ let opposingAction=enemies.includes(actor)
+  ?plan.find(a=>a.targetSlotId===action.slotId&&a.unitId===target?.id&&!a.resolved)
+  :enemyPlan.find(a=>a.slotId===action.targetSlotId&&a.unitId===target?.id&&!a.resolved);
+ if(!enemies.includes(actor)&&target&&(!action.targetSlotId||!enemyPlan.some(a=>a.slotId===action.targetSlotId&&!a.resolved))){
+  const replacementSlot=enemyPlan.find(a=>a.unitId===target.id&&!a.resolved);
+  action.targetSlotId=replacementSlot?.slotId??null;opposingAction=replacementSlot??null;
+ }
  const ownDefense=action.thread.defense,otherDefense=opposingAction?.thread.defense;
- if(opposingAction&&(ownDefense||otherDefense)&&shouldOffset(
+ if(opposingAction&&(ownDefense||otherDefense)&&
+  ((ownDefense&&opposingAction.targetId===actor.id)||(otherDefense&&action.targetId===target?.id))&&shouldOffset(
    ownDefense?action.thread:opposingAction.thread,
    ownDefense?opposingAction.thread:action.thread,true)){
   action.resolved=true;opposingAction.resolved=true;
@@ -318,7 +328,9 @@ async function resolveAction(action){
   log("<b>"+actor.name+"</b> prepares COUNTER.");
   action.resolved=true;return;
  }
- if(target&&target.hp>0&&opposingAction&&!opposingAction.resolved&&opposingAction.thread.defense!=="COUNTER"){
+ if(target&&target.hp>0&&opposingAction&&!opposingAction.resolved&&!ownDefense&&
+   (enemies.includes(actor)||((action.speed??actor.speed)>(opposingAction.speed??target.speed)))&&
+   opposingAction.thread.defense!=="COUNTER"){
   const defender=target,allyRes=calculateResonance(plan);
   const actorBonus=enemies.includes(actor)?0:(allyRes.bonuses[action.slotId]??0);
   const defenderBonus=enemies.includes(defender)?0:(allyRes.bonuses[opposingAction.slotId]??0);
@@ -361,6 +373,7 @@ async function resolveAction(action){
   }
   target.pendingEvade=null;
   log("<b>"+actor.name+"</b> performs a one-sided attack: "+total+" damage to "+target.name+".");
+  if(enemies.includes(actor)&&opposingAction?.thread.defense==="COUNTER")target.pendingCounter=opposingAction.thread;
   const counterThread=target.pendingCounter??(opposingAction?.thread.defense==="COUNTER"?opposingAction.thread:null);
   if(counterThread&&target.hp>0&&!target.staggered){
    const counter=resolveCounter(target,actor,counterThread,random);
@@ -380,7 +393,8 @@ async function commitTurn(){
  for(const u of alive(party))for(const s of u.slots){
   if(!plan.some(a=>a.slotId===s.id)){
    const t=u.threads[0],target=chooseGeneralTarget(enemies,plan);
-   if(target)plan.push({unitId:u.id,slotId:s.id,slotIndex:s.index,speed:u.speed+(s.speedModifier??0),thread:t,targetId:target.id,targetName:target.name,resolved:false});
+   const targetAction=enemyPlan.find(a=>a.unitId===target?.id&&!a.resolved);
+   if(target)plan.push({unitId:u.id,slotId:s.id,slotIndex:s.index,speed:u.speed+(s.speedModifier??0),thread:t,targetId:target.id,targetSlotId:targetAction?.slotId??null,targetName:target.name,resolved:false});
   }
  }
  phase="RESOLVING";render();
