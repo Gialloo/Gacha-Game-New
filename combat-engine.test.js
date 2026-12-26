@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   bitOneChance, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
-  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset
+  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier
 } from "./combat-engine.js";
 
 test("CORRUZIONE is the inverse Sanity scale and clamps BIT=1 odds",()=>{
@@ -63,6 +63,8 @@ test("one-sided multi-BIT attack accumulates coin power in sequence",()=>{
 });
 
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import * as combatEngine from "./combat-engine.js";
 
 test("combat page module parses and exposes required interaction controls",()=>{
   const html=readFileSync(new URL("./combat.html",import.meta.url),"utf8");
@@ -143,7 +145,7 @@ test("resonance boosts same-affinity actions and absolute resonance requires adj
     {slotId:"c",speed:7,thread:{affinity:"LUMEN"}}
   ];
   const result=calculateResonance(actions);
-  assert.equal(result.bonuses.a,3);assert.equal(result.bonuses.b,5);assert.equal(result.bonuses.c,5);
+  assert.equal(result.bonuses.a,3);assert.equal(result.bonuses.b,3);assert.equal(result.bonuses.c,3);
   assert.equal(result.chains[0].absolute,true);
   const broken=calculateResonance([actions[0],{slotId:"x",speed:8,thread:{affinity:"EMBER"}},actions[1],actions[2]]);
   assert.equal(broken.chains.find(x=>x.affinity==="LUMEN").absolute,false);
@@ -172,4 +174,37 @@ test("combat page syntax and UI contract are covered",()=>{
   assert.match(source,/growGeneralEncounterSlots/);
   assert.match(source,/applyEgoCorruzioneCost/);
   assert.match(source,/tickStatuses/);
+});
+
+test("standard resonance bonuses follow each skill position in the affinity chain",()=>{
+  const actions=[
+    {slotId:"a",speed:9,thread:{affinity:"LUMEN"}},
+    {slotId:"x",speed:8,thread:{affinity:"EMBER"}},
+    {slotId:"b",speed:7,thread:{affinity:"LUMEN"}},
+    {slotId:"c",speed:6,thread:{affinity:"LUMEN"}}
+  ];
+  const result=calculateResonance(actions);
+  assert.deepEqual([result.bonuses.a,result.bonuses.b,result.bonuses.c],[0,1,3]);
+  assert.equal(result.chains.find(x=>x.affinity==="LUMEN").absolute,false);
+});
+test("clash level compares attack level against opposing attack level",()=>{
+  const a={offense:30,defense:20},b={offense:21,defense:30};
+  assert.equal(calculateClashPowerModifier(a,b,{offenseLevel:0},{offenseLevel:0}),3);
+  assert.equal(calculateClashPowerModifier(a,b,{defense:"GUARD"},{offenseLevel:0}),-1);
+});
+test("browser combat module initializes against a minimal DOM runtime",()=>{
+  const html=readFileSync(new URL("./combat.html",import.meta.url),"utf8");
+  const marker='<script type="module">',start=html.indexOf(marker)+marker.length,end=html.indexOf("</script>",start);
+  const source=html.slice(start,end).split("\n").filter(line=>!line.startsWith("import ")).join("\n");
+  const elements=new Map();
+  const element=id=>{
+    if(!elements.has(id))elements.set(id,{id,innerHTML:"",textContent:"",disabled:false,style:{},onclick:null,
+      classList:{add(){},remove(){}},addEventListener(){},closest(){return null}});
+    return elements.get(id);
+  };
+  const document={getElementById:element};
+  assert.doesNotThrow(()=>vm.runInNewContext(source,{...combatEngine,document,Math,Promise,console}));
+  assert.match(element("turnLabel").textContent,/TURN 01/);
+  assert.match(element("dashboard").innerHTML,/LUNA/);
+  assert.match(element("enemyField").innerHTML,/NULL DRONE/);
 });
