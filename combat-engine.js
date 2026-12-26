@@ -4,7 +4,7 @@
  * Data is explicit and randomness is injectable for repeatable fixtures.
  */
 export const LIMITS = Object.freeze({ CORRUZIONE_MIN: 0, CORRUZIONE_MAX: 100, COLLISION_EXCHANGES: 99, ALLY_DASHBOARD_SLOTS: 12, UNIT_MAX_SLOTS: 3 });
-export const RESONANCE_LEVEL_BONUS = Object.freeze([0,1,3,3,5,5,7,7,9,9,11,11]);
+export const RESONANCE_LEVEL_BONUS = Object.freeze([0,0,1,3,3,5,5,7,7,9,9,11,11]);
 export const ABSOLUTE_RESONANCE_LEVEL_BONUS = Object.freeze([0,0,0,3,5,5,7,7,9,9,11,11,13]);
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
@@ -306,4 +306,12 @@ export function calculateLevelPower(attacker,defender,thread,bonus=0) {
   const attackLevel=(attacker.offense??0)+(thread.offenseLevel??0)+bonus;
   const defenseLevel=(defender.defense??0)+(thread.defenseLevel??0);
   return Math.floor((attackLevel-defenseLevel)/3);
+}
+
+export function calculateClashPowerModifier(attacker,defender,attackerThread,defenderThread,bonus=0) {
+  const attackerLevel=(attackerThread.defense?(attacker.defense??0):(attacker.offense??0))+
+    (attackerThread.offenseLevel??attackerThread.defenseLevel??0)+bonus;
+  const defenderLevel=(defenderThread.defense?(defender.defense??0):(defender.offense??0))+
+    (defenderThread.offenseLevel??defenderThread.defenseLevel??0);
+  return Math.floor((attackerLevel-defenderLevel)/3);
 }
