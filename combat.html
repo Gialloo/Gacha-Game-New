@@ -397,13 +397,13 @@ async function resolveAction(action){
   const result=resolveCollision({attacker:actor,defender,attackerThread:action.thread,defenderThread:opposingAction.thread,random,
    attackerModifiers:{basePower:actorClashLevel},defenderModifiers:{basePower:defenderClashLevel},
    beforeAttack:({attackerThread,defenderThread})=>{
-    if(action.thread.ego&&!action.thread.corrosion){
+    if(action.thread.ego&&(!action.thread.corrosion||action.thread.unstableOverclock)){
      const original=action.thread;applyEgoCorruzioneCost(actor,original);
-     activateEgoCorrosion(actor,original,attackerThread,action);
+     if(!original.overclock)activateEgoCorrosion(actor,original,attackerThread,action);
     }
-    if(opposingAction.thread.ego&&!opposingAction.thread.corrosion){
+    if(opposingAction.thread.ego&&(!opposingAction.thread.corrosion||opposingAction.thread.unstableOverclock)){
      const original=opposingAction.thread;applyEgoCorruzioneCost(defender,original);
-     activateEgoCorrosion(defender,original,defenderThread,opposingAction);
+     if(!original.overclock)activateEgoCorrosion(defender,original,defenderThread,opposingAction);
     }
    }});
   await showCollision(actor,defender,result);
@@ -443,9 +443,9 @@ async function resolveAction(action){
    }
   }
  }else if(target&&target.hp>0){
-  if(action.thread.ego&&!action.thread.corrosion){
+  if(action.thread.ego&&(!action.thread.corrosion||action.thread.unstableOverclock)){
    const original=action.thread;applyEgoCorruzioneCost(actor,original);
-   if(activateEgoCorrosion(actor,original,null,action)){target=unitById(action.targetId);opposingAction=null;}
+   if(!original.overclock&&activateEgoCorrosion(actor,original,null,action)){target=unitById(action.targetId);opposingAction=null;}
   }
   if(target&&target.hp>0){
    const levelBonus=calculateLevelPower(actor,target,action.thread,enemies.includes(actor)?0:(calculateResonance(plan).bonuses[action.slotId]??0),target.pendingEvade?.thread.defenseLevel??0);
