@@ -350,7 +350,7 @@ async function resolveAction(action){
  }
  if(action.thread.ego&&!action.thread.corrosion)payEgoCost(resources,action.thread.cost);
  if(!action.thread.ego&&!enemies.includes(actor)&&action.thread.affinity)generateAffinityResource(resources,action.thread.affinity,1);
- if(ownDefense==="GUARD"&&!action.thread.clashable){
+ if(ownDefense==="GUARD"&&(!action.thread.clashable||!opposingAction||opposingAction.thread.corrosion)){
   const guard=resolveGuard(actor,action.thread,random);
   log("<b>"+actor.name+"</b> gains "+guard.shieldGained+" Shield.");
   action.resolved=true;return;
@@ -360,7 +360,7 @@ async function resolveAction(action){
   log("<b>"+actor.name+"</b> prepares EVADE.");
   action.resolved=true;return;
  }
- if(ownDefense==="COUNTER"&&!action.thread.clashable){
+ if(ownDefense==="COUNTER"&&(!action.thread.clashable||!opposingAction||opposingAction.thread.corrosion)){
   actor.pendingCounter=action.thread;
   log("<b>"+actor.name+"</b> prepares COUNTER.");
   action.resolved=true;return;
