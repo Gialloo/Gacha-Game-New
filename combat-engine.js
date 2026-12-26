@@ -3,7 +3,9 @@
  * Original code; recreates documented combat structures with original names.
  * Data is explicit and randomness is injectable for repeatable fixtures.
  */
-export const LIMITS = Object.freeze({ CORRUZIONE_MIN: 0, CORRUZIONE_MAX: 100, COLLISION_EXCHANGES: 99 });
+export const LIMITS = Object.freeze({ CORRUZIONE_MIN: 0, CORRUZIONE_MAX: 100, COLLISION_EXCHANGES: 99, ALLY_DASHBOARD_SLOTS: 12, UNIT_MAX_SLOTS: 3 });
+export const RESONANCE_LEVEL_BONUS = Object.freeze([0,1,3,3,5,5,7,7,9,9,11,11]);
+export const ABSOLUTE_RESONANCE_LEVEL_BONUS = Object.freeze([0,0,3,5,5,7,7,9,9,11,11,13]);
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
 export function bitOneChance(corruzione = 50) {
@@ -113,19 +115,29 @@ export function rollTurnSpeeds(units,random=Math.random) {
 }
 
 export function applyDamage(target,amount,damageType="BLUNT",affinity=null,options={}) {
-  const physical=target.resistances?.[damageType]??1, sin=affinity?(target.affinityResistances?.[affinity]??1):1;
-  const multiplier=(options.multiplier??1)*physical*sin*(target.staggered?(target.staggerDamageMultiplier??1):1);
+  const basePhysical=target.resistances?.[damageType]??1;
+  const staggerMultiplier=target.staggered?1.5+Math.max(0,(target.staggerLevel??1)-1)*0.5:1;
+  const physical=target.staggered?Math.max(basePhysical,target.staggerDamageMultiplier??staggerMultiplier):basePhysical;
+  const sin=affinity?(target.affinityResistances?.[affinity]??1):1;
+  const multiplier=(options.multiplier??1)*physical*sin;
   const raw=Math.max(0,Math.floor(amount*multiplier));
   const shieldAbsorbed=Math.min(target.shield??0,raw); target.shield=(target.shield??0)-shieldAbsorbed;
-  const damage=raw-shieldAbsorbed, before=target.hp;
+  const damage=raw-shieldAbsorbed,before=target.hp;
   target.hp=Math.max(0,target.hp-damage);
-  let staggeredNow=false;
-  const thresholds=[...(target.staggerThresholds??[])].sort((a,b)=>b-a);
-  const crossed=thresholds.findIndex((threshold,index)=>target.hp<=threshold && before>threshold && index+1>target.staggerLevel);
-  if(crossed>=0){target.staggerLevel=crossed+1;target.staggered=true;staggeredNow=true;}
+  let nextLevel=target.staggerLevel??0;
+  for(let i=0;i<(target.staggerThresholds??[]).length;i++){
+    const threshold=target.staggerThresholds[i];
+    if(before>threshold&&target.hp<=threshold)nextLevel=Math.max(nextLevel,i+1);
+  }
+  const staggeredNow=nextLevel>(target.staggerLevel??0);
+  target.staggerLevel=nextLevel;target.staggered=nextLevel>0;
   return {damage,rawDamage:raw,shieldAbsorbed,hpBefore:before,hpAfter:target.hp,staggeredNow,staggerLevel:target.staggerLevel,defeated:target.hp===0};
 }
-export function recoverStagger(target) { target.staggerLevel=Math.max(0,(target.staggerLevel??0)-1); target.staggered=target.staggerLevel>0; return target; }
+export function recoverStagger(target) {
+  target.staggerLevel=Math.max(0,(target.staggerLevel??0)-1);
+  target.staggered=target.staggerLevel>0;
+  return target;
+}
 
 export function addStatus(target,id,potency=1,count=1,metadata={}) {
   const current=target.statuses[id]??{potency:0,count:0};
@@ -138,11 +150,36 @@ export function consumeStatus(target,id,amount=1) {
   if(status.count<=0)delete target.statuses[id];
   return {potency:status.potency,count:used};
 }
+export function triggerOnHitStatuses(target,context={}) {
+  const events=[];
+  for(const [id,status] of Object.entries(target.statuses)) {
+    if(id==="RUPTURE"&&status.count>0) {
+      const damage=Math.max(0,status.potency??0);
+      target.hp=Math.max(0,target.hp-damage);
+      status.count=Math.max(0,status.count-1);
+      events.push({id,damage,hp:target.hp});
+    } else if(id==="SINKING"&&status.count>0) {
+      target.corruzione=clamp((target.corruzione??50)+(status.potency??0),0,100);
+      status.count=Math.max(0,status.count-1);
+      events.push({id,corruzione:target.corruzione});
+    } else if(status.onHitDamage>0&&status.count>0) {
+      const result=applyDamage(target,status.onHitDamage,status.damageType??"BLUNT",status.affinity??null);
+      status.count=Math.max(0,status.count-(status.onHitDecay??1));
+      events.push({id,result});
+    }
+    if(status.count<=0)delete target.statuses[id];
+  }
+  return events;
+}
 export function tickStatuses(target,timing) {
   const events=[];
   for(const [id,status] of Object.entries(target.statuses)) {
-    if(status.timing!==timing)continue;
-    if(status.turnEndDamage>0) {
+    if((status.timing??"TURN_END")!==timing)continue;
+    if(id==="BURN") {
+      const damage=Math.max(0,(status.potency??0)*(status.count??0));
+      const result=applyDamage(target,damage,status.damageType??"BLUNT",status.affinity??null);
+      events.push({id,result});
+    } else if(status.turnEndDamage>0) {
       const result=applyDamage(target,status.turnEndDamage,status.damageType??"BLUNT",status.affinity??null);
       events.push({id,result});
     }
@@ -153,10 +190,10 @@ export function tickStatuses(target,timing) {
 }
 
 export function resolveGuard(unit,thread,random=Math.random) {
-  const t=normalizeThread(thread), rolls=t.bits.map(bit=>rollCoin(unit,bit,random));
-  const shield=rolls.reduce((sum,r)=>sum+Math.max(0,t.basePower+r.power),0);
+  const attack=attackFromRemaining(unit,normalizeThread(thread),random);
+  const shield=attack.hits.reduce((sum,hit)=>sum+Math.max(0,hit.finalPower),0);
   unit.shield=(unit.shield??0)+shield;
-  return {type:"GUARD",shieldGained:shield,rolls};
+  return {type:"GUARD",shieldGained:shield,rolls:attack.hits};
 }
 export function resolveEvade(unit,thread,incomingCoinPower,random=Math.random) {
   const t=normalizeThread(thread), roll=rollCoin(unit,t.bits[0],random);
@@ -176,10 +213,94 @@ export function shouldOffset(defense,opposingSkill,stillTargetsEachOther=true) {
 export function generateAffinityResource(pool,affinity,amount=1) { if(affinity)pool[affinity]=(pool[affinity]??0)+amount;return pool; }
 export function canPayEgoCost(pool,cost={}) { return Object.entries(cost).every(([a,n])=>(pool[a]??0)>=n); }
 export function payEgoCost(pool,cost={}) { if(!canPayEgoCost(pool,cost))throw new Error("Insufficient PACKET affinity resources.");for(const [a,n] of Object.entries(cost))pool[a]-=n;return pool; }
+export function applyEgoCorruzioneCost(unit,thread) {
+  if(!thread.ego)throw new Error("THREAD is not an EGO.");
+  unit.corruzione=clamp((unit.corruzione??50)+(thread.corruzioneCost??10),0,100);
+  return unit.corruzione;
+}
 export function useEgo(unit,pool,thread) {
   if(!thread.ego)throw new Error("THREAD is not an EGO.");
   if(!canPayEgoCost(pool,thread.cost))throw new Error("Insufficient affinity resources.");
   payEgoCost(pool,thread.cost);
-  unit.corruzione=clamp(unit.corruzione+(thread.corruzioneCost??10),0,100);
+  applyEgoCorruzioneCost(unit,thread);
   return {paid:{...thread.cost},corruzione:unit.corruzione};
+}
+
+export function growGeneralEncounterSlots(allies,turn,{maxTotal=LIMITS.ALLY_DASHBOARD_SLOTS,maxPerUnit=LIMITS.UNIT_MAX_SLOTS}={}) {
+  const living=allies.filter(u=>u.hp>0);
+  if(!living.length)return null;
+  const total=living.reduce((sum,u)=>sum+u.slots.length,0);
+  if(total>=maxTotal)return null;
+  const owner=living[(turn-1)%living.length];
+  if(owner.slots.length>=Math.min(owner.maxSlots??maxPerUnit,maxPerUnit))return null;
+  const index=owner.slots.length;
+  const slot={id:owner.id+"-slot-"+(index+1),index,speedModifier:0};
+  owner.slots.push(slot);
+  return {unitId:owner.id,slot};
+}
+export function growEnemySlots(enemies,{maxPerUnit=2}={}) {
+  const grown=[];
+  for(const enemy of enemies.filter(u=>u.hp>0)) {
+    if(enemy.slots.length>=Math.min(enemy.maxSlots??maxPerUnit,maxPerUnit))continue;
+    const index=enemy.slots.length,slot={id:enemy.id+"-slot-"+(index+1),index,speedModifier:0};
+    enemy.slots.push(slot);grown.push({unitId:enemy.id,slot});
+  }
+  return grown;
+}
+export function createSlotActions(units,threadPicker,targetPicker) {
+  const actions=[];
+  for(const unit of units.filter(u=>u.hp>0))for(const slot of unit.slots) {
+    const thread=threadPicker(unit,slot);
+    if(!thread)continue;
+    const target=targetPicker(unit,slot);
+    actions.push({unitId:unit.id,slotId:slot.id,slotIndex:slot.index??0,speed:(unit.speed??0)+(slot.speedModifier??0),
+      thread,targetId:target?.id??null,targetName:target?.name??"",resolved:false});
+  }
+  return actions;
+}
+export function chooseGeneralTarget(opponents,actions=[]) {
+  const living=opponents.filter(u=>u.hp>0);
+  if(!living.length)return null;
+  const counts=new Map(living.map(u=>[u.id,actions.filter(a=>a.targetId===u.id&&!a.resolved).length]));
+  return living.slice().sort((a,b)=>(counts.get(a.id)-counts.get(b.id))||
+    ((a.speed??0)-(b.speed??0))||((a.deploymentOrder??0)-(b.deploymentOrder??0)))[0];
+}
+export function recheckTarget(action,opponents,actions=[]) {
+  const current=opponents.find(u=>u.id===action.targetId&&u.hp>0);
+  if(current)return current;
+  const replacement=chooseGeneralTarget(opponents,actions);
+  action.targetId=replacement?.id??null;action.targetName=replacement?.name??"";
+  return replacement;
+}
+export function calculateResonance(actions) {
+  const ordered=actions.filter(a=>a.thread?.affinity&&!a.thread?.ego&&a.thread?.defense==null)
+    .slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||(a.deploymentOrder??0)-(b.deploymentOrder??0)||(a.slotIndex??0)-(b.slotIndex??0));
+  const result={bonuses:{},chains:[]};
+  const groups=new Map();
+  ordered.forEach((action,index)=>{
+    const affinity=action.thread.affinity;
+    if(!groups.has(affinity))groups.set(affinity,[]);
+    groups.get(affinity).push({...action,order:index});
+  });
+  for(const [affinity,group] of groups) {
+    if(group.length<2)continue;
+    const standard=group.map((a,i)=>({id:a.slotId,bonus:RESONANCE_LEVEL_BONUS[Math.min(i+1,RESONANCE_LEVEL_BONUS.length-1)]}));
+    let bestAbsolute=[];
+    let run=[];
+    for(const action of ordered) {
+      if(action.thread.affinity===affinity)run.push(action);
+      else {if(run.length>=3&&run.length>bestAbsolute.length)bestAbsolute=run;run=[];}
+    }
+    if(run.length>=3&&run.length>bestAbsolute.length)bestAbsolute=run;
+    const absolute=bestAbsolute.length>=3?bestAbsolute.map((a,i)=>({id:a.slotId,bonus:ABSOLUTE_RESONANCE_LEVEL_BONUS[Math.min(bestAbsolute.length,ABSOLUTE_RESONANCE_LEVEL_BONUS.length-1)]})): [];
+    for(const item of standard)result.bonuses[item.id]=item.bonus;
+    for(const item of absolute)result.bonuses[item.id]=Math.max(result.bonuses[item.id]??0,item.bonus);
+    result.chains.push({affinity,count:group.length,absolute:absolute.length>0,slots:group.map(a=>a.slotId)});
+  }
+  return result;
+}
+export function calculateLevelPower(attacker,defender,thread,bonus=0) {
+  const attackLevel=(attacker.offense??0)+(thread.offenseLevel??0)+bonus;
+  const defenseLevel=(defender.defense??0)+(thread.defenseLevel??0);
+  return Math.floor((attackLevel-defenseLevel)/3);
 }
