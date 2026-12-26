@@ -92,6 +92,7 @@ export function resolveCollision({attacker,defender,attackerThread,defenderThrea
     if(outcome==="TIE" && !clashBits(aThread).length && !clashBits(dThread).length){stalemate=true;break;}
   }
   if(!winner && exchanges.length>=maxExchanges)stalemate=true;
+  if(beforeAttack)beforeAttack({winner,attacker,defender,attackerThread:aThread,defenderThread:dThread});
   const winningUnit=winner==="ATTACKER"?attacker:winner==="DEFENDER"?defender:null;
   const winningThread=winner==="ATTACKER"?aThread:winner==="DEFENDER"?dThread:null;
   const losingUnit=winner==="ATTACKER"?defender:winner==="DEFENDER"?attacker:null;
@@ -104,10 +105,11 @@ export function resolveCollision({attacker,defender,attackerThread,defenderThrea
 
 export function createUnitState(definition) {
   const maxHp=definition.maxHp??definition.hp??100;
+  const thresholds=definition.staggerThresholds??(definition.staggerThreshold!=null?[definition.staggerThreshold]:[Math.ceil(maxHp*.5)]);
   return {...definition,hp:definition.hp??maxHp,maxHp,corruzione:clamp(definition.corruzione??50,0,100),
-    staggerThresholds:definition.staggerThresholds??[Math.ceil(maxHp*.5)],
-    staggerLevel:0,staggered:false,speed:null,slots:[],shield:definition.shield??0,
-    statuses:{...(definition.statuses??{})},usedDefenseThisTurn:[]};
+    staggerThresholds:[...thresholds].sort((a,b)=>b-a),staggerLevel:0,staggered:false,speed:null,slots:[],
+    maxSlots:definition.maxSlots??LIMITS.UNIT_MAX_SLOTS,shield:definition.shield??0,
+    statuses:{...(definition.statuses??{})},usedDefenseThisTurn:[],pendingEvade:null,pendingCounter:null};
 }
 export function rollTurnSpeeds(units,random=Math.random) {
   return units.filter(u=>u.hp>0).map(u=>({unitId:u.id,speed:rollInclusive(u.speedRange??[1,1],random),deploymentOrder:u.deploymentOrder??0}))
@@ -141,7 +143,8 @@ export function recoverStagger(target) {
 
 export function addStatus(target,id,potency=1,count=1,metadata={}) {
   const current=target.statuses[id]??{potency:0,count:0};
-  target.statuses[id]={...current,...metadata,potency:current.potency+potency,count:current.count+count};
+  const defaults=id==="BURN"?{timing:"TURN_END",decay:1}:{};
+  target.statuses[id]={...defaults,...current,...metadata,potency:current.potency+potency,count:current.count+count};
   return target.statuses[id];
 }
 export function consumeStatus(target,id,amount=1) {
@@ -207,8 +210,8 @@ export function resolveCounter(unit,target,thread,random=Math.random) {
 }
 export function shouldOffset(defense,opposingSkill,stillTargetsEachOther=true) {
   if(!stillTargetsEachOther)return false;
-  const counter=defense?.defense==="COUNTER"||defense?.clashable;
-  return !counter;
+  const excluded=skill=>skill?.defense==="COUNTER"||skill?.clashable===true;
+  return !excluded(defense)&&!excluded(opposingSkill);
 }
 export function generateAffinityResource(pool,affinity,amount=1) { if(affinity)pool[affinity]=(pool[affinity]??0)+amount;return pool; }
 export function canPayEgoCost(pool,cost={}) { return Object.entries(cost).every(([a,n])=>(pool[a]??0)>=n); }
