@@ -315,7 +315,7 @@ async function resolveAction(action){
    ownDefense?action.thread:opposingAction.thread,
    ownDefense?opposingAction.thread:action.thread,true)){
   action.resolved=true;opposingAction.resolved=true;
-  if(enemies.includes(actor))for(const extra of defenseCandidates.slice(1))extra.resolved=true;
+  for(const extra of plan.filter(a=>a!==opposingAction&&a!==action&&a.targetSlotId===opposingAction.slotId&&a.thread.defense))extra.resolved=true;
   log("<b>OFFSET</b> · "+actor.name+" and "+target.name+" cancel their paired actions.");
   return;
  }
@@ -411,7 +411,7 @@ async function resolveAction(action){
 }
 async function commitTurn(){
  if(phase!=="PLANNING")return;
- // Fill any unassigned slots with the first available THREAD and current lowest-HP target.
+ // Fill unassigned slots with the first THREAD and the least-targeted available enemy slot.
  for(const u of alive(party))for(const s of u.slots){
   if(!plan.some(a=>a.slotId===s.id)){
    const t=u.threads[0],target=chooseGeneralTarget(enemies,plan);
