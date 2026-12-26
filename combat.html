@@ -234,6 +234,7 @@ function activateEgoCorrosion(unit,originalThread,normalizedThread,actionRef){
  if(!outcome.corroded)return false;
  if(normalizedThread)Object.assign(normalizedThread,normalizeThread(outcome.thread));
  actionRef.thread=outcome.thread;
+ unit.corrosionRecoveryPending=true;
  const victim=pickIndiscriminateTarget();
  actionRef.targetId=victim?.id??null;actionRef.targetSlotId=null;actionRef.targetName=victim?.name??"No target";
  log("<b>"+unit.name+"</b> CORRODES · "+outcome.chance+"% risk · indiscriminate target: "+(victim?.name??"none")+".");
