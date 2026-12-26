@@ -264,7 +264,7 @@ async function showCollision(a,d,result){
   $("clashLeftPower").textContent=r.attackerPower;$("clashRightPower").textContent=r.defenderPower;
   $("clashLeftCoins").innerHTML=r.attackerRolls.map(x=>'<span class="coin '+(x.result?"":"tail")+'">'+(x.result?"1":"0")+'</span>').join("");
   $("clashRightCoins").innerHTML=r.defenderRolls.map(x=>'<span class="coin '+(x.result?"":"tail")+'">'+(x.result?"1":"0")+'</span>').join("");
-  $("clashMessage").textContent="Exchange "+(i+1)+" / "+rounds.length+" · "+r.outcome+(r.cracked?" · "+r.cracked+" loses a BIT":" · no BIT lost");
+  $("clashMessage").textContent="Exchange "+(i+1)+" / "+rounds.length+" · "+r.outcome+(r.cracked?" · "+r.cracked.type+" BIT":" · no BIT lost");
   $("clashProgress").style.width=((i+1)/rounds.length*100)+"%";
   await wait(750);
  }
@@ -280,9 +280,9 @@ function attackDamage(attacker,target,thread,attack){
  return {damage:result.damage,staggered:result.staggeredNow,defeated:result.defeated};
 }
 async function resolveAction(action){
- const actor=unitById(action.unitId);if(!actor||actor.hp<=0||actor.staggered)return;
+ const actor=unitById(action.unitId);if(action.resolved||!actor||actor.hp<=0||actor.staggered)return;
  const target=unitById(action.targetId);
- const enemyAction=enemyPlan.find(a=>a.targetId===actor.id&&unitById(a.unitId)?.hp>0&&!a.resolved);
+ const opposingPlan=enemies.includes(actor)?plan:enemyPlan;\n const opposingAction=opposingPlan.find(a=>a.unitId===target?.id&&a.targetId===actor.id&&unitById(a.unitId)?.hp>0&&!a.resolved);
  if(action.thread.ego){if(!canPayEgoCost(resources,action.thread.cost))return;useEgo(actor,resources,action.thread)}
  if(!action.thread.ego)generateAffinityResource(resources,action.thread.affinity,1);
  if(action.thread.defense==="GUARD"){const r=resolveGuard(actor,action.thread,random);log(actor.name+" gains "+r.shieldGained+" Shield.");action.resolved=true;return}\n if(action.thread.defense==="EVADE"){actor.pendingEvade=action.thread;log(actor.name+" prepares EVADE.");action.resolved=true;return}\n if(action.thread.defense==="COUNTER"){actor.pendingCounter=action.thread;log(actor.name+" prepares COUNTER.");action.resolved=true;return}
@@ -290,14 +290,14 @@ async function resolveAction(action){
   const defender=unitById(enemyAction.unitId);
   const result=resolveCollision({attacker:actor,defender,attackerThread:action.thread,defenderThread:enemyAction.thread,random});
   await showCollision(actor,defender,result);
-  enemyAction.resolved=true;
+  opposingAction.resolved=true;
   if(result.winner==="ATTACKER"&&result.survivingAttack){
    const hit=attackDamage(actor,defender,action.thread,result.survivingAttack);
    log("<b>"+actor.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+defender.name+(hit.staggered?" · STAGGER!":"")+".");
   }else if(result.winner==="DEFENDER"&&result.survivingAttack){
    const hit=attackDamage(defender,actor,enemyAction.thread,result.survivingAttack);
    log("<b>"+defender.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+actor.name+(hit.staggered?" · STAGGER!":"")+".");
-  }else log("COLLISION ended without a winner.");\n  if(result.crackedRetaliation?.hitCount&&result.winner&&target?.hp>0){const loser=result.winner==="ATTACKER"?defender:actor;const winnerUnit=result.winner==="ATTACKER"?actor:defender;if(!loser.staggered){const retaliation=attackDamage(loser,winnerUnit,result.winner==="ATTACKER"?enemyAction.thread:action.thread,result.crackedRetaliation);log("<b>"+loser.name+"</b> retaliates with cracked BITs for "+retaliation.damage+" damage.");}}
+  }else log("COLLISION ended without a winner.");\n  if(result.crackedRetaliation?.hitCount&&result.winner&&target?.hp>0){const loser=result.winner==="ATTACKER"?defender:actor;const winnerUnit=result.winner==="ATTACKER"?actor:defender;if(!loser.staggered){const retaliation=attackDamage(loser,winnerUnit,result.winner==="ATTACKER"?opposingAction.thread:action.thread,result.crackedRetaliation);log("<b>"+loser.name+"</b> retaliates with cracked BITs for "+retaliation.damage+" damage.");}}
  }else if(target&&target.hp>0){
   const attack=resolveOneSidedAttack(actor,action.thread,random),hit=attackDamage(actor,target,action.thread,attack);
   log("<b>"+actor.name+"</b> performs a one-sided attack: "+hit.damage+" damage to "+target.name+(hit.staggered?" · STAGGER!":"")+".");
@@ -314,20 +314,29 @@ async function commitTurn(){
   }
  }
  phase="RESOLVING";render();
- const order=[...plan].sort((a,b)=>(unitById(b.unitId).speed-unitById(a.unitId).speed)||unitById(a.unitId).deploymentOrder-unitById(b.unitId).deploymentOrder);
- for(const action of order){if(!alive(enemies).length||!alive(party).length)break;await resolveAction(action);render();await wait(250)}
- for(const e of alive(enemies)){const action=enemyPlan.find(a=>a.unitId===e.id&&!a.resolved);if(action&&alive(party).length){const target=unitById(action.targetId);if(target&&target.hp>0){
-  const attack=resolveOneSidedAttack(e,action.thread,random);
-  let total=0,evadeAvailable=target.pendingEvade?{thread:target.pendingEvade,usable:true}:null;
-  for(const coin of attack.hits){
-   if(evadeAvailable?.usable){const ev=resolveEvade(target,evadeAvailable.thread,coin.finalPower,random);if(ev.success){log(target.name+" EVADE succeeds against a BIT.");continue;}evadeAvailable.usable=false;log(target.name+" EVADE fails.");}
-   const hit=attackDamage(e,target,action.thread,{hits:[coin]});total+=hit.damage;if(target.hp<=0)break;
-  }
-  target.pendingEvade=null;
-  log("<b>"+e.name+"</b> attacks "+target.name+" for "+total+" damage.");
-  if(target.pendingCounter&&target.hp>0&&!target.staggered){const counter=resolveCounter(target,e,target.pendingCounter,random);const counterHit=attackDamage(target,e,target.pendingCounter,counter.attack);log("<b>"+target.name+"</b> COUNTERS "+e.name+" for "+counterHit.damage+" damage.");}
-  target.pendingCounter=null;
- }action.resolved=true}}
+ const order=[...plan.map(a=>({...a,isEnemy:false})),...enemyPlan.map(a=>({...a,isEnemy:true}))]
+  .sort((a,b)=>(unitById(b.unitId).speed-unitById(a.unitId).speed)||unitById(a.unitId).deploymentOrder-unitById(b.unitId).deploymentOrder);
+ for(const action of order){
+  if(!alive(enemies).length||!alive(party).length)break;
+  if(action.isEnemy){
+   const original=enemyPlan.find(x=>x.slotId===action.slotId);if(original?.resolved)continue;
+   const target=unitById(action.targetId);
+   if(target&&target.hp>0&&!target.staggered){
+    const attack=resolveOneSidedAttack(unitById(action.unitId),action.thread,random);
+    let total=0,evadeAvailable=target.pendingEvade?{thread:target.pendingEvade,usable:true}:null;
+    for(const coin of attack.hits){
+     if(evadeAvailable?.usable){const ev=resolveEvade(target,evadeAvailable.thread,coin.finalPower,random);if(ev.success){log(target.name+" EVADE succeeds against a BIT.");continue;}evadeAvailable.usable=false;log(target.name+" EVADE fails.");}
+     const hit=attackDamage(unitById(action.unitId),target,action.thread,{hits:[coin]});total+=hit.damage;if(target.hp<=0)break;
+    }
+    target.pendingEvade=null;
+    log("<b>"+action.unitId+"</b> attacks "+target.name+" for "+total+" damage.");
+    if(target.pendingCounter&&target.hp>0&&!target.staggered){const counter=resolveCounter(target,unitById(action.unitId),target.pendingCounter,random);const counterHit=attackDamage(target,unitById(action.unitId),target.pendingCounter,counter.attack);log("<b>"+target.name+"</b> COUNTERS for "+counterHit.damage+" damage.");}
+    target.pendingCounter=null;
+   }
+   if(original)original.resolved=true;
+  }else await resolveAction(action);
+  render();await wait(180);
+ }
  if(!alive(enemies).length||!alive(party).length){phase="COMPLETE";$("phaseTitle").textContent=alive(enemies).length?"Defeat":"Victory";$("phaseHint").textContent="Encounter complete. Refresh to restart.";log("<b>ENCOUNTER COMPLETE</b>");render();return}
  for(const u of [...party,...enemies])if(u.staggered)recoverStagger(u);\n turn++;beginTurn();
 }
