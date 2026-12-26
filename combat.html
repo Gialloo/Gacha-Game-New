@@ -282,7 +282,7 @@ function attackDamage(attacker,target,thread,attack){
  let total=0,staggered=false,last=null,statusEvents=[];
  for(const coin of attack.hits){
   if(target.hp<=0)break;
-  const final=Math.max(1,(coin.finalPower??coin.power??0)+levelMod);
+  const final=Math.max(1,(coin.finalPower??coin.power??0)+levelMod-(attack.powerReduction??0));
   last=applyDamage(target,final,thread.type,thread.affinity);
   total+=last.damage;staggered=staggered||last.staggeredNow;
   statusEvents.push(...triggerOnHitStatuses(target,{attacker,thread,coin}));
@@ -298,8 +298,11 @@ async function resolveAction(action){
  const plannedTargetId=action.targetId;
  const target=recheckTarget(action,opponents,[...plan,...enemyPlan]);
  const opposingPlan=enemies.includes(actor)?plan:enemyPlan;
+ const defenseCandidates=enemies.includes(actor)?plan.filter(a=>a.targetSlotId===action.slotId&&a.unitId===target?.id&&!a.resolved&&a.thread.defense):[];
+ const priority=a=>a.thread.defense==="COUNTER"&&a.thread.clashable?0:a.thread.defense==="GUARD"&&a.thread.clashable?1:a.thread.defense==="COUNTER"?2:a.thread.defense==="GUARD"?3:4;
+ defenseCandidates.sort((a,b)=>priority(a)-priority(b));
  let opposingAction=enemies.includes(actor)
-  ?plan.find(a=>a.targetSlotId===action.slotId&&a.unitId===target?.id&&!a.resolved)
+  ?(defenseCandidates[0]??null)
   :enemyPlan.find(a=>a.slotId===action.targetSlotId&&a.unitId===target?.id&&!a.resolved);
  if(!enemies.includes(actor)&&target&&target.id!==plannedTargetId){
   const replacementSlot=enemyPlan.find(a=>a.unitId===target.id&&!a.resolved);
@@ -317,7 +320,7 @@ async function resolveAction(action){
  if(action.thread.ego&&!canPayEgoCost(resources,action.thread.cost)){log("EGO cancelled: insufficient affinity resources.");action.resolved=true;return;}
  if(action.thread.ego)payEgoCost(resources,action.thread.cost);
  if(!action.thread.ego&&!enemies.includes(actor)&&action.thread.affinity)generateAffinityResource(resources,action.thread.affinity,1);
- if(ownDefense==="GUARD"){
+ if(ownDefense==="GUARD"&&!action.thread.clashable){
   const guard=resolveGuard(actor,action.thread,random);
   log("<b>"+actor.name+"</b> gains "+guard.shieldGained+" Shield.");
   action.resolved=true;return;
@@ -327,14 +330,16 @@ async function resolveAction(action){
   log("<b>"+actor.name+"</b> prepares EVADE.");
   action.resolved=true;return;
  }
- if(ownDefense==="COUNTER"){
+ if(ownDefense==="COUNTER"&&!action.thread.clashable){
   actor.pendingCounter=action.thread;
   log("<b>"+actor.name+"</b> prepares COUNTER.");
   action.resolved=true;return;
  }
- if(target&&target.hp>0&&opposingAction&&!opposingAction.resolved&&!ownDefense&&
-   (!enemies.includes(actor)&&((action.speed??actor.speed)>(opposingAction.speed??target.speed)))&&
-   opposingAction.thread.defense!=="COUNTER"){
+ if(target&&target.hp>0&&opposingAction&&!opposingAction.resolved&&
+   ((!ownDefense&&!enemies.includes(actor)&&((action.speed??actor.speed)>(opposingAction.speed??target.speed)))||
+    action.thread.clashable||opposingAction.thread.clashable)&&
+   (opposingAction.thread.defense!=="COUNTER"||opposingAction.thread.clashable)&&
+   (ownDefense!=="COUNTER"||action.thread.clashable)){
   const defender=target,allyRes=calculateResonance(plan);
   const actorBonus=enemies.includes(actor)?0:(allyRes.bonuses[action.slotId]??0);
   const defenderBonus=enemies.includes(defender)?0:(allyRes.bonuses[opposingAction.slotId]??0);
@@ -350,11 +355,20 @@ async function resolveAction(action){
    }});
   await showCollision(actor,defender,result);
   opposingAction.resolved=true;
-  if(result.winner==="ATTACKER"&&result.survivingAttack){
-   const hit=attackDamage(actor,defender,action.thread,{...result.survivingAttack,levelBonus:actorDamageLevel});
+  const lastExchange=result.exchanges[result.exchanges.length-1];
+  const guardOnAttacker=action.thread.defense==="GUARD"&&action.thread.clashable;
+  const guardOnDefender=opposingAction.thread.defense==="GUARD"&&opposingAction.thread.clashable;
+  const guardPower=guardOnAttacker?lastExchange?.attackerPower??0:guardOnDefender?lastExchange?.defenderPower??0:0;
+  const guardWon=(guardOnAttacker&&result.winner==="ATTACKER")||(guardOnDefender&&result.winner==="DEFENDER");
+  if((guardOnAttacker||guardOnDefender)&&guardWon){
+   const protectedUnit=guardOnAttacker?defender:actor;
+   const raised=raiseStaggerThreshold(protectedUnit,guardPower);
+   log("<b>POWER GUARD</b> wins COLLISION. "+protectedUnit.name+"'s next STAGGER threshold rises by "+raised.raised+(raised.staggeredNow?" · STAGGER!":"")+".");
+  }else if(result.winner==="ATTACKER"&&result.survivingAttack){
+   const hit=attackDamage(actor,defender,action.thread,{...result.survivingAttack,levelBonus:actorDamageLevel,powerReduction:guardOnDefender?guardPower:0});
    log("<b>"+actor.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+defender.name+(hit.staggered?" · STAGGER!":"")+".");
   }else if(result.winner==="DEFENDER"&&result.survivingAttack){
-   const hit=attackDamage(defender,actor,opposingAction.thread,{...result.survivingAttack,levelBonus:defenderDamageLevel});
+   const hit=attackDamage(defender,actor,opposingAction.thread,{...result.survivingAttack,levelBonus:defenderDamageLevel,powerReduction:guardOnAttacker?guardPower:0});
    log("<b>"+defender.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+actor.name+(hit.staggered?" · STAGGER!":"")+".");
   }else log("COLLISION ended without a winner.");
   if(result.crackedRetaliation?.hitCount&&result.winner){
