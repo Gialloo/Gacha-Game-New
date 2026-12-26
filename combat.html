@@ -334,7 +334,7 @@ function attackDamage(attacker,target,thread,attack){
 async function resolveAction(action){
  const actor=unitById(action.unitId);
  if(action.resolved||!actor||actor.hp<=0||actor.staggered||actor.panicked){action.resolved=true;return;}
- const indiscriminate=Boolean(action.thread.corrosion||actor.corroded);
+ let indiscriminate=Boolean(action.thread.corrosion||actor.corroded);
  const opponents=enemies.includes(actor)?party:enemies;
  const plannedTargetId=action.targetId;
  let target=indiscriminate?unitById(action.targetId):recheckTarget(action,opponents,[...plan,...enemyPlan]);
@@ -346,6 +346,12 @@ async function resolveAction(action){
  let opposingAction=indiscriminate?null:enemies.includes(actor)
   ?(defenseCandidates[0]??null)
   :enemyPlan.find(a=>a.slotId===action.targetSlotId&&a.unitId===target?.id&&!a.resolved);
+ if(action.thread.overclock&&!action.thread.unstableOverclock&&!canPayEgoCost(resources,action.thread.cost)){
+  action.thread.unstableOverclock=true;action.thread.corrosion=true;action.thread.targetMode="INDISCRIMINATE";
+  target=pickIndiscriminateTarget();action.targetId=target?.id??null;action.targetSlotId=null;action.targetName=target?.name??"No target";
+  opposingAction=null;indiscriminate=true;
+  log("<b>UNSTABLE OVERCLOCK</b> · EGO resources will be spent below zero.");
+ }
  if(enemies.includes(actor)&&opposingAction)for(const extra of defenseCandidates.slice(1))extra.resolved=true;
  if(!indiscriminate&&!enemies.includes(actor)&&target&&target.id!==plannedTargetId){
   const replacementSlot=enemyPlan.find(a=>a.unitId===target.id&&!a.resolved);
