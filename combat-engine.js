@@ -155,7 +155,8 @@ export function applyClashCorruzione(unit,outcome,clashCount=1) {
   return {outcome,delta,corruzione:unit.corruzione};
 }
 export function getEgoCorrosionChance(corruzione) {
-  const rawSp=45-0.9*clamp(corruzione,0,100);\n  const sp=rawSp<0?-Math.round(Math.abs(rawSp)):Math.round(rawSp);
+  const rawSp=45-0.9*clamp(corruzione,0,100);
+  const sp=rawSp<0?-Math.round(Math.abs(rawSp)):Math.round(rawSp);
   if(sp>=-22)return 0;
   if(sp>=-33)return 25;
   if(sp>=-44)return 75;
