@@ -318,18 +318,20 @@ function attackDamage(attacker,target,thread,attack){
 async function resolveAction(action){
  const actor=unitById(action.unitId);
  if(action.resolved||!actor||actor.hp<=0||actor.staggered||actor.panicked){action.resolved=true;return;}
+ const indiscriminate=Boolean(action.thread.corrosion||actor.corroded);
  const opponents=enemies.includes(actor)?party:enemies;
  const plannedTargetId=action.targetId;
- const target=recheckTarget(action,opponents,[...plan,...enemyPlan]);
- const opposingPlan=enemies.includes(actor)?plan:enemyPlan;
- const defenseCandidates=enemies.includes(actor)?plan.filter(a=>a.targetSlotId===action.slotId&&a.unitId===target?.id&&!a.resolved&&a.thread.defense):[];
+ let target=indiscriminate?unitById(action.targetId):recheckTarget(action,opponents,[...plan,...enemyPlan]);
+ if(indiscriminate&&(!target||target.hp<=0)){target=pickIndiscriminateTarget();action.targetId=target?.id??null;action.targetName=target?.name??"No target";}
+ let defenseCandidates=enemies.includes(actor)&&!indiscriminate
+  ?plan.filter(a=>a.targetSlotId===action.slotId&&a.unitId===target?.id&&!a.resolved&&a.thread.defense):[];
  const priority=a=>a.thread.defense==="COUNTER"&&a.thread.clashable?0:a.thread.defense==="GUARD"&&a.thread.clashable?1:a.thread.defense==="GUARD"||a.thread.defense==="EVADE"?2:a.thread.defense==="COUNTER"?3:4;
  defenseCandidates.sort((a,b)=>priority(a)-priority(b));
- let opposingAction=enemies.includes(actor)
+ let opposingAction=indiscriminate?null:enemies.includes(actor)
   ?(defenseCandidates[0]??null)
   :enemyPlan.find(a=>a.slotId===action.targetSlotId&&a.unitId===target?.id&&!a.resolved);
  if(enemies.includes(actor)&&opposingAction)for(const extra of defenseCandidates.slice(1))extra.resolved=true;
- if(!enemies.includes(actor)&&target&&target.id!==plannedTargetId){
+ if(!indiscriminate&&!enemies.includes(actor)&&target&&target.id!==plannedTargetId){
   const replacementSlot=enemyPlan.find(a=>a.unitId===target.id&&!a.resolved);
   action.targetSlotId=replacementSlot?.slotId??null;opposingAction=replacementSlot??null;
  }
@@ -343,8 +345,10 @@ async function resolveAction(action){
   log("<b>OFFSET</b> · "+actor.name+" and "+target.name+" cancel their paired actions.");
   return;
  }
- if(action.thread.ego&&!canPayEgoCost(resources,action.thread.cost)){log("EGO cancelled: insufficient affinity resources.");action.resolved=true;return;}
- if(action.thread.ego)payEgoCost(resources,action.thread.cost);
+ if(action.thread.ego&&!action.thread.corrosion&&!canPayEgoCost(resources,action.thread.cost)){
+  log("EGO cancelled: insufficient affinity resources.");action.resolved=true;return;
+ }
+ if(action.thread.ego&&!action.thread.corrosion)payEgoCost(resources,action.thread.cost);
  if(!action.thread.ego&&!enemies.includes(actor)&&action.thread.affinity)generateAffinityResource(resources,action.thread.affinity,1);
  if(ownDefense==="GUARD"&&!action.thread.clashable){
   const guard=resolveGuard(actor,action.thread,random);
@@ -361,7 +365,7 @@ async function resolveAction(action){
   log("<b>"+actor.name+"</b> prepares COUNTER.");
   action.resolved=true;return;
  }
- if(target&&target.hp>0&&opposingAction&&!opposingAction.resolved&&
+ if(target&&target.hp>0&&opposingAction&&!opposingAction.resolved&&!opposingAction.thread.corrosion&&
    ((!ownDefense&&!enemies.includes(actor)&&((action.speed??actor.speed)>(opposingAction.speed??target.speed)))||
     action.thread.clashable||opposingAction.thread.clashable)&&
    (opposingAction.thread.defense!=="COUNTER"||opposingAction.thread.clashable)&&
@@ -375,12 +379,19 @@ async function resolveAction(action){
   const defenderDamageLevel=calculateLevelPower(defender,actor,opposingAction.thread,defenderBonus);
   const result=resolveCollision({attacker:actor,defender,attackerThread:action.thread,defenderThread:opposingAction.thread,random,
    attackerModifiers:{basePower:actorClashLevel},defenderModifiers:{basePower:defenderClashLevel},
-   beforeAttack:()=>{
-    if(action.thread.ego)applyEgoCorruzioneCost(actor,action.thread);
-    if(opposingAction.thread.ego)applyEgoCorruzioneCost(defender,opposingAction.thread);
+   beforeAttack:({attackerThread,defenderThread})=>{
+    if(action.thread.ego&&!action.thread.corrosion){
+     const original=action.thread;applyEgoCorruzioneCost(actor,original);
+     activateEgoCorrosion(actor,original,attackerThread,action);
+    }
+    if(opposingAction.thread.ego&&!opposingAction.thread.corrosion){
+     const original=opposingAction.thread;applyEgoCorruzioneCost(defender,original);
+     activateEgoCorrosion(defender,original,defenderThread,opposingAction);
+    }
    }});
   await showCollision(actor,defender,result);
   opposingAction.resolved=true;
+  for(const extra of plan.filter(a=>a!==opposingAction&&a!==action&&a.targetSlotId===opposingAction.slotId&&a.thread.defense))extra.resolved=true;
   const lastExchange=result.exchanges[result.exchanges.length-1];
   const guardOnAttacker=action.thread.defense==="GUARD"&&action.thread.clashable;
   const guardOnDefender=opposingAction.thread.defense==="GUARD"&&opposingAction.thread.clashable;
@@ -391,46 +402,59 @@ async function resolveAction(action){
    const raised=raiseStaggerThreshold(protectedUnit,guardPower);
    log("<b>POWER GUARD</b> wins COLLISION. "+protectedUnit.name+"'s next STAGGER threshold rises by "+raised.raised+(raised.staggeredNow?" · STAGGER!":"")+".");
   }else if(result.winner==="ATTACKER"&&result.survivingAttack){
-   const hit=attackDamage(actor,defender,action.thread,{...result.survivingAttack,levelBonus:actorDamageLevel,powerReduction:guardOnDefender?guardPower:0});
-   log("<b>"+actor.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+defender.name+(hit.staggered?" · STAGGER!":"")+".");
+   const hitTarget=action.thread.corrosion?unitById(action.targetId):defender;
+   if(hitTarget&&hitTarget.hp>0){
+    const hit=attackDamage(actor,hitTarget,action.thread,{...result.survivingAttack,levelBonus:actorDamageLevel,powerReduction:guardOnDefender?guardPower:0});
+    log("<b>"+actor.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+hitTarget.name+(hit.staggered?" · STAGGER!":"")+".");
+   }
   }else if(result.winner==="DEFENDER"&&result.survivingAttack){
-   const hit=attackDamage(defender,actor,opposingAction.thread,{...result.survivingAttack,levelBonus:defenderDamageLevel,powerReduction:guardOnAttacker?guardPower:0});
-   log("<b>"+defender.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+actor.name+(hit.staggered?" · STAGGER!":"")+".");
+   const hitTarget=opposingAction.thread.corrosion?unitById(opposingAction.targetId):actor;
+   if(hitTarget&&hitTarget.hp>0){
+    const hit=attackDamage(defender,hitTarget,opposingAction.thread,{...result.survivingAttack,levelBonus:defenderDamageLevel,powerReduction:guardOnAttacker?guardPower:0});
+    log("<b>"+defender.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+hitTarget.name+(hit.staggered?" · STAGGER!":"")+".");
+   }
   }else log("COLLISION ended without a winner.");
   if(result.crackedRetaliation?.hitCount&&result.winner){
    const loser=result.winner==="ATTACKER"?defender:actor,winnerUnit=result.winner==="ATTACKER"?actor:defender;
    const loserThread=result.winner==="ATTACKER"?opposingAction.thread:action.thread;
-   const retaliation=attackDamage(loser,winnerUnit,loserThread,{...result.crackedRetaliation,levelBonus:calculateLevelPower(loser,winnerUnit,loserThread,0)});
-   log("<b>"+loser.name+"</b> resolves surviving Unbreakable BITs for "+retaliation.damage+" damage.");
+   const retaliationTarget=loser===actor?(action.thread.corrosion?unitById(action.targetId):winnerUnit):(opposingAction.thread.corrosion?unitById(opposingAction.targetId):winnerUnit);
+   if(retaliationTarget&&retaliationTarget.hp>0){
+    const retaliation=attackDamage(loser,retaliationTarget,loserThread,{...result.crackedRetaliation,levelBonus:calculateLevelPower(loser,retaliationTarget,loserThread,0)});
+    log("<b>"+loser.name+"</b> resolves surviving Unbreakable BITs for "+retaliation.damage+" damage.");
+   }
   }
  }else if(target&&target.hp>0){
-  if(action.thread.ego)applyEgoCorruzioneCost(actor,action.thread);
-  const levelBonus=calculateLevelPower(actor,target,action.thread,enemies.includes(actor)?0:(calculateResonance(plan).bonuses[action.slotId]??0));
-  const attack=resolveOneSidedAttack(actor,action.thread,random);
-  let total=0,evade=target.pendingEvade;
-  for(const coin of attack.hits){
-   if(evade&&!evade.failed&&!target.staggered){
-    const ev=resolveEvade(target,evade.thread,coin.finalPower+levelBonus,random);
-    if(ev.success){log(target.name+" EVADE succeeds against a BIT.");continue;}
-    evade.failed=true;log(target.name+" EVADE fails.");
+  if(action.thread.ego&&!action.thread.corrosion){
+   const original=action.thread;applyEgoCorruzioneCost(actor,original);
+   if(activateEgoCorrosion(actor,original,null,action)){target=unitById(action.targetId);opposingAction=null;}
+  }
+  if(target&&target.hp>0){
+   const levelBonus=calculateLevelPower(actor,target,action.thread,enemies.includes(actor)?0:(calculateResonance(plan).bonuses[action.slotId]??0));
+   const attack=resolveOneSidedAttack(actor,action.thread,random);
+   let total=0,evade=target.pendingEvade;
+   for(const coin of attack.hits){
+    if(evade&&!evade.failed&&!target.staggered){
+     const ev=resolveEvade(target,evade.thread,coin.finalPower+levelBonus,random);
+     if(ev.success){log(target.name+" EVADE succeeds against a BIT.");continue;}
+     evade.failed=true;log(target.name+" EVADE fails.");
+    }
+    total+=attackDamage(actor,target,action.thread,{hits:[coin],levelBonus}).damage;
+    if(target.hp<=0)break;
    }
-   total+=attackDamage(actor,target,action.thread,{hits:[coin],levelBonus}).damage;
-   if(target.hp<=0)break;
+   target.pendingEvade=null;
+   log("<b>"+actor.name+"</b> performs a one-sided attack: "+total+" damage to "+target.name+".");
+   const counterThread=target.pendingCounter??(opposingAction?.thread.defense==="COUNTER"?opposingAction.thread:null);
+   if(counterThread&&target.hp>0&&!target.staggered){
+    const counter=resolveCounter(target,actor,counterThread,random);
+    const counterBonus=calculateLevelPower(target,actor,counterThread,0);
+    const counterHit=attackDamage(target,actor,counterThread,{...counter.attack,levelBonus:counterBonus});
+    log("<b>"+target.name+"</b> COUNTERS for "+counterHit.damage+" damage.");
+    if(opposingAction?.thread.defense==="COUNTER")opposingAction.resolved=true;
+    if(!enemies.includes(target)&&counterThread.affinity)generateAffinityResource(resources,counterThread.affinity,1);
+   }
+   target.pendingCounter=null;
   }
-  target.pendingEvade=null;
-  log("<b>"+actor.name+"</b> performs a one-sided attack: "+total+" damage to "+target.name+".");
-  if(enemies.includes(actor)&&opposingAction?.thread.defense==="COUNTER")target.pendingCounter=opposingAction.thread;
-  const counterThread=target.pendingCounter??(opposingAction?.thread.defense==="COUNTER"?opposingAction.thread:null);
-  if(counterThread&&target.hp>0&&!target.staggered){
-   const counter=resolveCounter(target,actor,counterThread,random);
-   const counterBonus=calculateLevelPower(target,actor,counterThread,0);
-   const counterHit=attackDamage(target,actor,counterThread,{...counter.attack,levelBonus:counterBonus});
-   log("<b>"+target.name+"</b> COUNTERS for "+counterHit.damage+" damage.");
-   if(opposingAction?.thread.defense==="COUNTER")opposingAction.resolved=true;
-   if(!enemies.includes(target)&&counterThread.affinity)generateAffinityResource(resources,counterThread.affinity,1);
-  }
-  target.pendingCounter=null;
- }else if(action.thread.ego)applyEgoCorruzioneCost(actor,action.thread);
+ }else if(action.thread.ego&&!action.thread.corrosion)applyEgoCorruzioneCost(actor,action.thread);
  action.resolved=true;
 }
 async function commitTurn(){
