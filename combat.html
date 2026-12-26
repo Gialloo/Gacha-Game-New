@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
   <div id="skillList" class="skill-list"></div>
   <div class="eyebrow" style="margin-top:12px">Target / interception</div>
   <div id="targetList" class="targets"></div>
-  <div class="actions"><button id="defendBtn" class="btn secondary">Defense</button><button id="commitBtn" class="btn primary">Commit turn</button></div>
+  <div class="actions"><button id="guardBtn" class="btn secondary">Guard</button><button id="evadeBtn" class="btn secondary">Evade</button><button id="counterBtn" class="btn secondary">Counter</button><button id="commitBtn" class="btn primary">Commit turn</button></div>
   <div class="actions"><button id="undoBtn" class="btn secondary">Undo slot</button><button id="resetBtn" class="btn secondary">Reset plan</button></div>
   <div id="selectionHint" style="font-size:8px;color:#b6aaab;margin-top:7px">Choose a slot on the dashboard.</div>
  </section>
@@ -109,7 +109,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
  </div>
 </div>
 <script type="module">
-import { bitOneChance, resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost } from "./combat-engine.js";
+import { bitOneChance, resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, useEgo } from "./combat-engine.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const party=[
@@ -195,7 +195,7 @@ function render(){
  $("phaseHint").textContent=phase==="PLANNING"?"Assign a THREAD to every available slot. Select a target, then commit.":"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
  renderField();renderDashboard();renderSkills();renderTargets();renderResources();
  $("commitBtn").disabled=phase!=="PLANNING"||plan.length<party.filter(u=>u.hp>0).length;
- $("defendBtn").disabled=phase!=="PLANNING"||!selectedSlot;
+ $("guardBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("evadeBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("counterBtn").disabled=phase!=="PLANNING"||!selectedSlot;
  $("undoBtn").disabled=phase!=="PLANNING"||!selectedSlot||!selectedAction();
  $("resetBtn").disabled=phase!=="PLANNING";
 }
@@ -247,8 +247,8 @@ function defenseAction(){
  const u=unitById(selectedSlot.unitId);
  const s=u.slots.find(s=>s.id===selectedSlot.slotId);
  const idx=plan.findIndex(a=>a.slotId===s.id);if(idx>=0)plan.splice(idx,1);
- plan.push({unitId:u.id,slotId:s.id,thread:{id:"guard",name:"Guard",rank:"DEF",type:"DEFENSE",basePower:4,bits:[{coinPower:2}],defense:"GUARD",affinity:null},targetId:null,targetName:"Self"});
- log("<b>"+u.name+"</b> prepared GUARD.");
+ plan.push({unitId:u.id,slotId:s.id,thread:{id:"def-"+type.toLowerCase(),name:type,rank:"DEF",type:"DEFENSE",basePower:type==="GUARD"?4:5,bits:[{coinPower:2}],defense:type,affinity:null},targetId:null,targetName:"Self"});
+ log("<b>"+u.name+"</b> prepared "+type+".");
  render();
 }
 function undo(){if(!selectedSlot)return;plan=plan.filter(a=>a.slotId!==selectedSlot.slotId);render()}
@@ -283,9 +283,9 @@ async function resolveAction(action){
  const actor=unitById(action.unitId);if(!actor||actor.hp<=0||actor.staggered)return;
  const target=unitById(action.targetId);
  const enemyAction=enemyPlan.find(a=>a.targetId===actor.id&&unitById(a.unitId)?.hp>0&&!a.resolved);
- if(action.thread.ego){if(!canPayEgoCost(resources,action.thread.cost))return;payEgoCost(resources,action.thread.cost);actor.corruzione=Math.max(0,actor.corruzione-10)}
+ if(action.thread.ego){if(!canPayEgoCost(resources,action.thread.cost))return;useEgo(actor,resources,action.thread)}
  generateAffinityResource(resources,action.thread.affinity,1);
- if(action.thread.defense==="GUARD"){actor.shield=(actor.shield??0)+action.thread.basePower+2;log(actor.name+" gains "+actor.shield+" Shield.");action.resolved=true;return}
+ if(action.thread.defense==="GUARD"){const r=resolveGuard(actor,action.thread,random);log(actor.name+" gains "+r.shieldGained+" Shield.");action.resolved=true;return}\n if(action.thread.defense==="EVADE"){actor.pendingEvade=action.thread;log(actor.name+" prepares EVADE.");action.resolved=true;return}\n if(action.thread.defense==="COUNTER"){actor.pendingCounter=action.thread;log(actor.name+" prepares COUNTER.");action.resolved=true;return}
  if(target&&target.hp>0&&enemyAction){
   const defender=unitById(enemyAction.unitId);
   const result=resolveCollision({attacker:actor,defender,attackerThread:action.thread,defenderThread:enemyAction.thread,random});
@@ -297,7 +297,7 @@ async function resolveAction(action){
   }else if(result.winner==="DEFENDER"&&result.survivingAttack){
    const hit=attackDamage(defender,actor,enemyAction.thread,result.survivingAttack);
    log("<b>"+defender.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+actor.name+(hit.staggered?" · STAGGER!":"")+".");
-  }else log("COLLISION ended without a winner.");
+  }else log("COLLISION ended without a winner.");\n  if(result.crackedRetaliation?.hitCount&&result.winner&&target?.hp>0){const loser=result.winner==="ATTACKER"?defender:actor;const winnerUnit=result.winner==="ATTACKER"?actor:defender;if(!loser.staggered){const retaliation=attackDamage(loser,winnerUnit,result.winner==="ATTACKER"?enemyAction.thread:action.thread,result.crackedRetaliation);log("<b>"+loser.name+"</b> retaliates with cracked BITs for "+retaliation.damage+" damage.");}}
  }else if(target&&target.hp>0){
   const attack=resolveOneSidedAttack(actor,action.thread,random),hit=attackDamage(actor,target,action.thread,attack);
   log("<b>"+actor.name+"</b> performs a one-sided attack: "+hit.damage+" damage to "+target.name+(hit.staggered?" · STAGGER!":"")+".");
@@ -316,7 +316,18 @@ async function commitTurn(){
  phase="RESOLVING";render();
  const order=[...plan].sort((a,b)=>(unitById(b.unitId).speed-unitById(a.unitId).speed)||unitById(a.unitId).deploymentOrder-unitById(b.unitId).deploymentOrder);
  for(const action of order){if(!alive(enemies).length||!alive(party).length)break;await resolveAction(action);render();await wait(250)}
- for(const e of alive(enemies)){const action=enemyPlan.find(a=>a.unitId===e.id&&!a.resolved);if(action&&alive(party).length){const target=unitById(action.targetId);if(target&&target.hp>0){const attack=resolveOneSidedAttack(e,action.thread,random),hit=attackDamage(e,target,action.thread,attack);log("<b>"+e.name+"</b> attacks "+target.name+" for "+hit.damage+" damage.");}action.resolved=true}}
+ for(const e of alive(enemies)){const action=enemyPlan.find(a=>a.unitId===e.id&&!a.resolved);if(action&&alive(party).length){const target=unitById(action.targetId);if(target&&target.hp>0){
+  const attack=resolveOneSidedAttack(e,action.thread,random);
+  let total=0,evadeAvailable=target.pendingEvade?{thread:target.pendingEvade,usable:true}:null;
+  for(const coin of attack.hits){
+   if(evadeAvailable?.usable){const ev=resolveEvade(target,evadeAvailable.thread,coin.finalPower,random);if(ev.success){log(target.name+" EVADE succeeds against a BIT.");continue;}evadeAvailable.usable=false;log(target.name+" EVADE fails.");}
+   const hit=attackDamage(e,target,action.thread,{hits:[coin]});total+=hit.damage;if(target.hp<=0)break;
+  }
+  target.pendingEvade=null;
+  log("<b>"+e.name+"</b> attacks "+target.name+" for "+total+" damage.");
+  if(target.pendingCounter&&target.hp>0&&!target.staggered){const counter=resolveCounter(target,e,target.pendingCounter,random);const counterHit=attackDamage(target,e,target.pendingCounter,counter.attack);log("<b>"+target.name+"</b> COUNTERS "+e.name+" for "+counterHit.damage+" damage.");}
+  target.pendingCounter=null;
+ }action.resolved=true}}
  if(!alive(enemies).length||!alive(party).length){phase="COMPLETE";$("phaseTitle").textContent=alive(enemies).length?"Defeat":"Victory";$("phaseHint").textContent="Encounter complete. Refresh to restart.";log("<b>ENCOUNTER COMPLETE</b>");render();return}
  turn++;beginTurn();
 }
@@ -325,7 +336,7 @@ function bind(){
  $("skillList").addEventListener("click",e=>{const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
  $("targetList").addEventListener("click",e=>{const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;renderTargets();assignThread()}});
  $("allyField").addEventListener("click",e=>{const f=e.target.closest("[data-unit]");if(f){const u=party.find(x=>x.id===f.dataset.unit);if(u?.slots[0])chooseSlot(u.slots[0].id)}});
- $("defendBtn").onclick=defenseAction;$("commitBtn").onclick=commitTurn;$("undoBtn").onclick=undo;$("resetBtn").onclick=resetPlan;
+ $("guardBtn").onclick=()=>defenseAction("GUARD");$("evadeBtn").onclick=()=>defenseAction("EVADE");$("counterBtn").onclick=()=>defenseAction("COUNTER");$("commitBtn").onclick=commitTurn;$("undoBtn").onclick=undo;$("resetBtn").onclick=resetPlan;
  $("clashNext").onclick=()=>{$("clashView").classList.remove("open")};
 }
 bind();beginTurn();log("Encounter loaded. Select a dashboard slot to plan your first THREAD.");
