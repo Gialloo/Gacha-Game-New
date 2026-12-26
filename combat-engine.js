@@ -5,7 +5,7 @@
  */
 export const LIMITS = Object.freeze({ CORRUZIONE_MIN: 0, CORRUZIONE_MAX: 100, COLLISION_EXCHANGES: 99, ALLY_DASHBOARD_SLOTS: 12, UNIT_MAX_SLOTS: 3 });
 export const RESONANCE_LEVEL_BONUS = Object.freeze([0,1,3,3,5,5,7,7,9,9,11,11]);
-export const ABSOLUTE_RESONANCE_LEVEL_BONUS = Object.freeze([0,0,3,5,5,7,7,9,9,11,11,13]);
+export const ABSOLUTE_RESONANCE_LEVEL_BONUS = Object.freeze([0,0,0,3,5,5,7,7,9,9,11,11,13]);
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
 export function bitOneChance(corruzione = 50) {
@@ -116,7 +116,7 @@ export function rollTurnSpeeds(units,random=Math.random) {
 
 export function applyDamage(target,amount,damageType="BLUNT",affinity=null,options={}) {
   const basePhysical=target.resistances?.[damageType]??1;
-  const staggerMultiplier=target.staggered?1.5+Math.max(0,(target.staggerLevel??1)-1)*0.5:1;
+  const staggerMultiplier=target.staggered?2+Math.max(0,(target.staggerLevel??1)-1)*0.5:1;
   const physical=target.staggered?Math.max(basePhysical,target.staggerDamageMultiplier??staggerMultiplier):basePhysical;
   const sin=affinity?(target.affinityResistances?.[affinity]??1):1;
   const multiplier=(options.multiplier??1)*physical*sin;
