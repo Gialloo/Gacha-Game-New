@@ -22,7 +22,7 @@ export function normalizeThread(thread) {
   return {...thread, basePower:Number(thread.basePower??0), bits:thread.bits.map((b,i)=>({
     id:b.id??`bit-${i+1}`, coinPower:Number(b.coinPower??0), unbreakable:Boolean(b.unbreakable),
     excision:Boolean(b.excision), cracked:Boolean(b.cracked), destroyed:Boolean(b.destroyed),
-    fixedPower:b.fixedPower??null, onHead:b.onHead??null, onTail:b.onTail??null
+    fixedPower:b.fixedPower??null, onHead:b.onHead??null, onTail:b.onTail??null, onHit:b.onHit??null
   }))};
 }
 const activeBits = t => t.bits.filter(b=>!b.destroyed && (!b.cracked || b.unbreakable));
@@ -34,7 +34,7 @@ function rollCoin(unit, bit, random, modifiers={}) {
   if (modifiers.forceZero) coinPower=0;
   return {id:bit.id,result:heads?1:0,coinPower, power:heads?coinPower:0,
     unbreakable:bit.unbreakable,excision:bit.excision,
-    payload:heads?bit.onHead:bit.onTail};
+    payload:heads?bit.onHead:bit.onTail,onHit:bit.onHit};
 }
 function rollClashSide(unit,thread,random,modifiers={}) {
   const rolls=clashBits(thread).map(bit=>rollCoin(unit,bit,random,modifiers));
@@ -76,7 +76,7 @@ export function resolveOneSidedAttack(unit,threadInput,random=Math.random,modifi
  * Unbreakable BITs remain available at fixed coin power 1 for the losing
  * side's post-hit retaliation.
  */
-export function resolveCollision({attacker,defender,attackerThread,defenderThread,random=Math.random,maxExchanges=LIMITS.COLLISION_EXCHANGES,attackerModifiers={},defenderModifiers={}}) {
+export function resolveCollision({attacker,defender,attackerThread,defenderThread,random=Math.random,maxExchanges=LIMITS.COLLISION_EXCHANGES,attackerModifiers={},defenderModifiers={},beforeAttack=null}) {
   const aThread=normalizeThread(attackerThread), dThread=normalizeThread(defenderThread);
   const exchanges=[]; let winner=null,stalemate=false;
   for(let i=0;i<maxExchanges;i++) {
