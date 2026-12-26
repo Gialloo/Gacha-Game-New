@@ -109,39 +109,39 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
  </div>
 </div>
 <script type="module">
-import { bitOneChance, resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, useEgo, addStatus, recoverStagger } from "./combat-engine.js";
+import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, shouldOffset } from "./combat-engine.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const party=[
  createUnitState({id:"luna",name:"LUNA",role:"Compiler",hp:130,maxHp:130,speedRange:[3,7],corruzione:35,offense:30,defense:28,deploymentOrder:0,affinity:"LUMEN",resistances:{SLASH:1,PIERCE:1,BLUNT:.75},threads:[
-  {id:"l1",name:"Star Needle",rank:"I",type:"PIERCE",affinity:"LUMEN",basePower:4,bits:[{coinPower:2},{coinPower:2},{coinPower:2}],description:"Three piercing BITs · Rupture"},
-  {id:"l2",name:"Orbit Break",rank:"II",type:"SLASH",affinity:"EMBER",basePower:5,bits:[{coinPower:3},{coinPower:3}],description:"Two heavy BITs · Burn"},
+  {id:"l1",name:"Star Needle",rank:"I",type:"PIERCE",affinity:"LUMEN",basePower:4,bits:[{coinPower:2,onHit:{status:"RUPTURE",potency:1,count:1}},{coinPower:2},{coinPower:2}],description:"Three piercing BITs · Rupture"},
+  {id:"l2",name:"Orbit Break",rank:"II",type:"SLASH",affinity:"EMBER",basePower:5,bits:[{coinPower:3,onHit:{status:"BURN",potency:2,count:2}},{coinPower:3}],description:"Two heavy BITs · Burn"},
   {id:"l3",name:"Nova Cascade",rank:"III",type:"BLUNT",affinity:"PRISM",basePower:3,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],description:"Three impact BITs · high coin power"},
   {id:"le",name:"Astral Overwrite",rank:"EGO",type:"PIERCE",affinity:"LUMEN",basePower:8,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],cost:{LUMEN:2,PRISM:1},description:"EGO · Corruzione cost 10",ego:true}
  ]}),
  createUnitState({id:"mira",name:"MIRA",role:"Glitch Weaver",hp:112,maxHp:112,speedRange:[4,8],corruzione:48,offense:29,defense:27,deploymentOrder:1,affinity:"TIDE",resistances:{SLASH:1,PIERCE:.75,BLUNT:1},threads:[
-  {id:"m1",name:"Glass Thread",rank:"I",type:"PIERCE",affinity:"TIDE",basePower:4,bits:[{coinPower:2},{coinPower:2}],description:"Two piercing BITs · Sinking"},
-  {id:"m2",name:"Folded Horizon",rank:"II",type:"SLASH",affinity:"GROVE",basePower:5,bits:[{coinPower:3},{coinPower:3},{coinPower:3}],description:"Three slash BITs · Rupture"},
-  {id:"m3",name:"Dream Fracture",rank:"III",type:"BLUNT",affinity:"UMBRA",basePower:3,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],description:"Three blunt BITs · Sinking"},
+  {id:"m1",name:"Glass Thread",rank:"I",type:"PIERCE",affinity:"TIDE",basePower:4,bits:[{coinPower:2,onHit:{status:"SINKING",potency:2,count:2}},{coinPower:2}],description:"Two piercing BITs · Sinking"},
+  {id:"m2",name:"Folded Horizon",rank:"II",type:"SLASH",affinity:"GROVE",basePower:5,bits:[{coinPower:3,onHit:{status:"RUPTURE",potency:1,count:2}},{coinPower:3},{coinPower:3}],description:"Three slash BITs · Rupture"},
+  {id:"m3",name:"Dream Fracture",rank:"III",type:"BLUNT",affinity:"UMBRA",basePower:3,bits:[{coinPower:4,onHit:{status:"SINKING",potency:2,count:2}},{coinPower:4},{coinPower:4}],description:"Three blunt BITs · Sinking"},
   {id:"me",name:"Blue Hour",rank:"EGO",type:"BLUNT",affinity:"TIDE",basePower:8,bits:[{coinPower:4},{coinPower:4}],cost:{TIDE:2,UMBRA:1},description:"EGO · Corruzione cost 10",ego:true}
  ]}),
  createUnitState({id:"pip",name:"PIPPIN",role:"Firewall",hp:150,maxHp:150,speedRange:[2,6],corruzione:20,offense:31,defense:32,deploymentOrder:2,affinity:"GROVE",resistances:{SLASH:.75,PIERCE:1,BLUNT:.5},threads:[
-  {id:"p1",name:"Shield Bash",rank:"I",type:"BLUNT",affinity:"GROVE",basePower:5,bits:[{coinPower:2},{coinPower:2}],description:"Two blunt BITs · Tremor"},
+  {id:"p1",name:"Shield Bash",rank:"I",type:"BLUNT",affinity:"GROVE",basePower:5,bits:[{coinPower:2,onHit:{status:"RUPTURE",potency:1,count:1}},{coinPower:2}],description:"Two blunt BITs · Rupture"},
   {id:"p2",name:"Iron Reboot",rank:"II",type:"SLASH",affinity:"EMBER",basePower:5,bits:[{coinPower:3},{coinPower:3}],description:"Two slash BITs · Burn"},
   {id:"p3",name:"Fortress Crash",rank:"III",type:"BLUNT",affinity:"GROVE",basePower:4,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],description:"Three blunt BITs · Tremor"},
   {id:"pe",name:"Citadel Protocol",rank:"EGO",type:"BLUNT",affinity:"PRISM",basePower:9,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],cost:{GROVE:2,EMBER:1},description:"EGO · Corruzione cost 10",ego:true}
  ]})
 ];
 const enemies=[
- createUnitState({id:"drone",name:"NULL DRONE",role:"Hostile packet",hp:115,maxHp:115,speedRange:[2,6],corruzione:50,offense:27,defense:26,deploymentOrder:0,staggerThreshold:58,resistances:{SLASH:1,PIERCE:1,BLUNT:1},threads:[
+ createUnitState({id:"drone",name:"NULL DRONE",role:"Hostile packet",hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26,deploymentOrder:0,staggerThreshold:58,resistances:{SLASH:1,PIERCE:1,BLUNT:1},threads:[
   {id:"d1",name:"Null Pulse",basePower:4,bits:[{coinPower:2},{coinPower:2}],type:"BLUNT",affinity:"UMBRA"},
   {id:"d2",name:"Static Bite",basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}],type:"PIERCE",affinity:"EMBER"}
  ]}),
- createUnitState({id:"wisp",name:"PACKET WISP",role:"Hostile packet",hp:95,maxHp:95,speedRange:[4,8],corruzione:50,offense:28,defense:25,deploymentOrder:1,staggerThreshold:48,resistances:{SLASH:1,PIERCE:.75,BLUNT:1},threads:[
+ createUnitState({id:"wisp",name:"PACKET WISP",role:"Hostile packet",hp:95,maxHp:95,maxSlots:2,speedRange:[4,8],corruzione:50,offense:28,defense:25,deploymentOrder:1,staggerThreshold:48,resistances:{SLASH:1,PIERCE:.75,BLUNT:1},threads:[
   {id:"w1",name:"Echo Needle",basePower:4,bits:[{coinPower:2},{coinPower:2}],type:"PIERCE",affinity:"TIDE"},
   {id:"w2",name:"Lost Signal",basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}],type:"BLUNT",affinity:"UMBRA"}
  ]}),
- createUnitState({id:"kernel",name:"BROKEN KERNEL",role:"Hostile packet",hp:160,maxHp:160,speedRange:[1,5],corruzione:50,offense:29,defense:29,deploymentOrder:2,staggerThreshold:80,resistances:{SLASH:.75,PIERCE:1,BLUNT:1},threads:[
+ createUnitState({id:"kernel",name:"BROKEN KERNEL",role:"Hostile packet",hp:160,maxHp:160,maxSlots:2,speedRange:[1,5],corruzione:50,offense:29,defense:29,deploymentOrder:2,staggerThreshold:80,resistances:{SLASH:.75,PIERCE:1,BLUNT:1},threads:[
   {id:"k1",name:"Kernel Slam",basePower:5,bits:[{coinPower:2},{coinPower:2}],type:"BLUNT",affinity:"GROVE"},
   {id:"k2",name:"Overheat",basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}],type:"SLASH",affinity:"EMBER"}
  ]})
@@ -165,9 +165,9 @@ function renderField(){
 }
 function fighterHTML(u,ally){
  const dead=u.hp<=0,selected=selectedSlot&&selectedSlot.unitId===u.id;
- const pct=Math.max(0,u.hp/u.maxHp*100),tags=[u.staggered?"STAGGERED":"",u.statuses?.burn?"BURN "+u.statuses.burn:""].filter(Boolean).join(" · ");
- const intent=(ally?plan:enemyPlan).find(a=>a.unitId===u.id);
- return '<div class="fighter '+(ally?"ally ":"")+(dead?"dead ":"")+(selected?"selected":"")+'" data-unit="'+u.id+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name">'+u.name+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold"><i></i></div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent">'+(intent?intent.thread.name+(intent.targetId?" → "+unitById(intent.targetId).name:""):"")+'</div><div class="fighter-tags">'+tags+'</div></div></div>';
+ const pct=Math.max(0,u.hp/u.maxHp*100),tags=[u.staggered?"STAGGER "+u.staggerLevel:"",...Object.entries(u.statuses??{}).map(([id,s])=>id+" "+s.potency+"/"+s.count)].filter(Boolean).join(" · ");
+ const intents=(ally?plan:enemyPlan).filter(a=>a.unitId===u.id);
+ return '<div class="fighter '+(ally?"ally ":"")+(dead?"dead ":"")+(selected?"selected":"")+'" data-unit="'+u.id+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name">'+u.name+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold"><i></i></div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent">'+(intents.length?intents.map(a=>a.thread.name+(a.targetId?" → "+(unitById(a.targetId)?.name??"—"):"")).join(" / "):"")+'</div><div class="fighter-tags">'+tags+'</div></div></div>';
 }
 function unitById(id){return [...party,...enemies].find(u=>u.id===id)}
 function slotsFor(u){return u.slots.length?u.slots:[{id:u.id+"-slot-1",index:0}]}
@@ -216,28 +216,24 @@ function assignThread(){
  if(!selectedSlot||!selectedThread||!selectedTarget)return;
  const u=unitById(selectedSlot.unitId),slot=u.slots.find(s=>s.id===selectedSlot.slotId);
  const old=plan.findIndex(a=>a.slotId===slot.id);if(old>=0)plan.splice(old,1);
- plan.push({unitId:u.id,slotId:slot.id,thread:selectedThread,targetId:selectedTarget,targetName:unitById(selectedTarget).name});
+ plan.push({unitId:u.id,slotId:slot.id,slotIndex:slot.index,speed:u.speed+(slot.speedModifier??0),thread:selectedThread,targetId:selectedTarget,targetName:unitById(selectedTarget).name,resolved:false});
  log("<b>"+u.name+"</b> assigned "+selectedThread.name+" → "+unitById(selectedTarget).name+".");
  selectedThread=null;selectedTarget=null;render();
 }
 function makeEnemyPlan(){
  enemyPlan=[];
- for(const e of alive(enemies)){
-  const speed=e.speed;
-  const target=alive(party).slice().sort((a,b)=>a.speed-b.speed||a.deploymentOrder-b.deploymentOrder)[0];
+ for(const e of alive(enemies))for(const slot of e.slots){
+  const target=chooseGeneralTarget(party,enemyPlan);
   const thread=e.threads[Math.floor(random()*e.threads.length)];
-  enemyPlan.push({unitId:e.id,slotId:e.id+"-enemy-slot",thread,targetId:target?.id??null,targetName:target?.name??""});
+  enemyPlan.push({unitId:e.id,slotId:slot.id,slotIndex:slot.index,speed:e.speed+(slot.speedModifier??0),thread,targetId:target?.id??null,targetName:target?.name??"",resolved:false});
  }
 }
 function beginTurn(){
  const all=rollTurnSpeeds([...party,...enemies],random);
  all.forEach(x=>{const u=unitById(x.unitId);u.speed=x.speed});
- // General-encounter slot growth: one additional ally slot per turn in deployment order.
- const next=(turn-1)%party.length,owner=party[next];
- if(owner&&owner.hp>0&&party.every(u=>u.slots.length<4)){
-  owner.slots.push({id:owner.id+"-slot-"+(owner.slots.length+1),index:owner.slots.length});
- }
  party.forEach(u=>{if(u.hp>0&&u.slots.length===0)u.slots.push({id:u.id+"-slot-1",index:0})});
+ enemies.forEach(u=>{if(u.hp>0&&u.slots.length===0)u.slots.push({id:u.id+"-slot-1",index:0})});
+ if(turn>1){growGeneralEncounterSlots(party,turn-1,{maxTotal:12,maxPerUnit:3});growEnemySlots(enemies,{maxPerUnit:2})}
  plan=[];selectedSlot=null;selectedThread=null;selectedTarget=null;
  makeEnemyPlan();phase="PLANNING";log("<b>TURN "+turn+"</b> begins. Speed rolled for all units.");
  render();
@@ -248,7 +244,7 @@ function defenseAction(type="GUARD"){
  const s=u.slots.find(s=>s.id===selectedSlot.slotId);
  const idx=plan.findIndex(a=>a.slotId===s.id);if(idx>=0)plan.splice(idx,1);
  const incoming=enemyPlan.find(a=>a.targetId===u.id&&!a.resolved);
- plan.push({unitId:u.id,slotId:s.id,thread:{id:"def-"+type.toLowerCase(),name:type,rank:"DEF",type:"DEFENSE",basePower:type==="GUARD"?4:5,bits:[{coinPower:2}],defense:type,affinity:null},targetId:incoming?.unitId??null,targetName:incoming?.targetName??"Self"});
+ plan.push({unitId:u.id,slotId:s.id,slotIndex:s.index,speed:u.speed+(s.speedModifier??0),thread:{id:"def-"+type.toLowerCase(),name:type,rank:"DEF",type:"DEFENSE",basePower:type==="GUARD"?4:5,bits:[{coinPower:2}],defense:type,affinity:null},targetId:incoming?.unitId??null,targetName:incoming?.targetName??"Self",resolved:false});
  log("<b>"+u.name+"</b> prepared "+type+".");
  render();
 }
@@ -286,42 +282,92 @@ function attackDamage(attacker,target,thread,attack){
  return {damage:total,staggered,defeated:target.hp<=0,details:last};
 }
 async function resolveAction(action){
- const actor=unitById(action.unitId);if(action.resolved||!actor||actor.hp<=0||actor.staggered)return;
- const target=unitById(action.targetId);
+ const actor=unitById(action.unitId);
+ if(action.resolved||!actor||actor.hp<=0||actor.staggered){action.resolved=true;return;}
+ const opponents=enemies.includes(actor)?party:enemies;
+ const target=recheckTarget(action,opponents,[...plan,...enemyPlan]);
  const opposingPlan=enemies.includes(actor)?plan:enemyPlan;
  const opposingAction=opposingPlan.find(a=>a.unitId===target?.id&&a.targetId===actor.id&&unitById(a.unitId)?.hp>0&&!a.resolved);
- if(opposingAction&&(["GUARD","EVADE"].includes(action.thread.defense)||["GUARD","EVADE"].includes(opposingAction.thread.defense))){action.resolved=true;opposingAction.resolved=true;log("<b>OFFSET</b> · "+actor.name+" and "+target.name+" cancel their paired actions.");return;}
- if(action.thread.ego){if(!canPayEgoCost(resources,action.thread.cost))return;useEgo(actor,resources,action.thread)}
- if(!action.thread.ego&&!enemies.includes(actor))generateAffinityResource(resources,action.thread.affinity,1);
- if(action.thread.defense==="GUARD"){const r=resolveGuard(actor,action.thread,random);log(actor.name+" gains "+r.shieldGained+" Shield.");action.resolved=true;return}
- if(action.thread.defense==="EVADE"){actor.pendingEvade=action.thread;log(actor.name+" prepares EVADE.");action.resolved=true;return}
- if(action.thread.defense==="COUNTER"){actor.pendingCounter=action.thread;log(actor.name+" prepares COUNTER.");action.resolved=true;return}
- if(target&&target.hp>0&&opposingAction&&opposingAction.thread.defense!=="COUNTER"){
-  const defender=target;
-  const result=resolveCollision({attacker:actor,defender,attackerThread:action.thread,defenderThread:opposingAction.thread,random});
+ const ownDefense=action.thread.defense,otherDefense=opposingAction?.thread.defense;
+ if(opposingAction&&(ownDefense||otherDefense)&&shouldOffset(
+   ownDefense?action.thread:opposingAction.thread,
+   otherDefense?opposingAction.thread:action.thread,true)){
+  action.resolved=true;opposingAction.resolved=true;
+  log("<b>OFFSET</b> · "+actor.name+" and "+target.name+" cancel their paired actions.");
+  return;
+ }
+ if(action.thread.ego&&!canPayEgoCost(resources,action.thread.cost)){log("EGO cancelled: insufficient affinity resources.");action.resolved=true;return;}
+ if(action.thread.ego)payEgoCost(resources,action.thread.cost);
+ if(!action.thread.ego&&!enemies.includes(actor)&&action.thread.affinity)generateAffinityResource(resources,action.thread.affinity,1);
+ if(ownDefense==="GUARD"){
+  const guard=resolveGuard(actor,action.thread,random);
+  log("<b>"+actor.name+"</b> gains "+guard.shieldGained+" Shield.");
+  action.resolved=true;return;
+ }
+ if(ownDefense==="EVADE"){
+  actor.pendingEvade={thread:action.thread,failed:false};
+  log("<b>"+actor.name+"</b> prepares EVADE.");
+  action.resolved=true;return;
+ }
+ if(ownDefense==="COUNTER"){
+  actor.pendingCounter=action.thread;
+  log("<b>"+actor.name+"</b> prepares COUNTER.");
+  action.resolved=true;return;
+ }
+ if(target&&target.hp>0&&opposingAction&&!opposingAction.resolved){
+  const defender=target,allyRes=calculateResonance(plan);
+  const actorBonus=enemies.includes(actor)?0:(allyRes.bonuses[action.slotId]??0);
+  const defenderBonus=enemies.includes(defender)?0:(allyRes.bonuses[opposingAction.slotId]??0);
+  const actorClashLevel=calculateLevelPower(actor,defender,action.thread,actorBonus);
+  const defenderClashLevel=calculateLevelPower(defender,actor,opposingAction.thread,defenderBonus);
+  const result=resolveCollision({attacker:actor,defender,attackerThread:action.thread,defenderThread:opposingAction.thread,random,
+   attackerModifiers:{basePower:actorClashLevel},defenderModifiers:{basePower:defenderClashLevel},
+   beforeAttack:()=>{
+    if(action.thread.ego)applyEgoCorruzioneCost(actor,action.thread);
+    if(opposingAction.thread.ego)applyEgoCorruzioneCost(defender,opposingAction.thread);
+   }});
   await showCollision(actor,defender,result);
   opposingAction.resolved=true;
   if(result.winner==="ATTACKER"&&result.survivingAttack){
-   const hit=attackDamage(actor,defender,action.thread,result.survivingAttack);
+   const hit=attackDamage(actor,defender,action.thread,{...result.survivingAttack,levelBonus:actorClashLevel});
    log("<b>"+actor.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+defender.name+(hit.staggered?" · STAGGER!":"")+".");
   }else if(result.winner==="DEFENDER"&&result.survivingAttack){
-   const hit=attackDamage(defender,actor,opposingAction.thread,result.survivingAttack);
+   const hit=attackDamage(defender,actor,opposingAction.thread,{...result.survivingAttack,levelBonus:defenderClashLevel});
    log("<b>"+defender.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+actor.name+(hit.staggered?" · STAGGER!":"")+".");
   }else log("COLLISION ended without a winner.");
-  if(result.crackedRetaliation?.hitCount&&result.winner&&target?.hp>0){const loser=result.winner==="ATTACKER"?defender:actor;const winnerUnit=result.winner==="ATTACKER"?actor:defender;if(!loser.staggered){const retaliation=attackDamage(loser,winnerUnit,result.winner==="ATTACKER"?opposingAction.thread:action.thread,result.crackedRetaliation);log("<b>"+loser.name+"</b> retaliates with cracked BITs for "+retaliation.damage+" damage.");}}
+  if(result.crackedRetaliation?.hitCount&&result.winner){
+   const loser=result.winner==="ATTACKER"?defender:actor,winnerUnit=result.winner==="ATTACKER"?actor:defender;
+   const loserThread=result.winner==="ATTACKER"?opposingAction.thread:action.thread;
+   const retaliation=attackDamage(loser,winnerUnit,loserThread,{...result.crackedRetaliation,levelBonus:calculateLevelPower(loser,winnerUnit,loserThread,0)});
+   log("<b>"+loser.name+"</b> resolves surviving Unbreakable BITs for "+retaliation.damage+" damage.");
+  }
  }else if(target&&target.hp>0){
+  if(action.thread.ego)applyEgoCorruzioneCost(actor,action.thread);
+  const levelBonus=calculateLevelPower(actor,target,action.thread,enemies.includes(actor)?0:(calculateResonance(plan).bonuses[action.slotId]??0));
   const attack=resolveOneSidedAttack(actor,action.thread,random);
-  let total=0,evadeAvailable=target.pendingEvade?{thread:target.pendingEvade,usable:true}:null;
+  let total=0,evade=target.pendingEvade;
   for(const coin of attack.hits){
-   if(evadeAvailable?.usable){const ev=resolveEvade(target,evadeAvailable.thread,coin.finalPower,random);if(ev.success){log(target.name+" EVADE succeeds against a BIT.");continue;}evadeAvailable.usable=false;log(target.name+" EVADE fails.");}
-   const hit=attackDamage(actor,target,action.thread,{hits:[coin]});total+=hit.damage;if(target.hp<=0)break;
+   if(evade&&!evade.failed&&!target.staggered){
+    const ev=resolveEvade(target,evade.thread,coin.finalPower+levelBonus,random);
+    if(ev.success){log(target.name+" EVADE succeeds against a BIT.");continue;}
+    evade.failed=true;log(target.name+" EVADE fails.");
+   }
+   total+=attackDamage(actor,target,action.thread,{hits:[coin],levelBonus}).damage;
+   if(target.hp<=0)break;
   }
   target.pendingEvade=null;
   log("<b>"+actor.name+"</b> performs a one-sided attack: "+total+" damage to "+target.name+".");
   const counterThread=target.pendingCounter??(opposingAction?.thread.defense==="COUNTER"?opposingAction.thread:null);
-  if(counterThread&&target.hp>0&&!target.staggered){const counter=resolveCounter(target,actor,counterThread,random);const counterHit=attackDamage(target,actor,counterThread,counter.attack);log("<b>"+target.name+"</b> COUNTERS for "+counterHit.damage+" damage.");if(opposingAction?.thread.defense==="COUNTER")opposingAction.resolved=true;}
+  if(counterThread&&target.hp>0&&!target.staggered){
+   const counter=resolveCounter(target,actor,counterThread,random);
+   const counterBonus=calculateLevelPower(target,actor,counterThread,0);
+   const counterHit=attackDamage(target,actor,counterThread,{...counter.attack,levelBonus:counterBonus});
+   log("<b>"+target.name+"</b> COUNTERS for "+counterHit.damage+" damage.");
+   if(opposingAction?.thread.defense==="COUNTER")opposingAction.resolved=true;
+   if(!enemies.includes(target)&&counterThread.affinity)generateAffinityResource(resources,counterThread.affinity,1);
+  }
   target.pendingCounter=null;
- }
+ }else if(action.thread.ego)applyEgoCorruzioneCost(actor,action.thread);
  action.resolved=true;
 }
 async function commitTurn(){
@@ -329,13 +375,13 @@ async function commitTurn(){
  // Fill any unassigned slots with the first available THREAD and current lowest-HP target.
  for(const u of alive(party))for(const s of u.slots){
   if(!plan.some(a=>a.slotId===s.id)){
-   const t=u.threads[0],target=alive(enemies).slice().sort((a,b)=>a.hp-b.hp)[0];
-   if(target)plan.push({unitId:u.id,slotId:s.id,thread:t,targetId:target.id,targetName:target.name});
+   const t=u.threads[0],target=chooseGeneralTarget(enemies,plan);
+   if(target)plan.push({unitId:u.id,slotId:s.id,slotIndex:s.index,speed:u.speed+(s.speedModifier??0),thread:t,targetId:target.id,targetName:target.name,resolved:false});
   }
  }
  phase="RESOLVING";render();
  const order=[...plan,...enemyPlan.map(a=>Object.assign(a,{isEnemy:true}))]
-  .sort((a,b)=>(unitById(b.unitId).speed-unitById(a.unitId).speed)||unitById(a.unitId).deploymentOrder-unitById(b.unitId).deploymentOrder);
+  .sort((a,b)=>(b.speed??unitById(b.unitId).speed)-(a.speed??unitById(a.unitId).speed)||unitById(a.unitId).deploymentOrder-unitById(b.unitId).deploymentOrder||(a.slotIndex??0)-(b.slotIndex??0));
  for(const action of order){
   if(!alive(enemies).length||!alive(party).length)break;
   if(action.resolved)continue;
@@ -343,7 +389,7 @@ async function commitTurn(){
   render();await wait(180);
  }
  if(!alive(enemies).length||!alive(party).length){phase="COMPLETE";$("phaseTitle").textContent=alive(enemies).length?"Defeat":"Victory";$("phaseHint").textContent="Encounter complete. Refresh to restart.";log("<b>ENCOUNTER COMPLETE</b>");render();return}
- for(const u of [...party,...enemies])if(u.staggered)recoverStagger(u);
+ for(const u of [...party,...enemies]){for(const event of tickStatuses(u,"TURN_END"))log("<b>"+u.name+"</b> suffers "+(event.result?.damage??0)+" end-turn status damage.");if(u.staggered){recoverStagger(u);log(u.name+" recovers one STAGGER level.");}u.shield=0;}
  turn++;beginTurn();
 }
 function bind(){
