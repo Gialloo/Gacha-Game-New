@@ -166,7 +166,7 @@ function renderField(){
 function fighterHTML(u,ally){
  const dead=u.hp<=0,selected=selectedSlot&&selectedSlot.unitId===u.id;
  const pct=Math.max(0,u.hp/u.maxHp*100),tags=[u.staggered?"STAGGER "+u.staggerLevel:"","CORR "+u.corruzione,...Object.entries(u.statuses??{}).map(([id,s])=>id+" "+s.potency+"/"+s.count)].filter(Boolean).join(" · ");
- const thresholdMarks=(u.staggerThresholds??[]).map(v=>'<i style="left:'+Math.max(0,Math.min(100,100-v/u.maxHp*100))+'%"></i>').join("");
+ const thresholdMarks=(u.staggerThresholds??[]).map(v=>'<i style="left:'+Math.max(0,Math.min(100,v/u.maxHp*100))+'%"></i>').join("");
  const intents=(ally?plan:enemyPlan).filter(a=>a.unitId===u.id);
  return '<div class="fighter '+(ally?"ally ":"")+(dead?"dead ":"")+(selected?"selected":"")+'" data-unit="'+u.id+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name">'+u.name+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold">'+thresholdMarks+'</div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent">'+(intents.length?intents.map(a=>a.thread.name+(a.targetId?" → "+(unitById(a.targetId)?.name??"—"):"")).join(" / "):"")+'</div><div class="fighter-tags">'+tags+'</div></div></div>';
 }
