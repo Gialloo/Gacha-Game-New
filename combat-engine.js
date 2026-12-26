@@ -114,7 +114,7 @@ export function createUnitState(definition) {
   const maxHp=definition.maxHp??definition.hp??100;
   const thresholds=definition.staggerThresholds??(definition.staggerThreshold!=null?[definition.staggerThreshold]:[Math.ceil(maxHp*.5)]);
   return {...definition,hp:definition.hp??maxHp,maxHp,corruzione:clamp(definition.corruzione??50,0,100),
-    staggerThresholds:[...thresholds].sort((a,b)=>b-a),staggerLevel:0,staggered:false,staggerTurnsRemaining:0,panicked:false,panicRecoveryPending:false,panicRecovery:definition.panicRecovery??true,lowMorale:false,speed:null,slots:[],
+    staggerThresholds:[...thresholds].sort((a,b)=>b-a),staggerLevel:0,staggered:false,staggerTurnsRemaining:0,panicked:false,panicRecoveryPending:false,panicRecovery:definition.panicRecovery??true,corroded:false,corrosionRecoveryPending:false,forcedCorrosionThread:null,lowMorale:false,speed:null,slots:[],
     maxSlots:definition.maxSlots??LIMITS.UNIT_MAX_SLOTS,shield:definition.shield??0,
     statuses:{...(definition.statuses??{})},usedDefenseThisTurn:[],pendingEvade:null,pendingCounter:null};
 }
@@ -154,7 +154,25 @@ export function applyClashCorruzione(unit,outcome,clashCount=1) {
   unit.corruzione=clamp((unit.corruzione??50)+delta,0,100);
   return {outcome,delta,corruzione:unit.corruzione};
 }
+export function getEgoCorrosionChance(corruzione) {
+  const sp=Math.round(45-0.9*clamp(corruzione,0,100));
+  if(sp>=-22)return 0;
+  if(sp>=-33)return 25;
+  if(sp>=-44)return 75;
+  return 100;
+}
+export function rollEgoCorrosion(unit,thread,random=Math.random) {
+  if(!thread?.ego||thread.stable||!thread.corrosionThread)return {corroded:false,chance:0,thread};
+  const chance=getEgoCorrosionChance(unit.corruzione??50);
+  const corroded=random()*100<chance;
+  return {corroded,chance,thread:corroded?thread.corrosionThread:thread};
+}
 export function resolveTurnMentalState(unit) {
+  if(unit.corrosionRecoveryPending) {
+    unit.corruzione=50;unit.corroded=false;unit.corrosionRecoveryPending=false;
+    unit.forcedCorrosionThread=null;unit.panicked=false;unit.lowMorale=false;
+    return "CORROSION_RECOVERED";
+  }
   if(unit.panicRecoveryPending&&unit.panicRecovery!==false) {
     unit.corruzione=50;unit.panicked=false;unit.panicRecoveryPending=false;
     unit.lowMorale=false;
@@ -162,10 +180,16 @@ export function resolveTurnMentalState(unit) {
   }
   unit.lowMorale=(unit.corruzione??50)>=83.3333333333;
   if((unit.corruzione??50)>=100) {
+    const ego=unit.threads?.find(t=>t.ego&&!t.stable&&t.corrosionThread);
+    if(ego) {
+      unit.corroded=true;unit.forcedCorrosionThread=ego.corrosionThread;
+      unit.corrosionRecoveryPending=true;unit.panicked=false;
+      return "CORROSION";
+    }
     unit.panicked=true;unit.panicRecoveryPending=unit.panicRecovery!==false;
     return "PANIC";
   }
-  unit.panicked=false;
+  unit.panicked=false;unit.corroded=false;unit.forcedCorrosionThread=null;
   return unit.lowMorale?"LOW_MORALE":null;
 }
 export function recoverStagger(target) {
