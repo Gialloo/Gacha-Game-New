@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "combat.html"
       - "combat-engine.js"
       - "combat-engine.test.js"
       - "package.json"
