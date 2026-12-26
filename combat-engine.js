@@ -107,7 +107,7 @@ export function createUnitState(definition) {
   const maxHp=definition.maxHp??definition.hp??100;
   const thresholds=definition.staggerThresholds??(definition.staggerThreshold!=null?[definition.staggerThreshold]:[Math.ceil(maxHp*.5)]);
   return {...definition,hp:definition.hp??maxHp,maxHp,corruzione:clamp(definition.corruzione??50,0,100),
-    staggerThresholds:[...thresholds].sort((a,b)=>b-a),staggerLevel:0,staggered:false,speed:null,slots:[],
+    staggerThresholds:[...thresholds].sort((a,b)=>b-a),staggerLevel:0,staggered:false,staggerTurnsRemaining:0,speed:null,slots:[],
     maxSlots:definition.maxSlots??LIMITS.UNIT_MAX_SLOTS,shield:definition.shield??0,
     statuses:{...(definition.statuses??{})},usedDefenseThisTurn:[],pendingEvade:null,pendingCounter:null};
 }
@@ -118,26 +118,29 @@ export function rollTurnSpeeds(units,random=Math.random) {
 
 export function applyDamage(target,amount,damageType="BLUNT",affinity=null,options={}) {
   const basePhysical=target.resistances?.[damageType]??1;
-  const staggerMultiplier=target.staggered?2+Math.max(0,(target.staggerLevel??1)-1)*0.5:1;
-  const physical=target.staggered?Math.max(basePhysical,target.staggerDamageMultiplier??staggerMultiplier):basePhysical;
+  const staggerMultiplier=2+Math.max(0,(target.staggerLevel??1)-1)*0.5;
+  const physical=target.staggered?(target.staggerDamageMultiplier??staggerMultiplier):basePhysical;
   const sin=affinity?(target.affinityResistances?.[affinity]??1):1;
   const multiplier=(options.multiplier??1)*physical*sin;
   const raw=Math.max(0,Math.floor(amount*multiplier));
-  const shieldAbsorbed=Math.min(target.shield??0,raw); target.shield=(target.shield??0)-shieldAbsorbed;
+  const shieldBefore=target.shield??0;
+  const shieldAbsorbed=Math.min(shieldBefore,raw);target.shield=shieldBefore-shieldAbsorbed;
   const damage=raw-shieldAbsorbed,before=target.hp;
   target.hp=Math.max(0,target.hp-damage);
   let nextLevel=target.staggerLevel??0;
-  for(let i=0;i<(target.staggerThresholds??[]).length;i++){
+  if(shieldBefore===0)for(let i=0;i<(target.staggerThresholds??[]).length;i++){
     const threshold=target.staggerThresholds[i];
-    if(before>threshold&&target.hp<=threshold)nextLevel=Math.max(nextLevel,i+1);
+    if(target.hp<=threshold)nextLevel=Math.max(nextLevel,Math.min(3,i+1));
   }
   const staggeredNow=nextLevel>(target.staggerLevel??0);
-  target.staggerLevel=nextLevel;target.staggered=nextLevel>0;
+  if(staggeredNow&&!target.staggered)target.staggerTurnsRemaining=2;
+  target.staggerLevel=nextLevel;
+  if(nextLevel>0&&target.staggerTurnsRemaining>0)target.staggered=true;
   return {damage,rawDamage:raw,shieldAbsorbed,hpBefore:before,hpAfter:target.hp,staggeredNow,staggerLevel:target.staggerLevel,defeated:target.hp===0};
 }
 export function recoverStagger(target) {
-  target.staggerLevel=Math.max(0,(target.staggerLevel??0)-1);
-  target.staggered=target.staggerLevel>0;
+  target.staggerTurnsRemaining=Math.max(0,(target.staggerTurnsRemaining??1)-1);
+  if(target.staggerTurnsRemaining===0)target.staggered=false;
   return target;
 }
 
@@ -179,7 +182,7 @@ export function tickStatuses(target,timing) {
   for(const [id,status] of Object.entries(target.statuses)) {
     if((status.timing??"TURN_END")!==timing)continue;
     if(id==="BURN") {
-      const damage=Math.max(0,(status.potency??0)*(status.count??0));
+      const damage=Math.max(0,status.potency??0);
       const result=applyDamage(target,damage,status.damageType??"BLUNT",status.affinity??null);
       events.push({id,result});
     } else if(status.turnEndDamage>0) {
