@@ -340,3 +340,22 @@ test("the lower-Level skill receives no negative Clash Power penalty",()=>{
   assert.equal(calculateClashPowerModifier(lower,higher,{offenseLevel:0},{offenseLevel:0}),0);
   assert.equal(calculateClashPowerModifier(higher,lower,{offenseLevel:0},{offenseLevel:0}),3);
 });
+
+test("mid-turn EGO Corrosion does not prematurely consume the following Turn Start state",()=>{
+  const variant={id:"corrosion",name:"Corrosion",bits:[{coinPower:4}]};
+  const ego={ego:true,corruzioneCost:10,corrosionThread:variant};
+  const unit=createUnitState({id:"u",corruzione:88,threads:[ego]});
+  applyEgoCorruzioneCost(unit,ego);
+  assert.equal(rollEgoCorrosion(unit,ego,()=>0).corroded,true);
+  assert.equal(unit.corruzione,98);
+  assert.equal(resolveTurnMentalState(unit),"LOW_MORALE");
+  assert.equal(unit.corroded,false);
+});
+test("EGO use that reaches -45 SP can still force full Corrosion next Turn Start",()=>{
+  const variant={id:"corrosion",name:"Corrosion",bits:[{coinPower:4}]};
+  const ego={ego:true,corruzioneCost:10,corrosionThread:variant};
+  const unit=createUnitState({id:"u",corruzione:95,threads:[ego]});
+  applyEgoCorruzioneCost(unit,ego);
+  assert.equal(rollEgoCorrosion(unit,ego,()=>0).corroded,true);
+  assert.equal(resolveTurnMentalState(unit),"CORROSION");
+});
