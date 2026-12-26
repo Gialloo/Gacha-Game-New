@@ -277,7 +277,8 @@ function attackDamage(attacker,target,thread,attack){
  const raw=attack.hits.reduce((sum,h)=>sum+(h.finalPower??h.power),0);
  const levelMod=Math.floor(((attacker.offense??25)-(target.defense??25))/3);
  const final=Math.max(1,raw+levelMod);
- const result=applyDamage(target,final,thread.type);
+ const result=applyDamage(target,final,thread.type,thread.affinity);
+ for(const h of attack.hits){if(h.payload?.status)addStatus(target,h.payload.status,h.payload.potency??1,h.payload.count??1,h.payload.metadata??{});}
  return {damage:result.damage,staggered:result.staggeredNow,defeated:result.defeated};
 }
 async function resolveAction(action){
