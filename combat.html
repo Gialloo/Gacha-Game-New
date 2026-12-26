@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
   <div id="skillList" class="skill-list"></div>
   <div class="eyebrow" style="margin-top:12px">Target / interception</div>
   <div id="targetList" class="targets"></div>
-  <div class="actions"><button id="guardBtn" class="btn secondary">Guard</button><button id="powerGuardBtn" class="btn secondary">Power Guard</button><button id="evadeBtn" class="btn secondary">Evade</button><button id="counterBtn" class="btn secondary">Counter</button><button id="clashCounterBtn" class="btn secondary">Clash Counter</button><button id="commitBtn" class="btn primary">Commit turn</button></div>
+  <div class="actions"><button id="overclockBtn" class="btn secondary">Overclock EGO (1.5×)</button><button id="guardBtn" class="btn secondary">Guard</button><button id="powerGuardBtn" class="btn secondary">Power Guard</button><button id="evadeBtn" class="btn secondary">Evade</button><button id="counterBtn" class="btn secondary">Counter</button><button id="clashCounterBtn" class="btn secondary">Clash Counter</button><button id="commitBtn" class="btn primary">Commit turn</button></div>
   <div class="actions"><button id="undoBtn" class="btn secondary">Undo slot</button><button id="resetBtn" class="btn secondary">Reset plan</button></div>
   <div id="selectionHint" style="font-size:8px;color:#b6aaab;margin-top:7px">Choose a slot on the dashboard.</div>
  </section>
@@ -147,7 +147,7 @@ const enemies=[
  ]})
 ];
 const resources=Object.fromEntries(affinities.map(a=>[a,0]));
-let turn=1,phase="PLANNING",selectedSlot=null,selectedThread=null,selectedTarget=null,plan=[],enemyPlan=[],speedOrder=[],pending=null,logEntries=[];
+let turn=1,phase="PLANNING",selectedSlot=null,selectedThread=null,selectedTarget=null,overclockSelected=false,plan=[],enemyPlan=[],speedOrder=[],pending=null,logEntries=[];
 const $=id=>document.getElementById(id), alive=list=>list.filter(u=>u.hp>0);
 const random=()=>Math.random();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -197,6 +197,8 @@ function render(){
  $("phaseHint").textContent=phase==="PLANNING"?"Assign a THREAD to every available slot. Select a target, then commit.":"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
  renderField();renderDashboard();renderSkills();renderTargets();renderResources();
  $("commitBtn").disabled=phase!=="PLANNING"||plan.length<party.filter(u=>u.hp>0&&!u.panicked&&!u.corroded).length;
+ $("overclockBtn").disabled=phase!=="PLANNING"||!selectedSlot||!selectedThread?.ego;
+ if(selectedThread?.ego){const overCost=Object.fromEntries(Object.entries(selectedThread.cost??{}).map(([a,n])=>[a,Math.ceil(n*1.5)]));$("overclockBtn").textContent=overclockSelected?(canPayEgoCost(resources,overCost)?"Stable Overclock · ON":"Unstable Overclock · ON"):(canPayEgoCost(resources,overCost)?"Overclock · 1.5×":"Unstable Overclock · 1.5×");}else $("overclockBtn").textContent="Overclock EGO (1.5×)";
  $("guardBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("powerGuardBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("evadeBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("counterBtn").disabled=phase!=="PLANNING"||!selectedSlot;$("clashCounterBtn").disabled=phase!=="PLANNING"||!selectedSlot;
  $("undoBtn").disabled=phase!=="PLANNING"||!selectedSlot||!selectedAction();
  $("resetBtn").disabled=phase!=="PLANNING";
@@ -221,9 +223,16 @@ function assignThread(){
  const target=unitById(targetAction.unitId);
  const u=unitById(selectedSlot.unitId),slot=u.slots.find(s=>s.id===selectedSlot.slotId);
  const old=plan.findIndex(a=>a.slotId===slot.id);if(old>=0)plan.splice(old,1);
- plan.push({unitId:u.id,slotId:slot.id,slotIndex:slot.index,speed:u.speed+(slot.speedModifier??0),thread:selectedThread,targetId:target.id,targetSlotId:targetAction.slotId,targetName:target.name,resolved:false});
- log("<b>"+u.name+"</b> assigned "+selectedThread.name+" → "+target.name+" / "+targetAction.thread.name+".");
- selectedThread=null;selectedTarget=null;render();
+ let thread=selectedThread,targetId=target.id,targetSlotId=targetAction.slotId,targetName=target.name;
+ if(overclockSelected&&selectedThread.ego){
+  const cost=Object.fromEntries(Object.entries(selectedThread.cost??{}).map(([a,n])=>[a,Math.ceil(n*1.5)]));
+  const stable=canPayEgoCost(resources,cost),variant=selectedThread.corrosionThread;
+  thread={...variant,id:variant.id+"-overclock",name:selectedThread.name+" · "+(stable?"OVERCLOCK":"UNSTABLE OVERCLOCK"),ego:true,overclock:true,corrosion:!stable,unstableOverclock:!stable,targetMode:stable?"CONTROLLED":"INDISCRIMINATE",cost,corruzioneCost:Math.ceil((selectedThread.corruzioneCost??10)*1.5)};
+  if(!stable){const victim=pickIndiscriminateTarget();targetId=victim?.id??null;targetSlotId=null;targetName=victim?.name??"No target";}
+ }
+ plan.push({unitId:u.id,slotId:slot.id,slotIndex:slot.index,speed:u.speed+(slot.speedModifier??0),thread,targetId,targetSlotId,targetName,resolved:false});
+ log("<b>"+u.name+"</b> assigned "+thread.name+" → "+targetName+(overclockSelected?" · 1.5× cost":"")+".");
+ selectedThread=null;selectedTarget=null;overclockSelected=false;render();
 }
 function pickIndiscriminateTarget(){
  const all=[...party,...enemies].filter(u=>u.hp>0);
@@ -499,7 +508,7 @@ function bind(){
  $("skillList").addEventListener("click",e=>{const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
  $("targetList").addEventListener("click",e=>{const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;renderTargets();assignThread()}});
  $("allyField").addEventListener("click",e=>{const f=e.target.closest("[data-unit]");if(f){const u=party.find(x=>x.id===f.dataset.unit);if(u?.slots[0])chooseSlot(u.slots[0].id)}});
- $("guardBtn").onclick=()=>defenseAction("GUARD");$("powerGuardBtn").onclick=()=>defenseAction("POWER GUARD");$("evadeBtn").onclick=()=>defenseAction("EVADE");$("counterBtn").onclick=()=>defenseAction("COUNTER");$("clashCounterBtn").onclick=()=>defenseAction("CLASH COUNTER");$("commitBtn").onclick=commitTurn;$("undoBtn").onclick=undo;$("resetBtn").onclick=resetPlan;
+ $("overclockBtn").onclick=()=>{if(!selectedThread?.ego)return;overclockSelected=!overclockSelected;render();};$("guardBtn").onclick=()=>defenseAction("GUARD");$("powerGuardBtn").onclick=()=>defenseAction("POWER GUARD");$("evadeBtn").onclick=()=>defenseAction("EVADE");$("counterBtn").onclick=()=>defenseAction("COUNTER");$("clashCounterBtn").onclick=()=>defenseAction("CLASH COUNTER");$("commitBtn").onclick=commitTurn;$("undoBtn").onclick=undo;$("resetBtn").onclick=resetPlan;
  $("clashNext").onclick=()=>{$("clashView").classList.remove("open")};
 }
 bind();beginTurn();log("Encounter loaded. Select a dashboard slot to plan your first THREAD.");
