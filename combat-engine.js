@@ -163,7 +163,7 @@ export function getEgoCorrosionChance(corruzione) {
   return 100;
 }
 export function rollEgoCorrosion(unit,thread,random=Math.random) {
-  if(!thread?.ego||thread.stable||!thread.corrosionThread)return {corroded:false,chance:0,thread};
+  if(!thread?.ego||thread.stable||thread.overclock||thread.unstableOverclock||!thread.corrosionThread)return {corroded:false,chance:0,thread};
   const chance=getEgoCorrosionChance(unit.corruzione??50);
   const corroded=random()*100<chance;
   return {corroded,chance,thread:corroded?thread.corrosionThread:thread};
@@ -278,6 +278,10 @@ export function applyEgoCorruzioneCost(unit,thread) {
   if(!thread.ego)throw new Error("THREAD is not an EGO.");
   unit.corruzione=clamp((unit.corruzione??50)+(thread.corruzioneCost??10),0,100);
   return unit.corruzione;
+}
+export function payEgoCostUnstable(pool,cost={}) {
+  for(const [affinity,amount] of Object.entries(cost))pool[affinity]=(pool[affinity]??0)-amount;
+  return pool;
 }
 export function useEgo(unit,pool,thread) {
   if(!thread.ego)throw new Error("THREAD is not an EGO.");
