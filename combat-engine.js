@@ -119,8 +119,8 @@ export function rollTurnSpeeds(units,random=Math.random) {
 export function applyDamage(target,amount,damageType="BLUNT",affinity=null,options={}) {
   const basePhysical=target.resistances?.[damageType]??1;
   const staggerMultiplier=2+Math.max(0,(target.staggerLevel??1)-1)*0.5;
-  const physical=target.staggered?(target.staggerDamageMultiplier??staggerMultiplier):basePhysical;
-  const sin=affinity?(target.affinityResistances?.[affinity]??1):1;
+  const physical=options.ignoreResistances?1:(target.staggered?(target.staggerDamageMultiplier??staggerMultiplier):basePhysical);
+  const sin=options.ignoreResistances?1:(affinity?(target.affinityResistances?.[affinity]??1):1);
   const multiplier=(options.multiplier??1)*physical*sin;
   const raw=Math.max(0,Math.floor(amount*multiplier));
   const shieldBefore=target.shield??0;
@@ -161,9 +161,9 @@ export function triggerOnHitStatuses(target,context={}) {
   for(const [id,status] of Object.entries(target.statuses)) {
     if(id==="RUPTURE"&&status.count>0) {
       const damage=Math.max(0,status.potency??0);
-      target.hp=Math.max(0,target.hp-damage);
+      const result=applyDamage(target,damage,"TRUE",null,{ignoreResistances:true});
       status.count=Math.max(0,status.count-1);
-      events.push({id,damage,hp:target.hp});
+      events.push({id,damage:result.damage,hp:target.hp});
     } else if(id==="SINKING"&&status.count>0) {
       target.corruzione=clamp((target.corruzione??50)+(status.potency??0),0,100);
       status.count=Math.max(0,status.count-1);
