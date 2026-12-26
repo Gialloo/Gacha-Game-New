@@ -72,8 +72,8 @@ function selectedThread(p,id){const a=actionList(p).find(x=>x.id===id);return a}
 function sendAction(){const p=party[selected];if(!chosenAction||!chosenTarget)return;const a=selectedThread(p,chosenAction);p.pending={...a,target:chosenTarget};if(chosenAction==="ultimate")p.ultUsed=true;actionsDone.add(p.id);log(p.name+" launches "+a.label+" → "+enemies.find(e=>e.id===chosenTarget).name+".","good");chosenAction=null;chosenTarget=null;const next=party.findIndex((x,i)=>x.hp>0&&!actionsDone.has(x.id));if(next>=0)selected=next;render()}
 function resolveRound(){
 const delivered=new Set();
-for(let i=0;i<enemies.length;i++){const e=enemies[i];if(e.hp<=0)continue;const target=party.find(p=>p.id===enemyIntents[i]&&p.hp>0)||alive(party)[0];if(!target)continue;
-const pThread=target.pending;const collision=!!pThread&&!delivered.has(target.id);let enemyPassed=0,playerPassed=0,enemyActive=e.bits.split("").filter(x=>x==="1").length,playerActive=pThread?pThread.bits.split("").filter(x=>x==="1").length:0;
+for(let i=0;i<enemies.length;i++){const e=enemies[i];if(e.hp<=0)continue;const intended=party.find(p=>p.id===enemyIntents[i]);const target=intended&&intended.hp>0?intended:alive(party)[0];if(!target)continue;
+const pThread=target.pending;const collision=!!pThread&&!delivered.has(target.id)&&enemyIntents[i]===target.id;let enemyPassed=0,playerPassed=0,enemyActive=e.bits.split("").filter(x=>x==="1").length,playerActive=pThread?pThread.bits.split("").filter(x=>x==="1").length:0;
 if(collision){for(let k=0;k<4;k++){const eb=e.bits[k]==="1",pb=pThread.bits[k]==="1";if(eb&&!pb)enemyPassed++;if(pb&&!eb)playerPassed++}}
 else enemyPassed=enemyActive;
 const enemyDamage=enemyActive?Math.max(0,Math.round(e.power*enemyPassed/enemyActive)):0;
