@@ -158,7 +158,7 @@ const result=clash(actor,foe,action.skill,foeSkill);
 if(result.winner===actor)attack(actor,targetUnit,action.skill,result.remaining);
 else if(result.winner===foe)attack(foe,actor,foeSkill,result.remaining);
 }else attack(actor,targetUnit,action.skill,action.skill.bits);
-if(targetUnit.hp<=0){log(targetUnit.name+" disconnected.","warn");if(action.side==="ally")party.forEach(u=>u.corruption=Math.max(0,u.corruption-4));else party.forEach(u=>u.corruption=Math.min(100,u.corruption+8))}
+if(targetUnit.hp<=0){log(targetUnit.name+" disconnected.","warn");if(action.corroded)party.forEach(u=>u.corruption=Math.min(100,u.corruption+8));else if(action.side==="ally")party.forEach(u=>u.corruption=Math.max(0,u.corruption-4));else party.forEach(u=>u.corruption=Math.min(100,u.corruption+8))}
 }
 party.forEach(u=>{if(u.skipAction){u.staggered=false;u.skipAction=false;u.stagger=u.max*.55}const st=u.status||{};if(st.Burn){u.hp=Math.max(0,u.hp-st.Burn);st.Burn=Math.max(0,st.Burn-1);log(u.name+" suffers Burn damage.","bad")}if(st.Sinking){u.corruption=Math.min(100,u.corruption+st.Sinking);st.Sinking=Math.max(0,st.Sinking-1)}});
 enemies.forEach(e=>{if(e.skipAction){e.staggered=false;e.skipAction=false;e.stagger=e.max*.55}const st=e.status||{};if(st.Burn){e.hp=Math.max(0,e.hp-st.Burn);st.Burn=Math.max(0,st.Burn-1)}if(st.Rupture){e.hp=Math.max(0,e.hp-st.Rupture);st.Rupture=Math.max(0,st.Rupture-1)}});
