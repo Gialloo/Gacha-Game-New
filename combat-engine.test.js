@@ -66,9 +66,12 @@ import { readFileSync } from "node:fs";
 
 test("combat page module parses and exposes required interaction controls",()=>{
   const html=readFileSync(new URL("./combat.html",import.meta.url),"utf8");
-  const source=html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
+  const marker='<script type="module">';
+  const start=html.indexOf(marker)+marker.length;
+  const end=html.indexOf("</script>",start);
+  const source=html.slice(start,end);
   assert.ok(source,"module script exists");
-  const executable=source.replace(/^import .*;\s*/m,"");
+  const executable=source.split("\n").filter(line=>!line.startsWith("import ")).join("\n");
   assert.doesNotThrow(()=>new Function(executable));
   for(const id of ["enemyField","allyField","dashboard","skillList","targetList","guardBtn","evadeBtn","counterBtn","commitBtn","clashView"])
     assert.match(html,new RegExp('id="'+id+'"'));
