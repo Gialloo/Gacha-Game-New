@@ -312,7 +312,8 @@ export function calculateLevelPower(attacker,defender,thread,bonus=0) {
 }
 
 export function calculateClashPowerModifier(attacker,defender,attackerThread,defenderThread,bonus=0) {
-  const attackerUsesDefense=attackerThread.defense==="GUARD"||attackerThread.defense==="EVADE";\n  const defenderUsesDefense=defenderThread.defense==="GUARD"||defenderThread.defense==="EVADE";\n  const attackerLevel=(attackerUsesDefense?(attacker.defense??0):(attacker.offense??0))+
+  const attackerUsesDefense=attackerThread.defense==="GUARD"||attackerThread.defense==="EVADE";
+  const defenderUsesDefense=defenderThread.defense==="GUARD"||defenderThread.defense==="EVADE";\n  const attackerLevel=(attackerUsesDefense?(attacker.defense??0):(attacker.offense??0))+
     (attackerThread.offenseLevel??attackerThread.defenseLevel??0)+bonus;
   const defenderLevel=(defenderUsesDefense?(defender.defense??0):(defender.offense??0))+
     (defenderThread.offenseLevel??defenderThread.defenseLevel??0);
@@ -323,10 +324,11 @@ export function raiseStaggerThreshold(target,amount) {
   const thresholds=target.staggerThresholds??[];
   if(!thresholds.length||amount<=0)return {raised:0,staggeredNow:false,thresholds:[...thresholds]};
   const index=Math.min(target.staggerLevel??0,thresholds.length-1);
-  thresholds[index]=Math.min(target.maxHp??Infinity,thresholds[index]+amount);
+  const raisedThreshold=Math.min(target.maxHp??Infinity,thresholds[index]+amount);
+  thresholds[index]=raisedThreshold;
   thresholds.sort((a,b)=>b-a);
   let staggeredNow=false;
-  if((target.shield??0)===0&&target.hp<=thresholds[index]&&!target.staggered){
+  if((target.shield??0)===0&&target.hp<=raisedThreshold&&!target.staggered){
     target.staggerLevel=Math.max(target.staggerLevel??0,index+1);
     target.staggered=true;target.staggerTurnsRemaining=2;staggeredNow=true;
   }
