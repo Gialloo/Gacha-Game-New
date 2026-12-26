@@ -23,7 +23,7 @@ This is not a loose inspiration pass. Any deviation from the reference mechanics
 | E.G.O | EGO |
 | Sin resources / affinities | PACKET affinities (own names and set) |
 
-**Important:** CORRUZIONE is the Sanity analogue, not a direct inversion of the previous prototype's arbitrary percentage. Positive Sanity improves Heads probability; negative Sanity lowers it. PACKET COLLISION's presentation may call the stat CORRUZIONE, but its numeric direction and probability behaviour must be clearly defined in the UI.
+**Important:** CORRUZIONE is the Sanity analogue, not a direct inversion of the previous prototype's arbitrary percentage. The approved PACKET COLLISION mapping deliberately reverses the displayed direction: higher CORRUZIONE means a lower Heads probability (more BIT=0); lower CORRUZIONE means a higher Heads probability (more BIT=1). This preserves the user's explicit CORRUZIONE convention while retaining the same probability curve as Sanity.
 
 ## 3. Battle lifecycle
 
@@ -81,31 +81,32 @@ BITs are resolved in their authored order. A BIT's Heads/Tails result modifies t
 ## 6. CORRUZIONE / Sanity analogue
 
 Use the Limbus probability model as the reference:
-- Neutral value: 0.
-- Positive values increase Heads probability.
-- Negative values decrease Heads probability.
-- Probability is clamped at the reference limits (5%–95%).
-- The conventional reference mapping is 1 percentage point per Sanity point, with the neutral chance at 50%.
+- Reference Sanity ranges from -45 to +45, with a 50% Heads chance at 0 and a 5%–95% clamp.
+- PACKET COLLISION expresses the inverse as CORRUZIONE from 0 to 100: 0 Corruzione = 95% BIT=1; 50 = 50%; 100 = 5% BIT=1.
+- Therefore HeadsChance = clamp(95 - (Corruzione * 0.9), 5, 95).
+- This is intentional and canonically approved: higher Corruzione means greater risk of BIT=0.
 
-The current prototype's '100 - corruption' rule is rejected. It makes a high Corruzione value improve Tails/Heads in a way that was never specified and does not model Sanity correctly. Before implementation, the stat's displayed range and sign convention must be consistent across all units, effects, and EGO costs.
+The previous prototype's 100 - corruption formula is retained as the equivalent linear mapping when clamped to 5%–95%; it is not rejected. What must be rejected is any implementation that treats high Corruzione as increasing BIT=1 probability. Corruzione changes probabilities; it does not itself roll or predetermine a BIT.
 
 ## 7. COLLISION rules
 
 A COLLISION is a contest between two opposing THREADs:
 - Each side begins with its THREAD's authored BIT sequence.
-- Each exchange compares the current clash power of both THREADs using their current base power, BIT result, and applicable modifiers.
-- The lower result loses the exchange and cracks/loses the current BIT; the higher result retains its current BIT and proceeds.
-- Continue until one THREAD has no usable BITs.
-- The winning THREAD then performs its one-sided attack with the remaining usable BITs, applying their damage and PAYLOADs.
-- A lost COLLISION cancels the losing THREAD's normal attack unless a special BIT/THREAD rule explicitly says otherwise.
-- Equal outcomes follow the reference's actual tie-resolution behaviour; do not invent a free repeated roll or arbitrary round cap. The exact tie rule must be verified against current in-game behaviour before finalizing the engine.
+- At each clash exchange, both THREADs flip **all currently uncracked BITs**; each BIT contributes its Heads/Tails modifier to that THREAD's total COLLISION POWER, alongside base POWER and applicable modifiers.
+- Compare the two total results. The lower total loses its **front/next BIT**; the higher total keeps all its remaining BITs.
+- On a tie, neither side loses a BIT; both sides repeat the exchange with their current BIT sets. Do not remove a BIT from both sides on a tie.
+- Repeat until one side has no ordinary BITs left (or the encounter's verified stalemate limit is reached).
+- The winner then performs the one-sided attack using its surviving BITs. Those BITs are rolled again for attack resolution; clash flips are not reused as the damage rolls.
+- A normal lost THREAD is cancelled. Special BIT types (such as unbreakable BITs) may survive a lost COLLISION and resolve according to their explicit rule.
+- The reference describes a high stalemate cap (99 exchanges); implement a data-driven cap only after confirming current live behaviour and define the stalemate result explicitly.
 
-The previous prototype's arbitrary 12-round cap, simultaneous coin loss on repeated ties, and damage calculation based on half the remaining BIT count are rejected.
+The previous prototype's per-single-BIT comparison, arbitrary 12-round cap, simultaneous BIT loss on ties, and invented damage based on half the remaining BIT count are rejected.
 
 ## 8. Targeting and interception
 
 - Speed is rolled at Turn Start, not during action resolution.
 - Faster units act earlier and can redirect/intercept an enemy action when the reference targeting conditions permit.
+- General encounters can grow ally action slots over successive turns in deployment order; this is a core dashboard progression rule, not a fixed one-action-per-unit loop.
 - Default targeting and slot selection must be represented explicitly.
 - A COLLISION is not automatically created merely because two units selected each other in the planning UI; it depends on the action order and target checks.
 - Show the current target line and indicate whether an action is interceptable.
@@ -127,6 +128,7 @@ Defense actions must be selectable from the unit's dashboard/portrait, replace t
 - Offense/Defense Level disparity modifies clash power and damage using a diminishing-return model; it is not replaced by a flat arbitrary multiplier.
 - Stagger threshold is a threshold system, not a countdown timer that automatically causes a lost action on the next turn.
 - When a unit crosses its threshold, it enters Stagger; the corresponding damage vulnerability and action consequences follow the reference rules.
+- The staggered state and its recovery/threshold changes must be implemented from the reference encounter rules, not as a generic one-turn skip.
 - Stagger recovery and multiple thresholds must be data-driven.
 
 ## 11. Affinity resources and EGO
@@ -158,9 +160,8 @@ The following are explicitly rejected:
 - One action per living unit as a universal rule.
 - One skill picker detached from the skill-slot dashboard.
 - Random target assignment as a substitute for targeting rules.
-- The '100 - Corruzione' probability formula.
-- Clash values that ignore the actual ordered BIT sequence.
-- Arbitrary clash round caps and simultaneous coin loss on ties.
+- Clash values that do not sum all current BIT contributions for each exchange.
+- Arbitrary clash round caps and simultaneous BIT loss on ties.
 - Invented damage = POWER + half remaining BITs.
 - Treating all status effects as simple counters with generic end-turn damage.
 - Treating stagger as a generic one-turn skip.
