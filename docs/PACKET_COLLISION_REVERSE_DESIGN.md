@@ -318,3 +318,79 @@ Reference pages consulted:
 - https://limbuscompany.wiki.gg/wiki/Combat
 - https://limbuscompany.wiki.gg/wiki/Stagger
 - https://www.prydwen.gg/limbus-company/guides/combat-mechanics
+
+
+## 19. Combat implementation pass — 26 Dec 2026 (extended)
+
+This pass moves the prototype closer to the requested Limbus-style encounter flow. It is still an original implementation with original names, UI assets and EGO variants.
+
+### Implemented and covered by automated tests
+
+**Encounter flow and skill slots**
+- Player skills now target an individual enemy skill slot rather than only an enemy unit.
+- A faster allied Attack can intercept an enemy slot and initiate COLLISION; a slower action resolves after the enemy action as a one-sided attack.
+- Targets are rechecked if their selected unit dies before the action resolves.
+- Enemy actions are generated per slot, with a second enemy slot added by the prototype's encounter growth rule.
+- Player extra slots rotate by deployment order, with a per-unit cap and 12-slot dashboard ceiling.
+- Enemy target selection distributes incoming actions and prefers the slowest available ally.
+
+**Clashable and defensive skills**
+- Standard GUARD, EVADE and COUNTER.
+- GUARD/EVADE can OFFSET a paired attack when both actions still target each other.
+- COUNTER triggers after the incoming attack and is not incorrectly treated as an ordinary clash.
+- POWER GUARD can enter COLLISION: winning raises the target's next Stagger Threshold by the guard's final clash power; losing reduces the incoming attack's final power by that value.
+- CLASH COUNTER enters COLLISION and performs its counterattack if it wins.
+- When multiple defensive slots target the same incoming enemy slot, the resolver selects one according to the implemented priority and consumes the other defensive assignments.
+
+**Corruzione, Panic and EGO**
+- Clash wins and losses update Corruzione using configurable per-unit factors; current prototype defaults are +10 SP on a one-exchange win (Corruzione -10), and -5 SP on a one-exchange loss (Corruzione +5), with clash-count scaling.
+- Corruzione 0–100 maps to the Limbus-style -45 to +45 SP range for BIT head probability.
+- Low Morale is detected at the -30 SP threshold; Panic at -45 SP.
+- Panic blocks actions for one turn and recovers to 0 SP at the next Turn Start when Panic Recovery is enabled.
+- EGO corrosion chance uses post-cost SP bands: 0%, 25%, 75%, and 100%.
+- Three original EGO corrosion variants are configured. Corrosion skills use indiscriminate random targets, including allies.
+- At Turn Start, a unit at -45 SP with a configured Corrosion EGO is forced into one turn of Corrosion; without one, it Panics.
+- EGO resource payment occurs before the clash; Corruzione cost and corrosion roll occur after clash resolution and before the winning attack's BIT rolls.
+
+**Status, damage and stagger**
+- RUPTURE triggers fixed damage per hit and consumes Count.
+- BURN deals Potency damage at Turn End and loses Count.
+- SINKING reduces Sanity by increasing inverse CORRUZIONE on hit and consumes Count.
+- Fixed status damage bypasses physical/affinity resistance but still interacts with Shield.
+- Custom and multiple stagger thresholds are respected; a hit while Shield is present does not trigger Stagger.
+- Stagger lasts through the remainder of the current turn and the following turn; Stagger level controls the prototype's physical damage vulnerability.
+- Actual threshold markers and Corruzione are displayed in the combat HUD.
+
+**Resonance and regression coverage**
+- Standard and Absolute Resonance are calculated from the selected skill sequence and feed the prototype's Offense Level bonus.
+- CI tests cover collision, Unbreakable/Excision, defensive actions, target rechecks, multi-slot growth, resonance, EGO timing/corrosion, status triggers, stagger thresholds/duration, Panic and the browser module's initialization.
+- The current test file contains 46 automated tests. The CI run for commit `6e309b83487f3e8e0aba2b710d81ab7bd314285a` completed successfully.
+
+### Remaining blockers — do not mark complete
+
+- **BLOCKER:** Full damage formula parity is not established. Offense/Defense level scaling, damage bonuses, crits, physical/affinity resistance edge cases and fixed-damage exceptions still need a source-by-source implementation and fixtures.
+- **BLOCKER:** Full status catalogue and exact timing/stacking are not implemented. Current live statuses are only BURN, RUPTURE and SINKING; Tremor, Bleed, Charge, Poise, Rupture modifiers, status interactions and the rest of the library remain.
+- **BLOCKER:** Low Morale currently displays a state but does not apply identity-specific Low Morale effects or Panic profiles.
+- **BLOCKER:** EGO Passives, EGO grade/equipment management, Overclock, multiple EGO selection per turn, EGO resource refund/cancel and the complete EGO menu/slot replacement flow remain.
+- **BLOCKER:** Corrosion variants are first-pass original data, not a fully balanced library of character-specific EGO corrosion skills, targeting rules, passives and animations.
+- **BLOCKER:** Focused encounters, abnormality body parts, part HP/destruction, weighted slots, part targeting and encounter-specific retargeting are not implemented.
+- **BLOCKER:** Enemy skill selection, slot growth, targeting and passive behaviours are still simplified; the current AI is not encounter-complete.
+- **BLOCKER:** No real browser end-to-end playtest or mobile-device test has been completed. The CI browser check is a syntax/runtime smoke test with a minimal DOM, not a substitute for desktop/mobile QA.
+- **BLOCKER:** Visual presentation is still prototype-grade. Original character art, sprites, attack/defense poses, coin animations, clash camera, hit reactions, stagger animations, EGO cinematics, audio and accessibility feedback remain.
+- **BLOCKER:** Android/iOS packaging, performance profiling and release validation remain future work.
+
+### Fidelity notes and source references
+The current model follows the documented Sanity head chance formula, post-EGO corrosion chance bands, Turn Start Panic/Corrosion behaviour, and the general-encounter speed/interception model. Unit-specific Sanity factors and Panic profiles can vary in the reference game; the prototype exposes configurable factors but does not yet reproduce every Identity's unique configuration.
+
+References:
+- https://limbuscompany.wiki.gg/wiki/Clash
+- https://limbuscompany.wiki.gg/wiki/Sanity
+- https://limbuscompany.wiki.gg/wiki/Corrosion
+- https://limbuscompany.wiki.gg/wiki/Battles
+- https://limbuscompany.wiki.gg/wiki/Overclock
+- https://limbuscompany.wiki.gg/wiki/Stagger
+- https://limbuscompany.wiki.gg/wiki/Burn
+- https://limbuscompany.wiki.gg/wiki/Rupture
+- https://limbuscompany.wiki.gg/wiki/Sinking
+
+Status: expanded playable prototype; **NOT COMPLETE / NOT Limbus-level parity**.
