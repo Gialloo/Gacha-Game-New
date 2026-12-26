@@ -55,10 +55,11 @@ function loseClashCoin(loser,winner) {
 }
 function attackFromRemaining(unit,thread,random,modifiers={}) {
   const hits=[];
+  let currentPower=Math.max(0,thread.basePower+(thread.attackPower??0)+(modifiers.basePower??0));
   for(const bit of activeBits(thread)) {
     const coin=rollCoin(unit,bit,random,modifiers);
-    const power=Math.max(0,thread.basePower+(thread.attackPower??0)+coin.power+(modifiers.basePower??0));
-    hits.push({...coin,finalPower:power,damagePower:Math.max(1,power)});
+    currentPower=Math.max(0,currentPower+coin.power);
+    hits.push({...coin,finalPower:currentPower,damagePower:Math.max(1,currentPower)});
   }
   return {hits,totalPower:hits.reduce((s,h)=>s+h.finalPower,0),hitCount:hits.length};
 }
