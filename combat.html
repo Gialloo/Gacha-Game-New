@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10101d"><title>Astral Atelier — Packet Collision Combat</title>
+<style>
+:root{color-scheme:dark;--bg:#10101d;--panel:#1b1a2c;--panel2:#242239;--line:#ffffff18;--ink:#f5f2ff;--muted:#aaa6c1;--violet:#9e82ff;--gold:#ffd77d;--red:#ff858e;--green:#8ce0b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#7b5dd733,transparent 50%),var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}.shell{width:min(1120px,calc(100% - 28px));margin:auto}header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}a{color:#cbbaff;text-decoration:none}.brand{font-weight:800;letter-spacing:.03em}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}.top-actions{display:flex;gap:8px;align-items:center}.linkbtn,.btn{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:#ffffff09;color:var(--ink);font:inherit;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#795be2,#9c75eb);border-color:#b9a1ff70;font-weight:750}.btn:disabled{opacity:.4;cursor:not-allowed}.intro{padding:24px 0 12px}.eyebrow{font-size:10px;color:#c0aaff;font-weight:800;letter-spacing:.19em;text-transform:uppercase}h1{font:700 clamp(27px,4vw,40px)/1.1 Georgia,serif;margin:7px 0}h2{font-size:16px;margin:0 0 10px}.muted{color:var(--muted)}.battle{display:grid;grid-template-columns:1fr 310px;gap:14px}.arena,.side{border:1px solid var(--line);border-radius:16px;background:#1b1a2cdd;padding:16px}.enemy-grid,.party-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.unit{border:1px solid var(--line);border-radius:12px;padding:11px;background:linear-gradient(145deg,#29263c,#1b1a2c);min-width:0}.unit.active{border-color:#b79aff;box-shadow:0 0 0 1px #b79aff33}.unit.dead{opacity:.38;filter:grayscale(1)}.unit-top{display:flex;justify-content:space-between;gap:6px;align-items:center}.emoji{font-size:29px}.unit-name{font-weight:750;font-size:12px}.role{font-size:10px;color:var(--muted)}.hpbar{height:6px;border-radius:8px;background:#ffffff16;overflow:hidden;margin:8px 0 4px}.hpbar span{display:block;height:100%;background:linear-gradient(90deg,#67cfa0,#b5e7a5)}.hptext{font-size:10px;color:var(--muted);display:flex;justify-content:space-between}.intent{font-size:10px;color:#ffbdc3;margin-top:8px;min-height:28px}.bits{display:flex;gap:4px;margin-top:8px}.bit{display:grid;place-items:center;width:22px;height:22px;border-radius:5px;font:700 11px ui-monospace,monospace;background:#ffffff0b;border:1px solid var(--line);color:#777}.bit.one{background:#7c62cf33;border-color:#ad92ff77;color:#e5d8ff}.section{margin:15px 0}.divider{height:1px;background:var(--line);margin:14px 0}.side{display:flex;flex-direction:column;gap:12px}.turnbox{padding:12px;border:1px solid var(--line);border-radius:11px;background:#ffffff06}.turnbox strong{display:block}.actions{display:grid;gap:8px}.action{padding:10px;border:1px solid var(--line);border-radius:10px;background:#ffffff06;text-align:left;color:var(--ink);cursor:pointer}.action.selected{border-color:#b69aff;background:#9e82ff19}.action:disabled{opacity:.35;cursor:not-allowed}.action b{display:block;font-size:12px}.action small{color:var(--muted);font-size:10px}.targets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.target{padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:#ffffff06;color:var(--ink);font-size:11px;cursor:pointer}.target.selected{border-color:var(--gold);background:#ffd77d18}.target:disabled{opacity:.3}.log{height:190px;overflow:auto;padding:10px;border-radius:10px;background:#0d0d17;border:1px solid var(--line);font-size:11px;color:#c8c4d9}.log p{margin:0 0 7px}.log .good{color:var(--green)}.log .warn{color:var(--gold)}.log .bad{color:var(--red)}.hint{font-size:10px;color:var(--muted)}.status{min-height:22px;color:var(--gold);font-size:12px}.overlay{display:none;position:fixed;inset:0;background:#080812d9;place-items:center;padding:20px}.overlay.show{display:grid}.modal{width:min(420px,100%);padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:center}.modal h2{font:700 30px Georgia,serif}.rules{font-size:11px;color:var(--muted);line-height:1.55}.rules b{color:var(--ink)}@media(max-width:800px){.battle{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .logbox{grid-column:1/-1}.arena{padding:11px}}@media(max-width:480px){.enemy-grid,.party-grid{gap:5px}.unit{padding:7px}.emoji{font-size:23px}.unit-name{font-size:10px}.side{grid-template-columns:1fr}.side .logbox{grid-column:auto}.arena{padding:9px}.bit{width:19px;height:19px}}
+</style></head>
+<body>
+<header class="shell"><div class="brand">✧ ASTRAL ATELIER<small>PACKET COLLISION · COMBAT TEST</small></div><div class="top-actions"><a class="linkbtn" href="./index.html">← Back to Summons</a></div></header>
+<main class="shell">
+<section class="intro"><div class="eyebrow">Experimental combat room</div><h1>Packet Collision</h1><p class="muted">A first playable turn-based combat pass. The summon game remains separate and unchanged.</p></section>
+<div class="battle">
+<section class="arena">
+<div class="section"><div class="eyebrow">Hostile packets</div><h2>Enemy formation</h2><div class="enemy-grid" id="enemies"></div></div>
+<div class="divider"></div>
+<div class="section"><div class="eyebrow">Your connection</div><h2>Companion squad</h2><div class="party-grid" id="party"></div></div>
+<div class="divider"></div>
+<div class="rules"><b>Prototype rules:</b> MEMORY is HP. Each THREAD has POWER and a fixed 4-bit structure (1 = active fragment, 0 = empty). When an ally's THREAD meets an incoming enemy THREAD aimed at that ally, their BITs collide position by position: 1+1 blocks both; a lone 1 passes. Passed fragments determine delivered POWER. PAYLOAD is Complete, Partial or Blocked. These are first-pass test values, not locked balance.</div>
+</section>
+<aside class="side">
+<div class="turnbox"><div class="eyebrow">Round <span id="round">1</span></div><strong id="phase">Choose a THREAD</strong><div class="hint" id="phaseHint">Select one action for each available companion.</div></div>
+<div><div class="eyebrow">Selected companion</div><h2 id="actorName">Luna</h2><div class="actions" id="actions"></div></div>
+<div><div class="eyebrow">Choose target</div><div class="targets" id="targets"></div><p class="hint">Each companion acts once per round. Enemy intentions are visible before you commit.</p><button class="btn primary" id="commit" disabled>Commit THREAD</button><button class="btn" id="next" style="display:none">Next round</button><div class="status" id="status"></div></div>
+<div class="logbox"><div class="eyebrow">Combat log</div><div class="log" id="log" aria-live="polite"></div></div>
+</aside>
+</div></main>
+<div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">Encounter result</div><h2 id="resultTitle">Victory</h2><p id="resultText" class="muted"></p><button class="btn primary" onclick="location.reload()">Run it again</button><a class="linkbtn" href="./index.html">Return to Summons</a></div></div>
+<script>
+(()=>{
+const baseParty=[
+{id:"luna",name:"Luna",title:"Moonlit Wayfarer",emoji:"🦊",role:"Compiler",max:110,hp:110,power:20,bits:"1101",skillPower:29,skillBits:"1011",ultPower:42,ultBits:"1111",ultUsed:false},
+{id:"mira",name:"Mira",title:"Dreaming Cartographer",emoji:"🦋",role:"Glitch",max:95,hp:95,power:18,bits:"1011",skillPower:27,skillBits:"0111",ultPower:38,ultBits:"1110",ultUsed:false},
+{id:"pippin",name:"Pippin",title:"Pocket-Sized Knight",emoji:"🐸",role:"Firewall",max:125,hp:125,power:17,bits:"1110",skillPower:24,skillBits:"1101",ultPower:35,ultBits:"1111",ultUsed:false}
+];
+const enemies=[
+{id:"drone",name:"Null Drone",emoji:"🤖",max:85,hp:85,power:17,bits:"1101",intent:0},
+{id:"wisp",name:"Packet Wisp",emoji:"👾",max:75,hp:75,power:19,bits:"1011",intent:1},
+{id:"core",name:"Broken Kernel",emoji:"🧿",max:115,hp:115,power:21,bits:"1110",intent:2}
+];
+const saved=(()=>{try{return JSON.parse(localStorage.getItem("astral-atelier-save-v1")||"null")}catch{return null}})();
+const owned=saved&&saved.owned&&typeof saved.owned==="object"?saved.owned:{};
+const party=baseParty.map(p=>({...p, owned:owned[p.id]||0}));
+let round=1,selected=0,chosenAction=null,chosenTarget=null,actionsDone=new Set(),enemyIntents=[],finished=false;
+const $=id=>document.getElementById(id);
+const alive=a=>a.filter(x=>x.hp>0);
+const log=(msg,cls="")=>{$("log").insertAdjacentHTML("afterbegin",'<p class="'+cls+'">'+msg+'</p>')};
+const bar=u=>'<div class="hpbar"><span style="width:'+Math.max(0,u.hp/u.max*100)+'%"></span></div><div class="hptext"><span>MEMORY</span><span>'+Math.max(0,u.hp)+' / '+u.max+'</span></div>';
+const bits=b=>'<div class="bits">'+b.split("").map(x=>'<span class="bit '+(x==="1"?"one":"")+'">'+x+'</span>').join("")+'</div>';
+function makeIntents(){enemyIntents=enemies.map(e=>{const targets=alive(party);return targets.length?targets[Math.floor(Math.random()*targets.length)].id:null})}
+function render(){
+$("round").textContent=round;
+$("enemies").innerHTML=enemies.map((e,i)=>'<div class="unit '+(e.hp<=0?"dead":"")+'"><div class="unit-top"><span class="emoji">'+e.emoji+'</span><span class="unit-name">'+e.name+'</span></div>'+bar(e)+'<div class="intent">'+(e.hp>0?'THREAD → '+(party.find(p=>p.id===enemyIntents[i])||{}).name:'Disconnected')+'</div><div class="hint">POWER '+e.power+'</div>'+bits(e.bits)+'</div>').join("");
+$("party").innerHTML=party.map((p,i)=>'<div class="unit '+(p.hp<=0?"dead":"")+' '+(i===selected?"active":"")+'"><div class="unit-top"><span class="emoji">'+p.emoji+'</span><span class="unit-name">'+p.name+'</span></div><div class="role">'+p.role+' · '+(p.owned?'Owned ×'+p.owned:'Trial unit')+'</div>'+bar(p)+'<div class="hint">THREAD BITs</div>'+bits(p.bits)+(actionsDone.has(p.id)?'<div class="hint" style="color:#8ce0b1">THREAD SENT</div>':'')+'</div>').join("");
+const actor=party[selected];$("actorName").textContent=actor.name;
+$("actions").innerHTML=actionList(actor).map(a=>'<button class="action '+(chosenAction===a.id?'selected':'')+'" data-action="'+a.id+'" '+(actionsDone.has(actor.id)||actor.hp<=0||a.disabled?'disabled':'')+'><b>'+a.label+'</b><small>POWER '+a.power+' · BIT '+a.bits+(a.disabled?' · Used':'')+'</small></button>').join("");
+document.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{chosenAction=b.dataset.action;render()});
+$("targets").innerHTML=enemies.map(e=>'<button class="target '+(chosenTarget===e.id?'selected':'')+'" data-target="'+e.id+'" '+(e.hp<=0?'disabled':'')+'>'+e.emoji+' '+e.name+'</button>').join("");
+document.querySelectorAll("[data-target]").forEach(b=>b.onclick=()=>{chosenTarget=b.dataset.target;render()});
+$("commit").disabled=!chosenAction||!chosenTarget||actionsDone.has(actor.id)||actor.hp<=0;
+$("next").style.display=actionsDone.size===alive(party).length?"block":"none";
+$("phase").textContent=actionsDone.size===alive(party).length?"All THREADs ready":"Choose a THREAD";
+$("phaseHint").textContent=actionsDone.size===alive(party).length?"Commit the round to resolve all collisions.":"Select one action for each available companion.";
+}
+function actionList(p){return[
+{id:"basic",label:"Basic · Ping",power:p.power,bits:p.bits},
+{id:"skill",label:"Skill · Overload",power:p.skillPower,bits:p.skillBits},
+{id:"ultimate",label:"Ultimate · Starfall",power:p.ultPower,bits:p.ultBits,disabled:p.ultUsed}
+]}
+function selectedThread(p,id){const a=actionList(p).find(x=>x.id===id);return a}
+function sendAction(){const p=party[selected];if(!chosenAction||!chosenTarget)return;const a=selectedThread(p,chosenAction);p.pending={...a,target:chosenTarget};if(chosenAction==="ultimate")p.ultUsed=true;actionsDone.add(p.id);log(p.name+" launches "+a.label+" → "+enemies.find(e=>e.id===chosenTarget).name+".","good");chosenAction=null;chosenTarget=null;const next=party.findIndex((x,i)=>x.hp>0&&!actionsDone.has(x.id));if(next>=0)selected=next;render()}
+function resolveRound(){
+for(let i=0;i<enemies.length;i++){const e=enemies[i];if(e.hp<=0)continue;const target=party.find(p=>p.id===enemyIntents[i]&&p.hp>0)||alive(party)[0];if(!target)continue;
+const pThread=target.pending;const collision=!!pThread;let enemyPassed=0,playerPassed=0,enemyActive=e.bits.split("").filter(x=>x==="1").length,playerActive=pThread?pThread.bits.split("").filter(x=>x==="1").length:0;
+if(collision){for(let k=0;k<4;k++){const eb=e.bits[k]==="1",pb=pThread.bits[k]==="1";if(eb&&!pb)enemyPassed++;if(pb&&!eb)playerPassed++}}
+else enemyPassed=enemyActive;
+const enemyDamage=enemyActive?Math.max(0,Math.round(e.power*enemyPassed/enemyActive)):0;
+target.hp=Math.max(0,target.hp-enemyDamage);
+if(collision){const playerDamage=playerActive?Math.max(0,Math.round(pThread.power*playerPassed/playerActive)):0;const victim=enemies.find(x=>x.id===pThread.target);if(victim&&victim.hp>0)victim.hp=Math.max(0,victim.hp-playerDamage);
+const playerPayload=playerPassed===0?"BLOCKED":playerPassed===playerActive?"COMPLETE":"PARTIAL";
+const enemyPayload=enemyPassed===0?"BLOCKED":enemyPassed===enemyActive?"COMPLETE":"PARTIAL";
+log("COLLISION: "+target.name+" ↔ "+e.name+" · Your PAYLOAD "+playerPayload+" ("+playerDamage+") / enemy "+enemyPayload+" ("+enemyDamage+").",playerPassed||enemyPassed?"warn":"bad");
+}else log(e.name+" delivers unopposed PAYLOAD to "+target.name+" ("+enemyDamage+" MEMORY).","bad");
+}
+party.forEach(p=>delete p.pending);
+if(alive(enemies).length===0){finish(true);return}if(alive(party).length===0){finish(false);return}
+round++;actionsDone.clear();selected=party.findIndex(p=>p.hp>0);makeIntents();$("status").textContent="New round — enemy intentions updated.";render()
+}
+function finish(win){finished=true;$("resultTitle").textContent=win?"Victory":"Connection lost";$("resultText").textContent=win?"All hostile packets disconnected. Your squad survived "+round+" round(s).":"Your squad ran out of MEMORY after "+round+" round(s)+"; $("overlay").classList.add("show")}
+$("commit").onclick=sendAction;$("next").onclick=resolveRound;
+makeIntents();render();log("Encounter started. Enemy THREAD intentions are visible. Assign one THREAD to each companion.","good");
+})();
+</script></body></html>
