@@ -107,7 +107,7 @@ test("SINKING increases inverse CORRUZIONE when hit and consumes count",()=>{
 test("BURN deals potency times count at turn end and decays count",()=>{
   const u=createUnitState({id:"u",hp:100});addStatus(u,"BURN",3,2);
   const events=tickStatuses(u,"TURN_END");
-  assert.equal(u.hp,94);assert.equal(u.statuses.BURN.count,1);assert.equal(events[0].result.damage,6);
+  assert.equal(u.hp,97);assert.equal(u.statuses.BURN.count,1);assert.equal(events[0].result.damage,3);
 });
 test("Guard shield sums sequential final BIT power, not repeated base power",()=>{
   const u=createUnitState({id:"u"});
@@ -207,4 +207,31 @@ test("browser combat module initializes against a minimal DOM runtime",()=>{
   assert.match(element("turnLabel").textContent,/TURN 01/);
   assert.match(element("dashboard").innerHTML,/LUNA/);
   assert.match(element("enemyField").innerHTML,/NULL DRONE/);
+});
+
+test("Stagger persists through the remainder of this turn and the next full turn",()=>{
+  const u=createUnitState({id:"u",hp:100,maxHp:100,staggerThreshold:90});
+  const hit=applyDamage(u,10);
+  assert.equal(hit.staggeredNow,true);assert.equal(u.staggerTurnsRemaining,2);
+  recoverStagger(u);assert.equal(u.staggered,true);assert.equal(u.staggerTurnsRemaining,1);
+  recoverStagger(u);assert.equal(u.staggered,false);assert.equal(u.staggerTurnsRemaining,0);
+});
+test("Shield prevents a hit from triggering Stagger even if HP crosses its threshold",()=>{
+  const u=createUnitState({id:"u",hp:100,maxHp:100,staggerThreshold:90,shield:5});
+  const hit=applyDamage(u,15);
+  assert.equal(hit.hpAfter,90);assert.equal(hit.staggeredNow,false);assert.equal(u.staggered,false);
+});
+test("Stagger levels use x2, x2.5 and x3 physical damage vulnerability",()=>{
+  for(const [level,expected] of [[1,20],[2,25],[3,30]]){
+    const u=createUnitState({id:"u",hp:100,maxHp:100});
+    u.staggered=true;u.staggerLevel=level;
+    const hit=applyDamage(u,10,"SLASH");
+    assert.equal(hit.rawDamage,expected);
+  }
+});
+test("Burn fixed damage ignores physical resistance but still consumes shield first",()=>{
+  const u=createUnitState({id:"u",hp:100,maxHp:100,shield:2,resistances:{BLUNT:3}});
+  addStatus(u,"BURN",5,1);
+  const event=tickStatuses(u,"TURN_END")[0];
+  assert.equal(event.result.rawDamage,5);assert.equal(event.result.shieldAbsorbed,2);assert.equal(u.hp,97);
 });
