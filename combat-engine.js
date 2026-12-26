@@ -125,7 +125,7 @@ export function applyDamage(target,amount,damageType="BLUNT",affinity=null,optio
   if(crossed>=0){target.staggerLevel=crossed+1;target.staggered=true;staggeredNow=true;}
   return {damage,rawDamage:raw,shieldAbsorbed,hpBefore:before,hpAfter:target.hp,staggeredNow,staggerLevel:target.staggerLevel,defeated:target.hp===0};
 }
-export function recoverStagger(target) { target.staggered=false; return target; }
+export function recoverStagger(target) { target.staggerLevel=Math.max(0,(target.staggerLevel??0)-1); target.staggered=target.staggerLevel>0; return target; }
 
 export function addStatus(target,id,potency=1,count=1,metadata={}) {
   const current=target.statuses[id]??{potency:0,count:0};
