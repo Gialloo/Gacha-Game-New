@@ -1,0 +1,188 @@
+# PACKET COLLISION — Combat Reverse Design
+**Status:** design baseline for the combat rebuild  
+**Reference:** Limbus Company combat loop (mechanical and interaction reference)  
+**Project:** Astral Atelier / PACKET COLLISION  
+**Scope lock:** combat.html only. The original Gacha page index.html must remain untouched.
+
+## 1. Product decision
+
+PACKET COLLISION is to reproduce the combat experience and rules architecture of Limbus Company as closely as practical: turn structure, skill-slot planning, speed ordering, targeting/interception, clashes, coin resolution, one-sided attacks, defense actions, stagger, resources, and E.G.O. The project keeps its own names, fiction, characters, illustrations, sound, animation assets, and code. No Limbus artwork, sprites, audio, text, characters, or proprietary source code are to be copied.
+
+This is not a loose inspiration pass. Any deviation from the reference mechanics must be documented as an explicit PACKET COLLISION rule, not silently introduced for implementation convenience.
+
+## 2. Canonical vocabulary mapping
+
+| Limbus concept | PACKET COLLISION |
+|---|---|
+| Skill | THREAD |
+| Skill Power | POWER |
+| Coin | BIT |
+| Coin effect | PAYLOAD |
+| Clash | COLLISION |
+| Sanity (SP) | CORRUZIONE |
+| E.G.O | EGO |
+| Sin resources / affinities | PACKET affinities (own names and set) |
+
+**Important:** CORRUZIONE is the Sanity analogue, not a direct inversion of the previous prototype's arbitrary percentage. Positive Sanity improves Heads probability; negative Sanity lowers it. PACKET COLLISION's presentation may call the stat CORRUZIONE, but its numeric direction and probability behaviour must be clearly defined in the UI.
+
+## 3. Battle lifecycle
+
+1. **Turn Start**
+   - Refresh each living unit's available action slots according to encounter rules.
+   - Roll Speed independently for every unit from its inclusive Speed range.
+   - Order actions by Speed, with deterministic tie-breaking (deployment order for allies; encounter-defined rule for enemies).
+   - Apply turn-start effects and determine valid targets.
+2. **Planning**
+   - Show every ally's available THREAD slots on a persistent skill dashboard.
+   - Player assigns a THREAD to each available slot and can change assignments before committing.
+   - Player can redirect/intercept enemy actions only when the relevant Speed/targeting rules permit it.
+   - Defense actions are selected from the unit portrait/slot interaction and replace the applicable action slot; they are not ordinary attacks.
+   - Display target lines, predicted clashes, speed values, and skill power ranges before resolution.
+3. **Resolution**
+   - Resolve queued actions in Speed order.
+   - Re-evaluate targets at the appropriate targeting check; do not assume the initial target is immutable.
+   - Pair opposing actions into COLLISIONs when targeting conditions are met.
+   - Resolve unopposed actions as one-sided attacks.
+   - Apply on-use, clash-start, clash-win/loss, on-hit, and after-attack effects at their correct timing.
+4. **Turn End**
+   - Resolve turn-end status effects, stagger recovery/threshold changes, deaths, and encounter conditions.
+   - Start the next turn if neither side has met its victory condition.
+
+## 4. Unit model
+
+Every combat unit needs, at minimum:
+- HP and maximum HP.
+- Speed range and current rolled Speed.
+- Offense Level and Defense Level (or explicitly documented equivalents).
+- Damage-type resistances (Slash / Pierce / Blunt analogue).
+- Affinity resistances (PACKET affinity analogue).
+- Stagger threshold and stagger state.
+- CORRUZIONE value and current Heads probability.
+- Status effects and passives.
+- Deployment order, action slots, and current target/intent.
+
+A unit may have multiple action slots. Slot count is encounter- and unit-dependent; it must not be hard-coded to one action per unit.
+
+## 5. THREAD model
+
+A THREAD is an action definition, not merely a button. It contains:
+- Skill category (Attack / Defense / EGO).
+- Base POWER.
+- BIT count and each BIT's coin-power modifier.
+- Damage type and affinity.
+- Offense/Defense Level modifier.
+- Targeting rule and valid target set.
+- PAYLOAD triggers and effects (On Use, Clash Start, Clash Win, Clash Lose, On Hit, After Attack, etc.).
+- Resource generation/cost.
+- Special coin flags where required (e.g. unbreakable coin behaviour).
+
+BITs are resolved in their authored order. A BIT's Heads/Tails result modifies the THREAD's power according to that BIT's coin-power value; the result of a prior BIT must feed into subsequent skill resolution. Heads is not universally beneficial: a BIT may have a negative coin modifier or different Heads/Tails PAYLOADs.
+
+## 6. CORRUZIONE / Sanity analogue
+
+Use the Limbus probability model as the reference:
+- Neutral value: 0.
+- Positive values increase Heads probability.
+- Negative values decrease Heads probability.
+- Probability is clamped at the reference limits (5%–95%).
+- The conventional reference mapping is 1 percentage point per Sanity point, with the neutral chance at 50%.
+
+The current prototype's '100 - corruption' rule is rejected. It makes a high Corruzione value improve Tails/Heads in a way that was never specified and does not model Sanity correctly. Before implementation, the stat's displayed range and sign convention must be consistent across all units, effects, and EGO costs.
+
+## 7. COLLISION rules
+
+A COLLISION is a contest between two opposing THREADs:
+- Each side begins with its THREAD's authored BIT sequence.
+- Each exchange compares the current clash power of both THREADs using their current base power, BIT result, and applicable modifiers.
+- The lower result loses the exchange and cracks/loses the current BIT; the higher result retains its current BIT and proceeds.
+- Continue until one THREAD has no usable BITs.
+- The winning THREAD then performs its one-sided attack with the remaining usable BITs, applying their damage and PAYLOADs.
+- A lost COLLISION cancels the losing THREAD's normal attack unless a special BIT/THREAD rule explicitly says otherwise.
+- Equal outcomes follow the reference's actual tie-resolution behaviour; do not invent a free repeated roll or arbitrary round cap. The exact tie rule must be verified against current in-game behaviour before finalizing the engine.
+
+The previous prototype's arbitrary 12-round cap, simultaneous coin loss on repeated ties, and damage calculation based on half the remaining BIT count are rejected.
+
+## 8. Targeting and interception
+
+- Speed is rolled at Turn Start, not during action resolution.
+- Faster units act earlier and can redirect/intercept an enemy action when the reference targeting conditions permit.
+- Default targeting and slot selection must be represented explicitly.
+- A COLLISION is not automatically created merely because two units selected each other in the planning UI; it depends on the action order and target checks.
+- Show the current target line and indicate whether an action is interceptable.
+
+## 9. Defense actions
+
+Implement the distinct defensive action families rather than treating every action as an attack:
+- **Guard:** defensive value and damage mitigation.
+- **Evade:** evade check/resolution and repeat interaction as defined by the reference.
+- **Counter:** retaliatory action with its own targeting and timing.
+- **Clashable defense:** where supported, it can enter a COLLISION; its win/loss effects differ from an attack THREAD.
+
+Defense actions must be selectable from the unit's dashboard/portrait, replace the relevant slot as in the reference flow, and be undoable during planning.
+
+## 10. Damage, resistances, and stagger
+
+- Damage is resolved per surviving BIT, with each BIT's own coin result and PAYLOAD.
+- Damage type and affinity resistances modify damage independently.
+- Offense/Defense Level disparity modifies clash power and damage using a diminishing-return model; it is not replaced by a flat arbitrary multiplier.
+- Stagger threshold is a threshold system, not a countdown timer that automatically causes a lost action on the next turn.
+- When a unit crosses its threshold, it enters Stagger; the corresponding damage vulnerability and action consequences follow the reference rules.
+- Stagger recovery and multiple thresholds must be data-driven.
+
+## 11. Affinity resources and EGO
+
+- THREADs generate affinity resources according to their affinity and use rules.
+- Resonance is derived from the ordered chain of selected affinities, not simply from the total number of actions used.
+- EGO has an explicit resource cost, skill power, BIT sequence, damage type, affinity, targeting, and PAYLOAD.
+- EGO selection is part of the same planning/resolution flow, with its own presentation and costs.
+- EGO CORROSION is a defined state/behaviour tied to the CORRUZIONE model and EGO rules. It must not be triggered by an arbitrary threshold formula invented for the prototype.
+
+## 12. UI / presentation requirements
+
+The combat screen must be composed around the same functional hierarchy:
+1. Main battlefield with opposing formations and visible character silhouettes/poses.
+2. Enemy intent / action indicators and targeting lines.
+3. Persistent ally skill dashboard, ordered by Speed.
+4. Distinct selectable THREAD cards/slots with BIT count, affinity, POWER, and target affordances.
+5. Turn / phase / resource HUD.
+6. COLLISION presentation that clearly shows both combatants, current power, BIT-by-BIT outcomes, cracked BITs, and the winner's remaining attack.
+7. Damage, stagger, status, and PAYLOAD feedback at the affected unit.
+8. EGO activation as a distinct high-impact presentation.
+
+The UI must remain usable at mobile widths. Desktop layout must not be achieved by shrinking a desktop-only panel into a phone screen.
+
+## 13. Rejected implementation from the first prototype
+
+The following are explicitly rejected:
+- Three allies vs three enemies as a permanent fixed architecture.
+- One action per living unit as a universal rule.
+- One skill picker detached from the skill-slot dashboard.
+- Random target assignment as a substitute for targeting rules.
+- The '100 - Corruzione' probability formula.
+- Clash values that ignore the actual ordered BIT sequence.
+- Arbitrary clash round caps and simultaneous coin loss on ties.
+- Invented damage = POWER + half remaining BITs.
+- Treating all status effects as simple counters with generic end-turn damage.
+- Treating stagger as a generic one-turn skip.
+- EGO corruption as an arbitrary high-percentage self-attack.
+- Cosmetic overlays that do not correspond to actual combat state.
+
+## 14. Implementation gates
+
+**Gate A — Mechanics specification:** verify exact current rules for clash tie handling, coin order, targeting re-checks, defense actions, and stagger against current in-game behaviour.  
+**Gate B — Engine:** implement state-driven battle data and deterministic test fixtures for speed, targeting, clash, coin loss, one-sided attack, and stagger.  
+**Gate C — Dashboard:** implement planning, slots, target assignment, interception, and undoable defense actions.  
+**Gate D — Presentation:** battlefield composition, original character art/poses, clash camera, coin reveal, damage reactions, and EGO presentation.  
+**Gate E — Validation:** test complete turns at desktop and mobile widths; verify Gacha page remains byte-for-byte unchanged.
+
+No gate is considered complete based on JavaScript syntax validation alone.
+
+## 15. Reference reading
+
+- Limbus Company Wiki — Battles / Speed / turn order: https://limbuscompany.wiki.gg/wiki/Battles
+- Limbus Company Wiki — Clash: https://limbuscompany.wiki.gg/wiki/Clash
+- Limbus Company Wiki — Skills and Coins: https://limbuscompany.wiki.gg/wiki/Skills
+- Prydwen — Combat mechanics (coins, clashes, Sanity, resistances): https://www.prydwen.gg/limbus-company/guides/combat-mechanics
+- Prydwen — Advanced combat mechanics (defenses): https://www.prydwen.gg/limbus-company/guides/advanced-combat-mechanics
+
+These are research references, not permission to copy protected assets or text.
