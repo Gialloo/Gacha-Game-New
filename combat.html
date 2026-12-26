@@ -109,7 +109,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
  </div>
 </div>
 <script type="module">
-import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateClashPowerModifier, shouldOffset } from "./combat-engine.js";
+import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset } from "./combat-engine.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const party=[
@@ -302,12 +302,19 @@ async function showCollision(a,d,result){
  $("clashView").classList.remove("open");
 }
 function attackDamage(attacker,target,thread,attack){
- const levelMod=attack.levelBonus??calculateLevelPower(attacker,target,thread,0);
+ const levelDifference=attack.levelBonus??calculateLevelPower(attacker,target,thread,0,attack.defenseLevelBonus??target.pendingEvade?.thread.defenseLevel??0);
  let total=0,staggered=false,last=null,statusEvents=[];
  for(const coin of attack.hits){
   if(target.hp<=0)break;
-  const final=Math.max(1,(coin.finalPower??coin.power??0)+levelMod-(attack.powerReduction??0));
-  last=applyDamage(target,final,thread.type,thread.affinity);
+  const coinRoll=Math.max(0,(coin.finalPower??coin.power??0)-(attack.powerReduction??0));
+  const final=calculateCoinDamage({
+   coinRoll,physicalResistance:target.resistances?.[thread.type]??1,
+   sinResistance:thread.affinity?(target.affinityResistances?.[thread.affinity]??1):1,
+   levelDifference,staggerLevel:target.staggered?target.staggerLevel:0,
+   clashCount:attack.clashCount??0,critical:Boolean(coin.critical),
+   staticModifier:attack.staticModifier??0,dynamicModifier:attack.dynamicModifier??0
+  });
+  last=applyDamage(target,final,"TRUE",null,{ignoreResistances:true});
   total+=last.damage;staggered=staggered||last.staggeredNow;
   statusEvents.push(...triggerOnHitStatuses(target,{attacker,thread,coin}));
   if(coin.onHit?.status)addStatus(target,coin.onHit.status,coin.onHit.potency??1,coin.onHit.count??1,coin.onHit.metadata??{});
@@ -404,13 +411,13 @@ async function resolveAction(action){
   }else if(result.winner==="ATTACKER"&&result.survivingAttack){
    const hitTarget=action.thread.corrosion?unitById(action.targetId):defender;
    if(hitTarget&&hitTarget.hp>0){
-    const hit=attackDamage(actor,hitTarget,action.thread,{...result.survivingAttack,levelBonus:actorDamageLevel,powerReduction:guardOnDefender?guardPower:0});
+    const hit=attackDamage(actor,hitTarget,action.thread,{...result.survivingAttack,levelBonus:actorDamageLevel,powerReduction:guardOnDefender?guardPower:0,defenseLevelBonus:guardOnDefender?(opposingAction.thread.defenseLevel??0):0,clashCount:result.exchanges.length});
     log("<b>"+actor.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+hitTarget.name+(hit.staggered?" · STAGGER!":"")+".");
    }
   }else if(result.winner==="DEFENDER"&&result.survivingAttack){
    const hitTarget=opposingAction.thread.corrosion?unitById(opposingAction.targetId):actor;
    if(hitTarget&&hitTarget.hp>0){
-    const hit=attackDamage(defender,hitTarget,opposingAction.thread,{...result.survivingAttack,levelBonus:defenderDamageLevel,powerReduction:guardOnAttacker?guardPower:0});
+    const hit=attackDamage(defender,hitTarget,opposingAction.thread,{...result.survivingAttack,levelBonus:defenderDamageLevel,powerReduction:guardOnAttacker?guardPower:0,defenseLevelBonus:guardOnAttacker?(action.thread.defenseLevel??0):0,clashCount:result.exchanges.length});
     log("<b>"+defender.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+hitTarget.name+(hit.staggered?" · STAGGER!":"")+".");
    }
   }else log("COLLISION ended without a winner.");
@@ -419,7 +426,7 @@ async function resolveAction(action){
    const loserThread=result.winner==="ATTACKER"?opposingAction.thread:action.thread;
    const retaliationTarget=loser===actor?(action.thread.corrosion?unitById(action.targetId):winnerUnit):(opposingAction.thread.corrosion?unitById(opposingAction.targetId):winnerUnit);
    if(retaliationTarget&&retaliationTarget.hp>0){
-    const retaliation=attackDamage(loser,retaliationTarget,loserThread,{...result.crackedRetaliation,levelBonus:calculateLevelPower(loser,retaliationTarget,loserThread,0)});
+    const retaliation=attackDamage(loser,retaliationTarget,loserThread,{...result.crackedRetaliation,levelBonus:calculateLevelPower(loser,retaliationTarget,loserThread,0),clashCount:result.exchanges.length});
     log("<b>"+loser.name+"</b> resolves surviving Unbreakable BITs for "+retaliation.damage+" damage.");
    }
   }
@@ -447,7 +454,7 @@ async function resolveAction(action){
    if(counterThread&&target.hp>0&&!target.staggered){
     const counter=resolveCounter(target,actor,counterThread,random);
     const counterBonus=calculateLevelPower(target,actor,counterThread,0);
-    const counterHit=attackDamage(target,actor,counterThread,{...counter.attack,levelBonus:counterBonus});
+    const counterHit=attackDamage(target,actor,counterThread,{...counter.attack,levelBonus:counterBonus,clashCount:0});
     log("<b>"+target.name+"</b> COUNTERS for "+counterHit.damage+" damage.");
     if(opposingAction?.thread.defense==="COUNTER")opposingAction.resolved=true;
     if(!enemies.includes(target)&&counterThread.affinity)generateAffinityResource(resources,counterThread.affinity,1);
