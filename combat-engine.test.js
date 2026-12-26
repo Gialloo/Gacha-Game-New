@@ -190,7 +190,7 @@ test("standard resonance bonuses follow each skill position in the affinity chai
 test("clash level compares attack level against opposing attack level",()=>{
   const a={offense:30,defense:20},b={offense:21,defense:30};
   assert.equal(calculateClashPowerModifier(a,b,{offenseLevel:0},{offenseLevel:0}),3);
-  assert.equal(calculateClashPowerModifier(a,b,{defense:"GUARD"},{offenseLevel:0}),-1);
+  assert.equal(calculateClashPowerModifier(a,b,{defense:"GUARD"},{offenseLevel:0}),0);
 });
 test("browser combat module initializes against a minimal DOM runtime",()=>{
   const html=readFileSync(new URL("./combat.html",import.meta.url),"utf8");
@@ -313,7 +313,7 @@ test("resistance modifiers use Limbus-style nonlinear resistance scaling",()=>{
   assert.equal(resistanceModifier(0.75),-0.125);
   assert.equal(resistanceModifier(1),0);
   assert.equal(resistanceModifier(1.5),0.5);
-  assert.equal(resistanceModifier(2),1);
+  assert.equal(resistanceModifier(2),1);assert.equal(resistanceModifier(3),1);
 });
 test("per-BIT damage combines physical, affinity, level, stagger and clash modifiers",()=>{
   assert.equal(calculateCoinDamage({coinRoll:20}),20);
@@ -333,4 +333,10 @@ test("attack damage level advantage uses diminishing returns, not flat +1 per th
   const a={offense:30},d={defense:27};
   assert.equal(calculateLevelPower(a,d,{offenseLevel:0}),3);
   assert.ok(Math.abs((3/(Math.abs(3)+25))-0.1071428571)<1e-8);
+});
+
+test("the lower-Level skill receives no negative Clash Power penalty",()=>{
+  const lower={offense:20},higher={offense:30};
+  assert.equal(calculateClashPowerModifier(lower,higher,{offenseLevel:0},{offenseLevel:0}),0);
+  assert.equal(calculateClashPowerModifier(higher,lower,{offenseLevel:0},{offenseLevel:0}),3);
 });
