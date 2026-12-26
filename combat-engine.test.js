@@ -260,3 +260,26 @@ test("Clashable Counter uses its Offense Level rather than Defense Level",()=>{
   const attacker={offense:30,defense:10},defender={offense:20,defense:40};
   assert.equal(calculateClashPowerModifier(attacker,defender,{defense:"COUNTER"},{offenseLevel:0}),3);
 });
+
+test("winning and losing COLLISION changes Corruzione using clash count",()=>{
+  const a=createUnitState({id:"a",corruzione:50}),d=createUnitState({id:"d",corruzione:50});
+  const result=resolveCollision({attacker:a,defender:d,
+    attackerThread:{basePower:5,bits:[{coinPower:0}]},
+    defenderThread:{basePower:4,bits:[{coinPower:0},{coinPower:0},{coinPower:0}]},random:()=>0});
+  assert.equal(result.winner,"ATTACKER");assert.equal(result.exchanges.length,3);
+  assert.equal(a.corruzione,36);assert.equal(d.corruzione,56);
+});
+test("Corruzione 100 triggers one-turn Panic and recovery at the next Turn Start",()=>{
+  const u=createUnitState({id:"u",corruzione:100});
+  assert.equal(resolveTurnMentalState(u),"PANIC");assert.equal(u.panicked,true);
+  assert.equal(resolveTurnMentalState(u),"PANIC_RECOVERED");assert.equal(u.panicked,false);assert.equal(u.corruzione,50);
+});
+test("enemies without Panic Recovery remain panicked at Corruzione 100",()=>{
+  const u=createUnitState({id:"boss",corruzione:100,panicRecovery:false});
+  assert.equal(resolveTurnMentalState(u),"PANIC");
+  assert.equal(resolveTurnMentalState(u),"PANIC");assert.equal(u.panicked,true);assert.equal(u.corruzione,100);
+});
+test("Low Morale is detected at the inverse-Sanity -30 threshold",()=>{
+  const u=createUnitState({id:"u",corruzione:84});
+  assert.equal(resolveTurnMentalState(u),"LOW_MORALE");assert.equal(u.lowMorale,true);
+});
