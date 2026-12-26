@@ -71,7 +71,7 @@ let turn=1,selected=0,selection=null,target=null,queue=[],enemyQueue=[],phase="p
 const log=(s,c="")=>{$("log").insertAdjacentHTML("afterbegin",'<p class="'+c+'">'+s+'</p>')};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const pct=u=>clamp(95-u.corruption*.9,5,95);
+const pct=u=>clamp(100-u.corruption,5,95);
 function flip(u){return Math.random()*100<pct(u)?1:0}
 function costOK(s){return !s.cost||Object.entries(s.cost).every(([k,v])=>resources[k]>=v)}
 function spend(s){if(s.cost)Object.entries(s.cost).forEach(([k,v])=>resources[k]-=v)}
