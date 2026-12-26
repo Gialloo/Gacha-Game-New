@@ -142,10 +142,8 @@ export function tickStatuses(target,timing) {
   const events=[];
   for(const [id,status] of Object.entries(target.statuses)) {
     if(status.timing!==timing)continue;
-    if(id==="BURN"||id==="RUPTURE"||id==="TREMOR"||id==="SINKING") {
-      const result=id==="SINKING"?(target.corruzione=clamp(target.corruzione+status.potency,0,100),{corruzione:target.corruzione})
-        :id==="TREMOR"?{staggerDamage:status.potency*status.count}
-        :applyDamage(target,status.potency,id==="BURN"?"BLUNT":"BLUNT",null,{multiplier:1});
+    if(status.turnEndDamage>0) {
+      const result=applyDamage(target,status.turnEndDamage,status.damageType??"BLUNT",status.affinity??null);
       events.push({id,result});
     }
     status.count=Math.max(0,status.count-(status.decay??1));
