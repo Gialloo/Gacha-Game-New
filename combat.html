@@ -90,15 +90,15 @@ $("skills").innerHTML=actor.skills.map(s=>'<button class="skill '+(selection===s
 document.querySelectorAll("[data-skill]").forEach(b=>b.onclick=()=>{selection=b.dataset.skill;render()});
 $("targets").innerHTML=enemies.map(e=>'<button class="target '+(target===e.id?"selected":"")+'" data-target="'+e.id+'" '+(phase!=="plan"||e.hp<=0?"disabled":"")+'>'+e.emoji+' '+e.name+'</button>').join("");
 document.querySelectorAll("[data-target]").forEach(b=>b.onclick=()=>{target=b.dataset.target;render()});
-$("queue").disabled=phase!=="plan"||!selection||!target||actor.hp<=0||actor.staggered||queue.some(q=>q.actor===actor.id);
+$("queue").disabled=phase!=="plan"||!selection||!target||actor.hp<=0||actor.skipAction||queue.some(q=>q.actor===actor.id);
 $("resolve").style.display=phase==="resolve"?"block":"none";
 $("queue").style.display=phase==="plan"?"block":"none";
 $("phase").textContent=phase==="plan"?"Assign your THREADs":phase==="resolve"?"Resolve the turn":"Collision in progress";
 $("phaseHint").textContent=phase==="plan"?"Select one THREAD and a target for each available companion.":phase==="resolve"?"The queued actions resolve in SPEED order.":"Watch the BIT results.";
 $("status").textContent=queue.length+" / "+alive(party).length+" actions queued.";
 }
-function queueAction(){const actor=party[selected],skill=actor.skills.find(s=>s.id===selection);if(!skill||!target)return;spend(skill);queue.push({actor:actor.id,skill,target, speed:actor.speedRoll});resources[skill.aff]++;selection=null;target=null;const next=party.findIndex((u,i)=>u.hp>0&&!u.staggered&&!queue.some(q=>q.actor===u.id));if(next>=0)selected=next;if(queue.length>=alive(party).filter(u=>!u.staggered).length)phase="resolve";render()}
-function prepareTurn(){queue=[];enemyQueue=[];party.forEach(u=>{u.speedRoll=rand(...u.speed);u.skipAction=!!u.staggered});enemies.forEach(e=>{e.speedRoll=rand(...e.speed);e.skipAction=!!e.staggered;e.intent=e.skills[rand(0,e.skills.length-1)];e.intentTarget=alive(party)[rand(0,alive(party).length-1)]?.id||null});selected=party.findIndex(u=>u.hp>0&&!u.skipAction);phase="plan";render()}
+function queueAction(){const actor=party[selected],skill=actor.skills.find(s=>s.id===selection);if(!skill||!target)return;spend(skill);queue.push({actor:actor.id,skill,target, speed:actor.speedRoll});resources[skill.aff]++;selection=null;target=null;const next=party.findIndex((u,i)=>u.hp>0&&!u.skipAction&&!queue.some(q=>q.actor===u.id));if(next>=0)selected=next;if(queue.length>=alive(party).filter(u=>!u.skipAction).length)phase="resolve";render()}
+function prepareTurn(){queue=[];enemyQueue=[];party.forEach(u=>{u.speedRoll=rand(...u.speed);u.skipAction=!!u.staggered});enemies.forEach(e=>{e.speedRoll=rand(...e.speed);e.skipAction=!!e.staggered;e.intent=e.skills[rand(0,e.skills.length-1)];e.intentTarget=alive(party)[rand(0,alive(party).length-1)]?.id||null});selected=party.findIndex(u=>u.hp>0&&!u.skipAction);phase=selected<0?"resolve":"plan";render()}
 function clash(a,b,sa,sb){
 let ac=sa.bits,bc=sb.bits,rounds=0,lastA=0,lastB=0;
 $("collision").classList.add("show");$("leftName").textContent=a.name+" · "+sa.name;$("rightName").textContent=b.name+" · "+sb.name;$("collisionTitle").textContent="COLLISION";$("collisionResult").textContent="Clash begins — compare current THREAD power.";
