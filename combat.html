@@ -313,7 +313,8 @@ async function resolveAction(action){
   }
   target.pendingEvade=null;
   log("<b>"+actor.name+"</b> performs a one-sided attack: "+total+" damage to "+target.name+".");
-  if(target.pendingCounter&&target.hp>0&&!target.staggered){const counter=resolveCounter(target,actor,target.pendingCounter,random);const counterHit=attackDamage(target,actor,target.pendingCounter,counter.attack);log("<b>"+target.name+"</b> COUNTERS for "+counterHit.damage+" damage.");}
+  const counterThread=target.pendingCounter??(opposingAction?.thread.defense==="COUNTER"?opposingAction.thread:null);
+  if(counterThread&&target.hp>0&&!target.staggered){const counter=resolveCounter(target,actor,counterThread,random);const counterHit=attackDamage(target,actor,counterThread,counter.attack);log("<b>"+target.name+"</b> COUNTERS for "+counterHit.damage+" damage.");if(opposingAction?.thread.defense==="COUNTER")opposingAction.resolved=true;}
   target.pendingCounter=null;
  }
  action.resolved=true;
