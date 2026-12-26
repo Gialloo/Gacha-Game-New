@@ -203,7 +203,7 @@ function render(){
 }
 function chooseSlot(id){
  const unit=party.find(u=>u.slots.some(s=>s.id===id))||party.find(u=>u.id===id.split("-slot-")[0]);
- if(!unit||unit.hp<=0)return;
+ if(!unit||unit.hp<=0||unit.panicked)return;
  const slot=unit.slots.find(s=>s.id===id)||unit.slots[0];
  selectedSlot={unitId:unit.id,slotId:slot.id};selectedThread=null;selectedTarget=null;
  render();
@@ -227,7 +227,7 @@ function assignThread(){
 }
 function makeEnemyPlan(){
  enemyPlan=[];
- for(const e of alive(enemies))for(const slot of e.slots){
+ for(const e of alive(enemies).filter(u=>!u.panicked))for(const slot of e.slots){
   const target=chooseGeneralTarget(party,enemyPlan);
   const thread=e.threads[Math.floor(random()*e.threads.length)];
   enemyPlan.push({unitId:e.id,slotId:slot.id,slotIndex:slot.index,speed:e.speed+(slot.speedModifier??0),thread,targetId:target?.id??null,targetName:target?.name??"",resolved:false});
@@ -413,7 +413,7 @@ async function resolveAction(action){
 async function commitTurn(){
  if(phase!=="PLANNING")return;
  // Fill unassigned slots with the first THREAD and the least-targeted available enemy slot.
- for(const u of alive(party))for(const s of u.slots){
+ for(const u of alive(party).filter(u=>!u.panicked))for(const s of u.slots){
   if(!plan.some(a=>a.slotId===s.id)){
    const t=u.threads[0],target=chooseGeneralTarget(enemies,plan);
    const targetAction=enemyPlan.find(a=>a.unitId===target?.id&&!a.resolved);
