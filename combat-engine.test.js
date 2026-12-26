@@ -61,3 +61,15 @@ test("one-sided multi-BIT attack accumulates coin power in sequence",()=>{
   const attack=resolveOneSidedAttack({corruzione:0},{basePower:3,bits:[{coinPower:2},{coinPower:2}]},()=>0);
   assert.deepEqual(attack.hits.map(h=>h.finalPower),[5,7]);
 });
+
+import { readFileSync } from "node:fs";
+
+test("combat page module parses and exposes required interaction controls",()=>{
+  const html=readFileSync(new URL("./combat.html",import.meta.url),"utf8");
+  const source=html.match(/<script type="module">([\\s\\S]*?)<\\/script>/)?.[1];
+  assert.ok(source,"module script exists");
+  const executable=source.replace(/^import .*;\\s*/m,"");
+  assert.doesNotThrow(()=>new Function(executable));
+  for(const id of ["enemyField","allyField","dashboard","skillList","targetList","guardBtn","evadeBtn","counterBtn","commitBtn","clashView"])
+    assert.match(html,new RegExp('id="'+id+'"'));
+});
