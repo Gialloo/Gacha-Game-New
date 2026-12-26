@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  bitOneChance, resolveCollision, rollTurnSpeeds, createUnitState,
+  bitOneChance, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
   addStatus, consumeStatus, useEgo
 } from "./combat-engine.js";
@@ -55,4 +55,9 @@ test("EGO consumes affinity resources and increases Corruzione by its cost",()=>
 test("resource payment rejects insufficient cost",()=>{
   const pool={LUMEN:1};assert.equal(canPayEgoCost(pool,{LUMEN:2}),false);
   assert.throws(()=>payEgoCost(pool,{LUMEN:2}));
+});
+
+test("one-sided multi-BIT attack accumulates coin power in sequence",()=>{
+  const attack=resolveOneSidedAttack({corruzione:0},{basePower:3,bits:[{coinPower:2},{coinPower:2}]},()=>0);
+  assert.deepEqual(attack.hits.map(h=>h.finalPower),[5,7]);
 });
