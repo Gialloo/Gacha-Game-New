@@ -207,7 +207,7 @@ function chooseSlot(id){
  const unit=party.find(u=>u.slots.some(s=>s.id===id))||party.find(u=>u.id===id.split("-slot-")[0]);
  if(!unit||unit.hp<=0||unit.panicked||unit.corroded)return;
  const slot=unit.slots.find(s=>s.id===id)||unit.slots[0];
- selectedSlot={unitId:unit.id,slotId:slot.id};selectedThread=null;selectedTarget=null;
+ selectedSlot={unitId:unit.id,slotId:slot.id};selectedThread=null;selectedTarget=null;overclockSelected=false;
  render();
 }
 function chooseThread(id){
@@ -287,7 +287,7 @@ function defenseAction(type="GUARD"){
  const thread={id:"def-"+type.toLowerCase().replaceAll(" ","-"),name:type,rank:"DEF",type:"DEFENSE",basePower:defense==="GUARD"?4:5,bits:[{coinPower:2}],defense,clashable,affinity:null};
  plan.push({unitId:u.id,slotId:s.id,slotIndex:s.index,speed:u.speed+(s.speedModifier??0),thread,targetId:incoming?.unitId??null,targetSlotId:incoming?.slotId??null,targetName:incoming?.targetName??"Self",resolved:false});
  log("<b>"+u.name+"</b> prepared "+type+".");
- render();
+ selectedThread=null;selectedTarget=null;overclockSelected=false;render();
 }
 function undo(){if(!selectedSlot)return;plan=plan.filter(a=>a.slotId!==selectedSlot.slotId);render()}
 function resetPlan(){plan=[];render()}
