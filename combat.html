@@ -109,7 +109,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
  </div>
 </div>
 <script type="module">
-import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, shouldOffset } from "./combat-engine.js";
+import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateClashPowerModifier, shouldOffset } from "./combat-engine.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const party=[
@@ -332,10 +332,10 @@ async function resolveAction(action){
   await showCollision(actor,defender,result);
   opposingAction.resolved=true;
   if(result.winner==="ATTACKER"&&result.survivingAttack){
-   const hit=attackDamage(actor,defender,action.thread,{...result.survivingAttack,levelBonus:actorClashLevel});
+   const hit=attackDamage(actor,defender,action.thread,{...result.survivingAttack,levelBonus:actorDamageLevel});
    log("<b>"+actor.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+defender.name+(hit.staggered?" · STAGGER!":"")+".");
   }else if(result.winner==="DEFENDER"&&result.survivingAttack){
-   const hit=attackDamage(defender,actor,opposingAction.thread,{...result.survivingAttack,levelBonus:defenderClashLevel});
+   const hit=attackDamage(defender,actor,opposingAction.thread,{...result.survivingAttack,levelBonus:defenderDamageLevel});
    log("<b>"+defender.name+"</b> wins COLLISION and deals "+hit.damage+" damage to "+actor.name+(hit.staggered?" · STAGGER!":"")+".");
   }else log("COLLISION ended without a winner.");
   if(result.crackedRetaliation?.hitCount&&result.winner){
