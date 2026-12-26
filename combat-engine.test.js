@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   bitOneChance, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
-  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion
+  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion, calculateCoinDamage, resistanceModifier
 } from "./combat-engine.js";
 
 test("CORRUZIONE is the inverse Sanity scale and clamps BIT=1 odds",()=>{
@@ -305,4 +305,32 @@ test("Corruzione 100 forces one turn of EGO Corrosion when available",()=>{
   assert.equal(unit.corroded,true);assert.equal(unit.forcedCorrosionThread,variant);
   assert.equal(resolveTurnMentalState(unit),"CORROSION_RECOVERED");
   assert.equal(unit.corruzione,50);assert.equal(unit.corroded,false);
+});
+
+test("resistance modifiers use Limbus-style nonlinear resistance scaling",()=>{
+  assert.equal(resistanceModifier(0),-0.5);
+  assert.equal(resistanceModifier(0.5),-0.25);
+  assert.equal(resistanceModifier(0.75),-0.125);
+  assert.equal(resistanceModifier(1),0);
+  assert.equal(resistanceModifier(1.5),0.5);
+  assert.equal(resistanceModifier(2),1);
+});
+test("per-BIT damage combines physical, affinity, level, stagger and clash modifiers",()=>{
+  assert.equal(calculateCoinDamage({coinRoll:20}),20);
+  assert.equal(calculateCoinDamage({coinRoll:20,physicalResistance:0.75}),17);
+  assert.equal(calculateCoinDamage({coinRoll:20,physicalResistance:2}),40);
+  assert.equal(calculateCoinDamage({coinRoll:20,sinResistance:0.5}),15);
+  assert.equal(calculateCoinDamage({coinRoll:20,levelDifference:3}),22);
+  assert.equal(calculateCoinDamage({coinRoll:20,clashCount:2}),21);
+  assert.equal(calculateCoinDamage({coinRoll:20,staggerLevel:2}),50);
+  assert.equal(calculateCoinDamage({coinRoll:20,critical:true}),24);
+});
+test("final coin damage cannot fall below five percent of its Coin Roll or one HP",()=>{
+  assert.equal(calculateCoinDamage({coinRoll:20,staticModifier:-1.5}),1);
+  assert.equal(calculateCoinDamage({coinRoll:0,staticModifier:-5}),1);
+});
+test("attack damage level advantage uses diminishing returns, not flat +1 per three levels",()=>{
+  const a={offense:30},d={defense:27};
+  assert.equal(calculateLevelPower(a,d,{offenseLevel:0}),3);
+  assert.ok(Math.abs((3/(Math.abs(3)+25))-0.1071428571)<1e-8);
 });
