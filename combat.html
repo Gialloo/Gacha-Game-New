@@ -299,7 +299,7 @@ async function resolveAction(action){
  const target=recheckTarget(action,opponents,[...plan,...enemyPlan]);
  const opposingPlan=enemies.includes(actor)?plan:enemyPlan;
  const defenseCandidates=enemies.includes(actor)?plan.filter(a=>a.targetSlotId===action.slotId&&a.unitId===target?.id&&!a.resolved&&a.thread.defense):[];
- const priority=a=>a.thread.defense==="COUNTER"&&a.thread.clashable?0:a.thread.defense==="GUARD"&&a.thread.clashable?1:a.thread.defense==="COUNTER"?2:a.thread.defense==="GUARD"?3:4;
+ const priority=a=>a.thread.defense==="COUNTER"&&a.thread.clashable?0:a.thread.defense==="GUARD"&&a.thread.clashable?1:a.thread.defense==="GUARD"||a.thread.defense==="EVADE"?2:a.thread.defense==="COUNTER"?3:4;
  defenseCandidates.sort((a,b)=>priority(a)-priority(b));
  let opposingAction=enemies.includes(actor)
   ?(defenseCandidates[0]??null)
