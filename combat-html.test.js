@@ -153,5 +153,5 @@ test("combat targets are keyboard-operable and the collision dialog has accessib
   assert.ok(html.includes('clashNext.addEventListener("click",finish)'));
   assert.ok(html.includes('setTimeout(finish,prefersReducedMotion?900:1800)'), "collision result must auto-advance while remaining skippable");
   assert.ok(html.includes('if(e.key==="Tab")') && html.includes('if(e.key==="Escape"'), "collision dialog must trap focus and support Escape");
-  assert.ok(html.includes('const prefersReducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false'));
+  assert.ok(html.includes('const prefersReducedMotion=typeof window!=="undefined"?(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false):false'));
 });
