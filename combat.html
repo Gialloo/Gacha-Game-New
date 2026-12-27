@@ -143,6 +143,13 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .encounter-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:18px}
 .encounter-result-actions .btn,.encounter-result-actions a{min-height:40px;padding:10px 14px;text-decoration:none}
 .stage.battle-shake{animation:stage-impact .32s ease-out}
+.fighter.pose-stagger .fighter-art{animation:sprite-stagger .42s ease-out}
+.fighter.pose-victory .fighter-art{animation:sprite-victory .5s ease-out}
+.fighter.pose-defeat .fighter-art{animation:sprite-defeat .5s ease-out forwards}
+.fighter.battle-lunge .fighter-art{filter:brightness(1.45) drop-shadow(0 0 12px #d9bd87)}
+.fighter.battle-clash-target .fighter-info{box-shadow:0 0 18px #d9bd8777}
+.fighter.battle-hit .fighter-info{border-color:#d46a70}
+
 .fighter.pose-windup .fighter-art{animation:sprite-windup .18s ease-out}
 .fighter.pose-attack .fighter-art{animation:sprite-attack .34s ease-out}
 .fighter.pose-hit .fighter-art{animation:sprite-hit .3s ease-out}
@@ -159,6 +166,10 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 @keyframes sprite-hit{0%,100%{transform:translateX(0)}25%{transform:translateX(7px) rotate(2deg);filter:brightness(1.7)}60%{transform:translateX(-4px)}}
 @keyframes sprite-clash{0%,100%{transform:translateX(0)}35%{transform:translateX(-9px) scale(.97,1.03);filter:brightness(1.7)}70%{transform:translateX(6px)}}
 @keyframes sprite-guard{0%,100%{transform:translateY(0)}35%{transform:translateY(-4px) scale(.95,1.05);filter:brightness(1.4)}}
+@keyframes sprite-stagger{0%,100%{transform:rotate(0)}25%{transform:rotate(6deg) translateX(5px)}60%{transform:rotate(-5deg) translateX(-4px)}}
+@keyframes sprite-victory{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px) rotate(-2deg);filter:brightness(1.35)}}
+@keyframes sprite-defeat{0%{transform:rotate(0)}100%{transform:rotate(10deg) translateY(5px);filter:grayscale(.8) brightness(.65)}}
+
 @keyframes cine-ring{to{transform:scale(1) rotate(0);opacity:.85}}
 @keyframes cine-character{to{transform:translateY(0) scale(1);opacity:1}}
 @keyframes cine-copy{to{transform:translateX(0);opacity:1}}
