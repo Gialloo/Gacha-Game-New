@@ -276,3 +276,49 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
   }
 });
 
+
+
+test("campaign defeat grants no reward and does not unlock the next encounter", { timeout: 90000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
+    cwd: process.cwd(),
+    stdio: "ignore"
+  });
+  let browser;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    await page.route("**/character-catalog.js", async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const fragileCatalog = source.replace(/hp:\\d+, maxHp:\\d+, speedRange:\\[\\d+,\\d+\\]/g, "hp:1, maxHp:1, speedRange:[1,1]");
+      assert.notEqual(fragileCatalog, source, "test fixture must weaken playable characters");
+      await route.fulfill({ response, body: fragileCatalog });
+    });
+    await page.addInitScript(() => {
+      localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
+        schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
+        owned: { luna: 1 }, freeUsed: true, campaignClears: []
+      }));
+      localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna"]));
+      Math.random = () => 0;
+    });
+    await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    await page.locator("#dashboard [data-slot]").first().click();
+    await page.locator("#dashboard [data-actor-thread]").first().click();
+    await page.locator("#enemyField [data-unit]").first().click();
+    assert.equal(await page.locator("#commitBtn").isEnabled(), true);
+    await page.locator("#commitBtn").click();
+    await page.locator("#encounterResult").waitFor({ state: "visible", timeout: 15000 });
+    assert.equal((await page.locator("#encounterResultTitle").textContent()).trim(), "SIGNAL LOST");
+    assert.match(await page.locator("#encounterReward").textContent(), /NO REWARD/);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
+    assert.equal(saved.gems, 3200);
+    assert.deepEqual(saved.campaignClears, []);
+    assert.equal(await page.locator('#encounterSelect option[value="echoes-in-static"]').isDisabled(), true);
+    assert.equal(await page.locator("#retryEncounterBtn").textContent(), "Retry encounter");
+  } finally {
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
