@@ -234,7 +234,7 @@ test("unfinished THREAD and target selections persist independently per ally slo
 
 test("multiple ally slots can independently target the same enemy unit", () => {
   assert.ok(html.includes('const unitChoice={id:"unit:"+unit.id'), "unit-level target must be available even when enemy intents exist");
-  assert.ok(html.includes('return [unitChoice,...intentChoices]'), "unit target and intent clashes must coexist in target selection");
+  assert.ok(html.includes('return [...intentChoices,unitChoice]'), "unit target and intent clashes must coexist in target selection");
 });
 
 test("combat commands use a consistent icon language and distinguish focus from COLLISION", () => {
