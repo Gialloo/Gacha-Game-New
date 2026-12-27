@@ -181,17 +181,6 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
     });
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
 
-    const clashSeen = await page.evaluate(() => new Promise(resolve => {
-      const started=Date.now();
-      const check=()=>{
-        const view=document.querySelector("#clashView"),left=document.querySelector("#clashLeftPortrait"),right=document.querySelector("#clashRightPortrait");
-        if(view?.classList.contains("open")&&left?.querySelector("svg")&&right?.querySelector("svg")){
-          resolve({open:true,leftVisible:left.getBoundingClientRect().width>0,rightVisible:right.getBoundingClientRect().width>0,leftActive:left.classList.contains("active"),rightActive:right.classList.contains("active")});return;
-        }
-        if(Date.now()-started>10000){resolve({open:false});return;}requestAnimationFrame(check);
-      };check();
-    }));
-    assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true},"both combatants must be visible and animated while clash results are displayed");
     for (let turn = 0; turn < 8; turn += 1) {
       if (await page.locator("#encounterResult").isVisible()) break;
       for (const [unitId, threadId] of [["luna", "l1"], ["sol", "s1"], ["pippin", "p2"]]) {
@@ -200,6 +189,19 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
       }
       assert.equal(await page.locator("#commitBtn").isEnabled(), true);
       await page.locator("#commitBtn").click();
+      if (turn === 0) {
+        const clashSeen = await page.evaluate(() => new Promise(resolve => {
+          const started=Date.now();
+          const check=()=>{
+            const view=document.querySelector("#clashView"),left=document.querySelector("#clashLeftPortrait"),right=document.querySelector("#clashRightPortrait");
+            if(view?.classList.contains("open")&&left?.querySelector("svg")&&right?.querySelector("svg")){
+              resolve({open:true,leftVisible:left.getBoundingClientRect().width>0,rightVisible:right.getBoundingClientRect().width>0,leftActive:left.classList.contains("active"),rightActive:right.classList.contains("active")});return;
+            }
+            if(Date.now()-started>10000){resolve({open:false});return;}requestAnimationFrame(check);
+          };check();
+        }));
+        assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true},"both combatants must be visible and animated while clash results are displayed");
+      }
       const expectedTurn = String(turn + 2).padStart(2, "0");
       await page.waitForFunction(expected => {
         const result = document.querySelector("#encounterResult");
