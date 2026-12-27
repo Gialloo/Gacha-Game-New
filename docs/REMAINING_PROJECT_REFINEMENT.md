@@ -1,3 +1,47 @@
+# Current verification addendum — 27 December 2026, 22:20 CET
+
+> This addendum supersedes older blanket statements in this document wherever they describe the P0 browser journey as wholly unverified. It records only the latest evidence that is actually present in the repository and GitHub Actions.
+
+## P0 journey status — PARTIAL PASS, not a blanket blocker
+
+**PASS / VERIFIED:** GitHub Actions run [#52179939408](https://github.com/Gialloo/Gacha-Game-New/actions/runs/52179939408), commit `24cdeb2a1dc2aa4cda21c9abb6c509deb6f0fda6`, completed successfully. The workflow ran `npm test`, Playwright Chromium E2E, and renderer syntax checks. The recorded test totals are 106 Node tests, 18 HTML/UI contract tests, 1 Pages deployment contract test, and 9 browser E2E scenarios.
+
+The nine browser journeys currently covered are:
+
+1. Mobile portrait: summon, deploy an owned party, plan a THREAD target.
+2. First campaign victory: persist reward and unlock the next encounter.
+3. Defeat: grant no reward and unlock nothing.
+4. Two open tabs summoning: preserve latest currency, pity, free-wish and ownership state.
+5. Panicked enemy remains targetable; no player-turn softlock.
+6. Full three-encounter campaign: all first clears and rewards persist across encounters.
+7. Normal EGO journey: affinity generation, payment, Corruzione and cinematic.
+8. Replay a cleared encounter: no duplicate first-clear reward.
+9. Victory with rejected storage writes: no reward is granted.
+
+The isolated preview deployment workflow also completed successfully on commit `7f0dde1069912dfbf96a4b00313f55fe7de53baf` in run [#52180262172](https://github.com/Gialloo/Gacha-Game-New/actions/runs/52180262172). This verifies deployment of the isolated preview, not production release or physical-device behaviour.
+
+### Remaining P0/P0.5 gaps — still open
+
+- **TEST REQUIRED:** UI-level recovery from a corrupt primary save using a valid backup. Storage unit/contract tests are not a substitute for the complete player-facing recovery journey.
+- **TEST REQUIRED:** a cross-tab race in which one tab completes a campaign reward while another performs a summon. The existing two-tab summon test does not cover this mixed transaction.
+- **TEST REQUIRED:** forced/rolled Corrosion and overclock EGO paths. The normal EGO journey passes; advanced branches are not thereby certified.
+- **TEST REQUIRED:** real iPhone Safari and Android Chrome, including touch, safe areas, interruption/resume, memory and renderer behaviour.
+
+Therefore: the ordinary victory/defeat/replay/reward/save-rejection journeys are no longer blanket blockers. The remaining edge cases are specific and listed above.
+
+## Corrected priority interpretation
+
+- **P0 ordinary browser journey:** PASS for the nine listed automated journeys.
+- **P0 edge-case persistence:** PARTIAL; backup recovery UI and mixed cross-tab transaction remain open.
+- **P1 tactical differentiation and balance:** NOT PROVEN. Existing deterministic diagnostics measure BIT/first-THREAD matchup tendencies, not full-encounter team performance or player mastery.
+- **P2 economy and long-term progression:** NOT PROVEN. Existing campaign rewards validate save integrity, not a sustainable economy or meaningful Stardust sink.
+- **P4 physical-device/accessibility/performance:** TEST REQUIRED.
+- **P6 Godot production:** BLOCKER until the dedicated repository and G0 shell exist.
+
+Do not re-run or report the same nine journeys as outstanding work. The next engineering work should target only the uncovered cases and the missing strategic/economy evidence.
+
+---
+
 # ASTRAL ATELIER — Remaining Project Refinement & Exit Gates
 
 **Document type:** Current-state audit and actionable refinement roadmap  
