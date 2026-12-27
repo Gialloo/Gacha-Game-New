@@ -111,10 +111,10 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .log p{margin:0 0 6px}.log b{color:#e4c78e}
 .clash{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:12px;background:#08070bee}
 .clash.open{display:flex}
-.clash-card{width:min(720px,100%);max-height:94dvh;overflow:auto;padding:18px;border:1px solid #bca16f;background:linear-gradient(135deg,#28222a,#151319);box-shadow:0 15px 70px #000}
+.clash-card{width:min(920px,100%);max-height:94dvh;overflow:auto;padding:18px;border:1px solid #bca16f;background:linear-gradient(135deg,#28222a,#151319);box-shadow:0 15px 70px #000}
 .clash-kicker{text-align:center;color:var(--gold);font-size:9px;letter-spacing:.22em}
 .clash-title{text-align:center;font:34px Georgia;margin:7px 0 15px}
-.duel{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:8px;text-align:center}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:8px;text-align:center}.clash-portrait{height:clamp(100px,18vh,170px);display:grid;place-items:center;overflow:hidden;margin:6px auto}.clash-portrait svg{height:100%;width:auto;max-width:100%;filter:drop-shadow(0 7px 6px #000b)}.clash-portrait.left.active{animation:clash-left .62s ease-in-out infinite alternate}.clash-portrait.right.active{animation:clash-right .62s ease-in-out infinite alternate}
 .duel-name{font-size:10px;font-weight:bold}.duel-power{font:30px Georgia;color:#e6c78c;margin:8px 0}
 .coinline{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;min-height:40px}
 .coin{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:2px solid #c7a86f;background:radial-gradient(circle at 30% 25%,#8d7783,#302532 72%);font:bold 12px Georgia}
@@ -185,63 +185,54 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  .log{min-height:75px;max-height:110px}
 }
 @media(max-width:680px){
- .top{height:44px;padding:0 8px;gap:5px;font-size:8px}
- .brand-mark{width:20px;height:20px;font-size:14px}
- .brand-lockup{gap:7px}.brand-lockup small{font-size:6px}
- .top-state{gap:5px;font-size:6px}.top-state a{font-size:6px}
- .wrap{padding:5px;gap:6px}
- .stage-head{height:30px;padding:0 8px;font-size:6px;letter-spacing:.1em}
- .arena{min-height:340px;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:3px;padding:8px 4px 24px}
- .side{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));align-items:stretch;gap:4px}
- .fighter{display:grid;width:100%;grid-template-columns:42px minmax(0,1fr);grid-template-rows:1fr;align-items:center;max-width:none;text-align:left}
- .fighter-art{height:78px;align-items:center;justify-content:center}
- .fighter-art svg{max-height:76px;width:auto;max-width:100%}
- .fighter-info{padding:4px;min-width:0}
- .fighter-name{font-size:7px}.fighter-meta{font-size:6px;margin-top:2px}
- .hp{height:4px;margin-top:3px}.threshold{margin-top:2px}
- .intent{font-size:6px;min-height:8px;margin-top:2px}.fighter-tags{font-size:5px;min-height:7px}
- .mid-rule{height:28%}.mid-emblem{width:19px;height:19px;font-size:8px}.mid-label{font-size:6px}
- .arena-caption{font-size:5px;bottom:3px}.arena-caption small{font-size:4px}
- .arena-foot{min-height:22px;padding:4px 6px;font-size:6px}.battle-foot-mark{display:none}
- .tactical-bar{grid-template-columns:minmax(0,1fr) repeat(3,minmax(38px,.38fr));grid-template-rows:auto auto;gap:5px;padding:6px}
- .forecast-block{gap:1px}.forecast-block strong{font-size:12px}.forecast-block small{font-size:7px}
- .forecast-rating{padding-left:4px;gap:1px}.micro-label{font-size:5px}.forecast-rating strong{font-size:12px}
- .resource-row{grid-column:1/-1;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;margin:0}
- .res{font-size:6px;padding:3px 5px}
- .right{grid-template-columns:100px minmax(0,1fr);grid-template-areas:"party dashboard" "log log";gap:5px}
- .box{padding:6px}.box-head{align-items:flex-start}
- .eyebrow{font-size:6px;line-height:1.3}.box-head .micro-label{font-size:5px}
- .party-box{overflow:hidden}.encounter-picker{margin:6px 0}.encounter-picker span{font-size:5px}.encounter-picker select{min-height:26px;font-size:7px;padding:3px}
- .party-roster{grid-template-columns:1fr;gap:3px;margin-top:5px}
- .party-choice{padding:4px;font-size:7px;gap:3px}.party-choice small{font-size:5px}
- .party-controls{margin-top:5px}.party-controls button{min-height:30px;padding:4px;font-size:6px;line-height:1.2}
- .party-hint,.hint-copy{font-size:6px}
- .dashboard{grid-template-columns:1fr;gap:5px;margin-top:5px}
- .actor-row{padding:5px;gap:3px}.actor-head strong{font-size:8px}.actor-head span{font-size:6px}
- .slots{gap:3px;margin-top:3px}.slot{min-width:0;padding:4px}.slot b{font-size:7px}.slot small{font-size:6px}
- .actor-threads{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
- .actor-thread{min-height:42px;padding:4px 3px}.actor-thread b{font-size:6px}.actor-thread small{font-size:5px}
- .defense-actions{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}
- .defense-actions .btn{flex:0 0 auto;min-width:max-content;padding:6px 7px;font-size:6px}
- .command-footer{gap:4px;margin-top:6px;padding-top:6px}.command-utility{gap:3px}.command-utility .btn{padding:5px;font-size:6px}
- .commit-btn{min-height:34px;padding:5px;font-size:7px}
- .log{min-height:65px;max-height:100px;font-size:7px}
- .clash{padding:6px}.clash-card{padding:10px}.clash-title{font-size:25px;margin:5px 0 10px}.coin{width:26px;height:26px}
+ html,body{height:100%;overflow:hidden}body{height:100dvh;min-height:0}
+ .top{height:44px;min-height:44px;padding:0 8px;gap:5px;font-size:8px}.brand-mark{width:20px;height:20px;font-size:14px}.brand-lockup{gap:7px}.brand-lockup small{font-size:6px}
+ .top-state{gap:6px;font-size:7px}.top-state>a{font-size:7px}.mobile-tools{display:flex;align-items:center;gap:4px}
+ .top-tool{min-height:34px;min-width:48px;padding:5px 7px;border:1px solid #8a7358;background:#2c252b;color:#f2e7d9;font-size:8px;font-weight:700;letter-spacing:.04em}
+ .wrap{height:calc(100dvh - 44px);min-height:0;overflow:hidden;padding:5px;gap:5px;grid-template-rows:minmax(210px,.92fr) auto minmax(0,1.08fr)}
+ .stage{min-height:0;display:grid;grid-template-rows:30px minmax(0,1fr) 22px}.stage-head{height:30px;min-height:30px;padding:0 8px;font-size:7px;letter-spacing:.08em}
+ .arena{height:100%;min-height:0;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:3px;padding:5px 3px 20px}
+ .side{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));align-items:stretch;gap:3px;min-height:0}
+ .fighter{display:grid;width:100%;grid-template-columns:34px minmax(0,1fr);grid-template-rows:1fr;align-items:center;max-width:none;text-align:left;min-height:0}
+ .fighter-art{height:clamp(42px,7vh,60px);align-items:center;justify-content:center}.fighter-art svg{max-height:100%;width:auto;max-width:100%}
+ .fighter-info{padding:4px;min-width:0}.fighter-name{font-size:9px;line-height:1.15}.fighter-meta{font-size:7px;margin-top:2px}
+ .hp{height:4px;margin-top:3px}.threshold{margin-top:2px}.intent{font-size:7px;line-height:1.1;min-height:8px;margin-top:2px}.fighter-tags{font-size:6px;line-height:1.1;min-height:7px}
+ .mid-rule{height:28%}.mid-emblem{width:18px;height:18px;font-size:8px}.mid-label{font-size:7px}.arena-caption{font-size:6px;bottom:2px}.arena-caption small{font-size:5px}
+ .arena-foot{min-height:22px;height:22px;padding:3px 6px;font-size:7px}.battle-foot-mark{display:none}
+ .tactical-bar{min-height:58px;grid-template-columns:minmax(0,1fr) repeat(3,minmax(38px,.32fr));grid-template-rows:auto auto;gap:4px;padding:5px 7px}
+ .forecast-block{gap:1px}.forecast-block strong{font-size:12px;line-height:1.1}.forecast-block small{font-size:7px;line-height:1.15}.forecast-rating{padding-left:4px;gap:1px}.micro-label{font-size:6px}.forecast-rating strong{font-size:12px}
+ .resource-row{grid-column:1/-1;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;margin:0;scrollbar-width:none}.resource-row::-webkit-scrollbar{display:none}.res{font-size:7px;padding:2px 5px}
+ .right{display:block;min-height:0;height:100%;overflow:hidden}
+ .dashboard-box{height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:3px;padding:5px;overflow:hidden}.dashboard-box>.box-head{min-height:20px;align-items:center}
+ .box{padding:5px}.eyebrow{font-size:8px;line-height:1.2}.box-head .micro-label{font-size:7px}
+ .dashboard{height:100%;min-height:0;overflow:hidden;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;margin-top:2px}
+ .actor-row{display:grid;grid-template-columns:70px minmax(0,1fr);grid-template-rows:1fr;align-items:stretch;gap:5px;min-height:0;padding:3px}
+ .actor-head{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;min-height:0}.actor-head strong{font-size:9px;line-height:1.15}.actor-head span{font-size:7px;line-height:1.1}
+ .slots{grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr;gap:2px;margin:1px 0 0;min-height:0}.slot{min-width:0;padding:2px 3px;text-align:left}.slot b{font-size:7px;line-height:1.1}.slot small{font-size:6px;margin-top:1px}
+ .actor-threads{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0;min-height:0}
+ .actor-thread{min-width:0;min-height:0;height:100%;padding:4px 3px;align-items:center;text-align:center;gap:3px}.actor-thread b{font-size:8px;line-height:1.15;overflow-wrap:anywhere}.actor-thread small{font-size:7px;line-height:1.1}
+ .defense-actions{height:34px;min-height:34px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:0 0 2px;margin:2px 0 0;scrollbar-width:thin}.defense-actions .btn{flex:0 0 auto;min-height:30px;padding:5px 8px;font-size:8px}
+ .command-footer{min-height:38px;gap:5px;margin:0;padding:4px 0 0;border-top:1px solid #ffffff20}.command-utility{gap:3px}.command-utility .btn{min-height:32px;padding:5px 6px;font-size:7px}.commit-btn{min-height:36px;padding:5px 8px;font-size:9px}
+ .party-box,.logbox{display:none}.party-box.mobile-open,.logbox.mobile-open{display:block;position:fixed;inset:52px 8px 8px;z-index:140;overflow:auto;max-height:none;background:#17141b;border:1px solid var(--gold);box-shadow:0 12px 40px #000d;padding:12px}
+ .party-box.mobile-open .party-roster{grid-template-columns:1fr;gap:6px}.party-box.mobile-open .party-choice{padding:9px;font-size:12px;gap:8px}.party-box.mobile-open .party-choice small{font-size:10px}
+ .party-box.mobile-open .encounter-picker span{font-size:10px}.party-box.mobile-open .encounter-picker select{min-height:40px;font-size:12px}.party-box.mobile-open .party-controls button{min-height:42px;font-size:11px}
+ .logbox.mobile-open .log{min-height:0;max-height:calc(100dvh - 150px);font-size:11px}
+ .clash{padding:8px;align-items:center;background:#08070bdc;backdrop-filter:blur(3px)}.clash-card{width:min(560px,100%);max-height:94dvh;overflow:auto;padding:12px;border:1px solid #d5b77e;background:linear-gradient(145deg,#28222aF2,#151319F5)}
+ .clash-title{font-size:25px;margin:4px 0 8px}.duel{grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:5px}
+ .clash-portrait{height:clamp(76px,15vh,112px);display:grid;place-items:center;overflow:hidden;margin:3px auto}.clash-portrait svg{height:100%;width:auto;max-width:100%;filter:drop-shadow(0 5px 5px #000b)}
+ .clash-portrait.left.active{animation:clash-left .62s ease-in-out infinite alternate}.clash-portrait.right.active{animation:clash-right .62s ease-in-out infinite alternate}
+ .duel-name{font-size:9px;line-height:1.15}.duel-power{font-size:22px;margin:4px 0}.coinline{min-height:30px;gap:3px}.coin{width:25px;height:25px;font-size:10px}
+ .vs{font-size:15px}.clash-msg{font-size:9px;line-height:1.25;min-height:22px;margin:8px 0}.modal-actions .btn{min-height:38px;font-size:9px}
  .encounter-result-card{padding:18px}.encounter-result-card p{font-size:11px}
- .ego-cine-content{grid-template-columns:1fr;grid-template-rows:minmax(150px,36vh) auto;gap:4px;text-align:center;padding:14px}
- .ego-cine-art{height:34vh}.ego-cine-copy{border-left:0;border-top:2px solid var(--ego-accent,var(--gold));padding:12px 0 0}
- .ego-cine-bottom{font-size:6px;bottom:7px}
+ .ego-cine-content{grid-template-columns:1fr;grid-template-rows:minmax(130px,30vh) auto;gap:4px;text-align:center;padding:14px}.ego-cine-art{height:30vh}.ego-cine-copy{border-left:0;border-top:2px solid var(--ego-accent,var(--gold));padding:12px 0 0}.ego-cine-bottom{font-size:7px;bottom:7px}
 }
-@media(max-height:520px) and (orientation:landscape){
- .top{height:34px}.wrap{padding:4px;gap:4px}
- .arena{min-height:190px;padding:7px 8px 22px}
- .fighter-art{height:clamp(90px,31vh,145px)}
- .stage-head{height:26px}.arena-foot{min-height:19px;padding:3px 6px}
- .tactical-bar{min-height:38px;padding:4px}
- .right{grid-template-columns:minmax(115px,.55fr) minmax(0,2fr) minmax(100px,.55fr);grid-template-areas:"party dashboard log";gap:4px}
- .box{padding:5px}.actor-row{padding:4px}.actor-thread{min-height:32px}
- .log{min-height:50px;max-height:65px}
+@media(max-height:520px) and (orientation:landscape) and (max-width:900px){
+ .top{height:36px;min-height:36px}.wrap{height:calc(100dvh - 36px);grid-template-rows:minmax(150px,.8fr) auto minmax(0,1.2fr)}
+ .arena{padding-top:3px;padding-bottom:18px}.fighter-art{height:clamp(36px,10vh,52px)}.actor-thread{padding:2px}.actor-thread b{font-size:7px}.actor-thread small{font-size:6px}
+ .defense-actions{height:28px;min-height:28px}.defense-actions .btn{min-height:26px}.command-footer{min-height:32px}.commit-btn{min-height:30px}.clash-portrait{height:clamp(60px,19vh,92px)}
 }
+@keyframes clash-left{from{transform:translateX(-7px) scale(.97)}to{transform:translateX(8px) scale(1.04);filter:brightness(1.5)}}
+@keyframes clash-right{from{transform:translateX(7px) scale(.97)}to{transform:translateX(-8px) scale(1.04);filter:brightness(1.5)}}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
 }
@@ -249,7 +240,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header class="top"><div class="brand-lockup"><span class="brand-mark">A</span><span>ASTRAL ATELIER<small>PACKET COLLISION · COMBAT OPERATIONS</small></span></div><div class="top-state"><span class="live-dot"></span><span id="turnLabel">TURN 01 · PLANNING</span><a href="./index.html">RETURN TO SUMMONS ↗</a></div></header>
+<header class="top"><div class="brand-lockup"><span class="brand-mark">A</span><span>ASTRAL ATELIER<small>PACKET COLLISION · COMBAT OPERATIONS</small></span></div><div class="top-state"><span class="live-dot"></span><span id="turnLabel">TURN 01 · PLANNING</span><div class="mobile-tools"><button type="button" class="top-tool" id="rosterToggle" aria-controls="partyPanel" aria-expanded="false">ROSTER</button><button type="button" class="top-tool" id="logToggle" aria-controls="logPanel" aria-expanded="false">LOG</button></div><a href="./index.html">SUMMONS ↗</a></div></header>
 <div class="wrap">
  <main class="stage">
   <div class="stage-head"><span id="encounterTitle"><i class="stage-glyph">✦</i> ENCOUNTER 01 <b>/</b> NULL SIGNAL</span><span id="phaseTitle">PLANNING PHASE</span><span id="phaseCount" class="res">TURN 01</span></div>
@@ -271,7 +262,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
   <div class="resource-row" id="resources"></div>
  </section>
  <aside class="right">
-  <section class="box party-box"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><label class="encounter-picker"><span>Campaign encounter</span><select id="encounterSelect" aria-label="Campaign encounter"></select></label><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div></section>
+  <section class="box party-box" id="partyPanel"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><label class="encounter-picker"><span>Campaign encounter</span><select id="encounterSelect" aria-label="Campaign encounter"></select></label><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div></section>
   <section class="box dashboard-box">
    <div class="box-head"><div class="eyebrow">Command deck / Speed order</div><span class="micro-label">THREAD ASSIGNMENT</span></div>
    <div id="dashboard" class="dashboard"></div>
@@ -282,7 +273,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
    <div class="actions defense-actions"><button id="overclockBtn" class="btn secondary">Overclock EGO (1.5×)</button><button id="guardBtn" class="btn secondary">Guard</button><button id="powerGuardBtn" class="btn secondary">Power Guard</button><button id="evadeBtn" class="btn secondary">Evade</button><button id="counterBtn" class="btn secondary">Counter</button><button id="clashCounterBtn" class="btn secondary">Clash Counter</button></div>
    <div class="command-footer"><div class="command-utility"><button id="undoBtn" class="btn secondary">Undo slot</button><button id="resetBtn" class="btn secondary">Reset plan</button></div><button id="commitBtn" class="btn primary commit-btn">BEGIN COLLISION ↗</button></div>
   </section>
-  <section class="box logbox"><div class="box-head"><div class="eyebrow">Combat record</div><span class="micro-label">LIVE FEED</span></div><div id="log" class="log" aria-live="polite"></div></section>
+  <section class="box logbox" id="logPanel"><div class="box-head"><div class="eyebrow">Combat record</div><span class="micro-label">LIVE FEED</span></div><div id="log" class="log" aria-live="polite"></div></section>
  </aside>
 </div>
 <div class="ego-cinematic" id="egoCinematic" aria-hidden="true">
@@ -298,9 +289,9 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  <div class="clash-card">
   <div class="clash-kicker">THREAD INTERFERENCE</div><div class="clash-title">COLLISION</div>
   <div class="duel">
-   <div><div class="duel-name" id="clashLeftName">ALLY</div><div class="duel-power" id="clashLeftPower">—</div><div class="coinline" id="clashLeftCoins"></div></div>
+   <div class="clash-side"><div class="duel-name" id="clashLeftName">ALLY</div><div class="clash-portrait left" id="clashLeftPortrait"></div><div class="duel-power" id="clashLeftPower">—</div><div class="coinline" id="clashLeftCoins"></div></div>
    <div class="vs">VS</div>
-   <div><div class="duel-name" id="clashRightName">ENEMY</div><div class="duel-power" id="clashRightPower">—</div><div class="coinline" id="clashRightCoins"></div></div>
+   <div class="clash-side"><div class="duel-name" id="clashRightName">ENEMY</div><div class="clash-portrait right" id="clashRightPortrait"></div><div class="duel-power" id="clashRightPower">—</div><div class="coinline" id="clashRightCoins"></div></div>
   </div>
   <div class="clash-msg" id="clashMessage">Preparing collision…</div><div class="progress"><i id="clashProgress"></i></div>
   <div class="modal-actions"><button class="btn primary" id="clashNext">Continue</button></div>
@@ -596,6 +587,11 @@ function resetPlan(){if(!isPlanningPhase(phase))return;plan=[];render()}
 function setClashNames(a,d){$("clashLeftName").textContent=a.name;$("clashRightName").textContent=d.name}
 async function showCollision(a,d,result){
  $("clashMessage").textContent="Preparing collision…";
+ const leftPortrait=document.querySelector('[data-unit="'+a.id+'"] .fighter-art');
+ const rightPortrait=document.querySelector('[data-unit="'+d.id+'"] .fighter-art');
+ $("clashLeftPortrait").innerHTML=leftPortrait?.innerHTML??"";
+ $("clashRightPortrait").innerHTML=rightPortrait?.innerHTML??"";
+ $("clashLeftPortrait").classList.add("active");$("clashRightPortrait").classList.add("active");
  $("clashView").classList.add("open");setClashNames(a,d);
  $("clashLeftCoins").innerHTML="";$("clashRightCoins").innerHTML="";
  $("clashLeftPower").textContent="—";$("clashRightPower").textContent="—";
@@ -607,10 +603,12 @@ async function showCollision(a,d,result){
   $("clashRightCoins").innerHTML=r.defenderRolls.map(x=>'<span class="coin '+(x.result?"":"tail")+'">'+(x.result?"1":"0")+'</span>').join("");
   $("clashMessage").textContent="Exchange "+(i+1)+" / "+rounds.length+" · "+r.outcome+(r.cracked?" · "+r.cracked.type+" BIT":" · no BIT lost");
   $("clashProgress").style.width=((i+1)/rounds.length*100)+"%";
-  await wait(750);
+  const characterBeat=playBattleBeat(a,d,"clash");
+  await Promise.all([wait(750),characterBeat]);
  }
  $("clashMessage").textContent=result.winner?result.winner+" wins COLLISION. Remaining BITs proceed to attack.":"COLLISION stalemate.";
  $("clashNext").textContent="Continue";await new Promise(resolve=>$("clashNext").onclick=resolve);
+ $("clashLeftPortrait").classList.remove("active");$("clashRightPortrait").classList.remove("active");
  $("clashView").classList.remove("open");
 }
 function attackDamage(attacker,target,thread,attack){
@@ -718,10 +716,7 @@ async function resolveAction(action){
      if(!original.overclock)activateEgoCorrosion(defender,original,defenderThread,opposingAction);
     }
    }});
-  await showCollision(actor,defender,result);
-  const collisionWinner=result.winner==="ATTACKER"?actor:defender;
-  const collisionLoser=collisionWinner===actor?defender:actor;
-   await playBattleBeat(collisionWinner,collisionLoser,"clash");
+   await showCollision(actor,defender,result);
   opposingAction.resolved=true;
   for(const extra of plan.filter(a=>a!==opposingAction&&a!==action&&a.targetSlotId===opposingAction.slotId&&a.thread.defense))extra.resolved=true;
   const lastExchange=result.exchanges[result.exchanges.length-1];
@@ -896,6 +891,9 @@ function renderPartyPicker(){
  $("applyPartyBtn").textContent=ownedCharacterIds.length?"Deploy selected party":"No companions available";
 }
 function bind(){
+  const toggleMobilePanel=(panel,button)=>{const open=panel.classList.toggle("mobile-open");button.setAttribute("aria-expanded",String(open));if(open){const other=panel.id==="partyPanel"?$("logPanel"):$("partyPanel");const otherButton=panel.id==="partyPanel"?$("logToggle"):$("rosterToggle");other.classList.remove("mobile-open");otherButton.setAttribute("aria-expanded","false");}};
+  $("rosterToggle").onclick=()=>toggleMobilePanel($("partyPanel"),$("rosterToggle"));
+  $("logToggle").onclick=()=>toggleMobilePanel($("logPanel"),$("logToggle"));
  $("encounterSelect").addEventListener("change",e=>{if(getUnlockedEncounterIds(gachaSave.campaignClears).includes(e.target.value))window.location.href="./combat.html?encounter="+encodeURIComponent(e.target.value)});
  $("retryEncounterBtn").onclick=()=>window.location.reload();
  $("partyRoster").addEventListener("change",e=>{
