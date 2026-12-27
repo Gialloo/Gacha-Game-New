@@ -42,6 +42,7 @@ jobs:
       - name: Assemble site with isolated combat preview
         run: |
           mkdir -p site/preview
+          cp preview-source/index.html site/index.html
           cp preview-source/combat.html site/preview/combat.html
           cp preview-source/combat-engine.js site/preview/combat-engine.js
           cp preview-source/character-catalog.js site/preview/character-catalog.js

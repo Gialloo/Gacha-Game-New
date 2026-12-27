@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const html = readFileSync(new URL("./combat.html", import.meta.url), "utf8");
+const gachaIndex = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 const previewWorkflow = readFileSync(new URL("./.github/workflows/preview-deploy.yml", import.meta.url), "utf8");
 
 test("combat page has one syntactically valid inline module", () => {
@@ -79,6 +80,13 @@ test("isolated preview deploy copies all campaign runtime modules", () => {
   assert.ok(previewWorkflow.includes("Enter Campaign →"), "public preview entry point must be relabeled for the campaign");
   assert.ok(previewWorkflow.includes('href="./preview/combat.html"'), "public Gacha entry point must route into the isolated campaign preview");
   assert.ok(previewWorkflow.includes("test -s site/preview/encounter-progression.js"));
+});
+
+test("published Gacha entry point uses protected save storage from the preview source", () => {
+  assert.ok(previewWorkflow.includes("cp preview-source/index.html site/index.html"), "Pages must publish the save-safe Gacha entry point, not the stale main copy");
+  assert.ok(gachaIndex.includes('import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";'), "Gacha entry point must load the protected storage helper");
+  assert.ok(gachaIndex.includes("saveGachaSave(localStorage, state, characters, storageKey, saveSafe, initial)"), "Gacha summons must persist through validated storage");
+  assert.ok(!gachaIndex.includes("localStorage.setItem(storageKey, JSON.stringify(state))"), "Gacha entry point must not bypass protected storage");
 });
 
 test("assembled Gacha entry point opens the isolated campaign preview", () => {
