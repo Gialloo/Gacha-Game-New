@@ -60,7 +60,7 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     await kipChoice.waitFor({ state: "visible" });
     assert.equal(await kipChoice.isChecked(), true);
     assert.equal(await page.locator("#applyPartyBtn").isEnabled(), true);
-    assert.equal(await page.locator("#applyPartyBtn").isVisible(), true, "portrait-rotated layout must expose party deployment");
+    assert.equal(await page.locator("#applyPartyBtn").isVisible(), true, "responsive mobile layout must expose party deployment");
 
     await page.locator("#applyPartyBtn").click();
     await page.waitForFunction(() => {
@@ -72,6 +72,25 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     assert.equal(await page.locator('#allyField [data-unit="kip"]').count(), 1);
     assert.equal(await page.locator("#dashboard [data-slot]").count(), 1);
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-party-v1") || "[]")), ["kip"]);
+    const battlefieldGeometry = await page.evaluate(() => {
+      const rect = selector => {
+        const r = document.querySelector(selector).getBoundingClientRect();
+        return { left: r.left, right: r.right, width: r.width };
+      };
+      return {
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        arena: rect(".arena"),
+        allies: rect("#allyField"),
+        center: rect(".arena-mid"),
+        enemies: rect("#enemyField")
+      };
+    });
+    assert.ok(battlefieldGeometry.documentWidth <= battlefieldGeometry.viewportWidth + 1, "mobile battle layout must not create horizontal page overflow");
+    assert.ok(battlefieldGeometry.allies.left >= battlefieldGeometry.arena.left, "allies must stay inside the left battlefield lane");
+    assert.ok(battlefieldGeometry.allies.right <= battlefieldGeometry.center.left + 1, "allies must remain left of the central lane");
+    assert.ok(battlefieldGeometry.enemies.left >= battlefieldGeometry.center.right - 1, "enemies must remain right of the central lane");
+    assert.ok(battlefieldGeometry.enemies.right <= battlefieldGeometry.arena.right + 1, "enemies must stay inside the right battlefield lane");
 
     await page.locator("#dashboard [data-slot]").first().click();
     const thread = page.locator("#dashboard [data-actor-thread]").first();
