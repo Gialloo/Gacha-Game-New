@@ -10,6 +10,7 @@ on:
       - ".github/workflows/combat-tests.yml"
   pull_request:
     paths:
+      - "combat.html"
       - "combat-engine.js"
       - "combat-engine.test.js"
       - "package.json"

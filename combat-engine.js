@@ -7,6 +7,7 @@ export const LIMITS = Object.freeze({ CORRUZIONE_MIN: 0, CORRUZIONE_MAX: 100, CO
 export const RESONANCE_LEVEL_BONUS = Object.freeze([0,0,1,3,3,5,5,7,7,9,9,11,11]);
 export const ABSOLUTE_RESONANCE_LEVEL_BONUS = Object.freeze([0,0,0,3,5,5,7,7,9,9,11,11,13]);
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+export const isPlanningPhase = phase => phase === "PLANNING";
 
 export function bitOneChance(corruzione = 50) {
   return clamp(95 - clamp(corruzione, 0, 100) * 0.9, 5, 95);
