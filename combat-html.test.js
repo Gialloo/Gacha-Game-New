@@ -168,3 +168,23 @@ test("Commit requires an explicit THREAD and target for every active ally slot",
   assert.ok(html.includes('BIT 1 "+bitOneChance(actor.corruzione)+"% · CORR "+actor.corruzione'));
   assert.ok(html.includes("thread.description"));
 });
+
+test("combat planning inputs are inert during turn resolution", () => {
+  for (const guard of [
+    "if(!isPlanningPhase(phase))return;\\n const unit=",
+    "if(!isPlanningPhase(phase)||!selectedSlot)return;\\n const u=",
+    "if(!isPlanningPhase(phase)||!selectedSlot||!selectedThread||!selectedTarget)return;",
+    "if(!isPlanningPhase(phase)||!selectedSlot)return;"
+  ]) assert.ok(html.includes(guard), "missing phase guard: " + guard);
+  assert.ok(html.includes('if(!isPlanningPhase(phase))return;\\n  const slot='), "dashboard clicks must be ignored outside planning");
+  assert.ok(html.includes('if(!isPlanningPhase(phase))return;const b='), "THREAD clicks must be ignored outside planning");
+});
+
+test("campaign rewards share the summon transaction lock and combat errors fail safely", () => {
+  assert.ok(html.includes('navigator.locks?.request("astral-atelier-save-v1"'), "campaign reward writes must serialize with summon writes");
+  assert.ok(html.includes("await navigator.locks.request"), "campaign reward must wait for the shared save lock");
+  assert.ok(html.includes("function interruptEncounter(error)"), "unexpected combat errors need a terminal recovery path");
+  assert.ok(html.includes("COMBAT INTERRUPTED"), "the player must receive a clear recovery message");
+  assert.ok(html.includes("catch(error){interruptEncounter(error);}"), "turn resolution must not leave the game stuck in RESOLVING");
+  assert.ok(html.includes("await finishEncounter("), "victory/defeat handling must finish before the turn action returns");
+});
