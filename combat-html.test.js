@@ -53,6 +53,16 @@ test("mobile landscape HUD keeps readable controls inside explicit layout rows",
   assert.ok(!mobile.includes("font-size:3px"), "mobile layout must not use 3px text");
 });
 
+test("campaign combat UI exposes encounter selection and a persistent first-clear result", () => {
+  assert.ok(html.includes('id="encounterSelect"'), "campaign encounter picker must exist");
+  assert.ok(html.includes('id="encounterResult"'), "encounter result panel must exist");
+  assert.ok(html.includes('id="encounterReward"'), "first-clear reward must be visible");
+  assert.ok(html.includes('id="retryEncounterBtn"'), "completed encounters must offer a retry");
+  assert.ok(html.includes("function finishEncounter(victory)"), "victory and defeat must share a terminal result handler");
+  assert.ok(html.includes("applyEncounterVictory(gachaSave,activeEncounterId)"), "first-clear rewards must use the tested progression contract");
+  assert.ok(html.includes("saveGachaSave(localStorage,result.state"), "campaign reward and clear state must be persisted through protected Gacha storage");
+});
+
 test("combat presentation is landscape-first with per-unit THREAD placement", () => {
   assert.ok(html.includes("@media(orientation:portrait) and (max-width:700px)"), "portrait phones must rotate into landscape combat");
   assert.ok(html.includes("transform:rotate(90deg) translateY(-100%)"), "portrait layout must use a horizontal battle viewport");
