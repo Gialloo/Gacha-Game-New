@@ -47,7 +47,7 @@ function loseClashCoin(loser,winner) {
   const bit=candidates[0];
   if(bit.unbreakable){
     bit.cracked=true; bit.fixedPower=1;
-    if(winner.bits.some(b=>b.excision&&!b.destroyed)) {
+    if(winner.bits.some(b=>b.excision&&!b.cracked&&!b.destroyed)) {
       bit.destroyed=true;
       return {id:bit.id,type:"EXCISED"};
     }
@@ -394,6 +394,24 @@ export function calculateClashPowerModifier(attacker,defender,attackerThread,def
   const defenderLevel=(defenderUsesDefense?(defender.defense??0):(defender.offense??0))+
     (defenderThread.offenseLevel??defenderThread.defenseLevel??0);
   return Math.max(0,Math.floor((attackerLevel-defenderLevel)/3));
+}
+
+/** Estimate expected THREAD power for planning UI; this never resolves combat. */
+export function estimateThreadPower(unit, thread, opponent = null, opponentThread = null, bonus = 0) {
+  const bits = (thread.bits ?? []).filter(bit => !bit.destroyed && !bit.cracked);
+  const levelBonus = opponent && opponentThread
+    ? calculateClashPowerModifier(unit, opponent, thread, opponentThread, bonus)
+    : 0;
+  const basePower = (thread.basePower ?? 0) + (thread.clashPower ?? 0) + levelBonus;
+  const chance = bitOneChance(unit.corruzione ?? 50);
+  const coinPower = bits.reduce((total, bit) => total + (bit.coinPower ?? 0), 0);
+  return {
+    minPower: basePower,
+    maxPower: basePower + coinPower,
+    expectedPower: basePower + coinPower * chance / 100,
+    bitOneChance: chance,
+    activeBitCount: bits.length
+  };
 }
 
 export function raiseStaggerThreshold(target,amount) {
