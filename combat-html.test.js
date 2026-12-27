@@ -73,6 +73,7 @@ test("isolated preview deploy copies all campaign runtime modules", () => {
   assert.ok(previewWorkflow.includes("test -s site/gacha-storage.js"));
   assert.ok(previewWorkflow.includes("New · Packet Collision campaign"), "public preview landing page must describe the campaign build");
   assert.ok(previewWorkflow.includes("Enter Campaign →"), "public preview entry point must be relabeled for the campaign");
+  assert.ok(previewWorkflow.includes('href="./preview/combat.html"'), "public Gacha entry point must route into the isolated campaign preview");
   assert.ok(previewWorkflow.includes("test -s site/preview/encounter-progression.js"));
 });
 
