@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  bitOneChance, isPlanningPhase, isActionPlanComplete, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
+  bitOneChance, isPlanningPhase, isActionPlanComplete, isUnitCommandable, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
   addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion, calculateCoinDamage, resistanceModifier, calculateLevelPower, payEgoCostUnstable
 } from "./combat-engine.js";
@@ -435,4 +435,12 @@ test("plan validation rejects missing or duplicate required slot actions", () =>
 
 test("a turn with only forced Corruzione actions is complete", () => {
   assert.equal(isActionPlanComplete([], [{ slotId: "vesper-slot-1", forced: true }]), true);
+});
+
+test("staggered, panicked, corroded, and defeated units cannot receive manual THREAD plans", () => {
+  assert.equal(isUnitCommandable({ hp: 100, panicked: false, corroded: false, staggered: false }), true);
+  assert.equal(isUnitCommandable({ hp: 100, panicked: false, corroded: false, staggered: true }), false);
+  assert.equal(isUnitCommandable({ hp: 100, panicked: true, corroded: false, staggered: false }), false);
+  assert.equal(isUnitCommandable({ hp: 100, panicked: false, corroded: true, staggered: false }), false);
+  assert.equal(isUnitCommandable({ hp: 0, panicked: false, corroded: false, staggered: false }), false);
 });
