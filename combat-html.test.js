@@ -28,6 +28,10 @@ test("combat HUD keeps every required interaction hook unique", () => {
   const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
   assert.deepEqual(duplicates, []);
+  assert.ok(html.includes('id="egoCinematic"'), "EGO cinematic overlay must exist");
+  assert.ok(html.includes("function playEgoCinematic"), "EGO cinematic runner must exist");
+  assert.ok(html.includes("sprite-attack"), "character attack pose animation must exist");
+  assert.ok(html.includes("EGO_CINEMATICS"), "character-specific EGO sequences must exist");
   for (const id of [
     "turnLabel", "phaseTitle", "phaseCount", "phaseHint", "resources",
     "partyRoster", "partyHint", "applyPartyBtn", "dashboard", "skillList",
