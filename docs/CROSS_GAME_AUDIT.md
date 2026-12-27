@@ -36,12 +36,19 @@ The gacha page previously parsed `astral-atelier-save-v1` inline. If parsing fai
 ### Implemented here
 - New `gacha-storage.js` isolates load, normalization, recovery and write behavior.
 - Existing unversioned saves remain readable.
-- New writes carry `schemaVersion: 1`.
+- New writes carry `schemaVersion: 2` (current implementation).
 - The last valid primary is copied to `astral-atelier-save-v1:backup` before replacement.
 - A valid backup is used if the primary is corrupt; that backup is not overwritten by the recovery write.
 - If both existing copies are unreadable, or the primary belongs to a newer schema, saving and summoning are blocked rather than destroying player data.
 - A failed save rolls the pending summon state back in memory; the pull is not presented as successful.
 - Tests cover legacy compatibility, recovery, future-version protection, backup preservation and fresh installs.
+
+### Follow-up implementation status — 27 December 2026
+
+- The protected Gacha save is now used by the root Pages entry point as well as the isolated combat preview; the Pages assembly no longer publishes the stale direct-localStorage Gacha page.
+- Campaign progression now has a deterministic browser E2E covering the first victory, first-clear reward persistence, and unlock/entry into the second encounter.
+- The combat page uses the responsive left-allies / central-lane / right-enemies layout. Automated mobile and desktop geometry checks pass; physical iPhone/Safari QA remains outstanding.
+- Current Gacha save writes use schema v2. Legacy saves remain readable, and the protected backup/recovery behavior is covered by automated tests.
 
 ## Adopted: repeatable combat diagnostics
 
