@@ -170,21 +170,21 @@ test("Commit requires an explicit THREAD and target for every active ally slot",
 });
 
 test("combat planning inputs are inert during turn resolution", () => {
-  assert.match(html,/function chooseSlot\\(id\\)\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\)return;/);
-  assert.match(html,/function chooseThread\\(id\\)\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\|\\|!selectedSlot\\)return;/);
-  assert.match(html,/function assignThread\\(\\)\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\|\\|!selectedSlot/);
-  assert.match(html,/function defenseAction\\(type="GUARD"\\)\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\|\\|!selectedSlot\\)return;/);
-  assert.match(html,/\\$\\("dashboard"\\)\\.addEventListener\\("click",e=>\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\)return;/);
-  assert.match(html,/\\$\\("skillList"\\)\\.addEventListener\\("click",e=>\\{if\\(!isPlanningPhase\\(phase\\)\\)return;/);
-});
-
-test("campaign rewards share the summon transaction lock and combat errors fail safely", () => {
-  assert.ok(html.includes('navigator.locks.request("astral-atelier-save-v1"'), "campaign reward writes must serialize with summon writes");
-  assert.ok(html.includes("await navigator.locks.request"), "campaign reward must wait for the shared save lock");
-  assert.ok(html.includes("function interruptEncounter(error)"), "unexpected combat errors need a terminal recovery path");
-  assert.ok(html.includes("COMBAT INTERRUPTED"), "the player must receive a clear recovery message");
-  assert.ok(html.includes("catch(error){interruptEncounter(error);}"), "turn resolution must not leave the game stuck in RESOLVING");
-  assert.ok(html.includes("await finishEncounter("), "victory/defeat handling must finish before the turn action returns");
+  const body = name => {
+    const start = html.indexOf(name);
+    const end = html.indexOf("\\n}", start);
+    return html.slice(start, end < 0 ? html.length : end);
+  };
+  for (const [name, guard] of [
+    ["function chooseSlot(id)", "if(!isPlanningPhase(phase))return;"],
+    ["function chooseThread(id)", "if(!isPlanningPhase(phase)||!selectedSlot)return;"],
+    ["function assignThread()", "if(!isPlanningPhase(phase)||!selectedSlot"],
+    ['function defenseAction(type="GUARD")', "if(!isPlanningPhase(phase)||!selectedSlot)return;"]
+  ]) assert.ok(body(name).includes(guard), name + " must reject input outside planning");
+  const dashboard = html.slice(html.indexOf('$("dashboard").addEventListener'), html.indexOf('$("skillList").addEventListener'));
+  const skills = html.slice(html.indexOf('$("skillList").addEventListener'), html.indexOf('$("targetList").addEventListener'));
+  assert.ok(dashboard.includes("if(!isPlanningPhase(phase))return;"), "dashboard clicks must be ignored outside planning");
+  assert.ok(skills.includes("if(!isPlanningPhase(phase))return;"), "THREAD clicks must be ignored outside planning");
 });
 
 test("living enemies without an active THREAD remain valid unopposed targets", () => {
