@@ -480,6 +480,58 @@ body{background:#09080b;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 .side,.arena-mid{z-index:2}.attack-links path{filter:drop-shadow(0 0 5px currentColor);transition:opacity .2s}
 @media(max-width:680px){.attack-links{opacity:.82}.attack-links path{stroke-width:3}}
 
+
+/* Original character motion rig: layered vector silhouettes animated as battle poses. */
+.fighter-art svg{transform-origin:50% 82%;animation:sprite-idle 3.6s ease-in-out infinite;will-change:transform,filter}
+.fighter:nth-child(2n) .fighter-art svg{animation-delay:-1.1s}
+.fighter:nth-child(3n) .fighter-art svg{animation-delay:-2.2s}
+.fighter.pose-windup .fighter-art svg{animation:sprite-windup .48s cubic-bezier(.2,.8,.2,1) both}
+.fighter.pose-attack .fighter-art svg{animation:sprite-attack .42s cubic-bezier(.18,.75,.22,1) both}
+.fighter.pose-hit .fighter-art svg{animation:sprite-hit .38s ease-out both}
+.fighter.pose-clash .fighter-art svg{animation:sprite-clash .46s ease-in-out both}
+.fighter.pose-guard .fighter-art svg{animation:sprite-guard .52s ease-out both}
+.fighter.pose-stagger .fighter-art svg{animation:sprite-stagger .8s ease-out both}
+.fighter.pose-victory .fighter-art svg{animation:sprite-victory .8s ease-out both}
+.fighter.pose-defeat .fighter-art svg{animation:sprite-defeat .7s ease-in both}
+@keyframes sprite-idle{0%,100%{transform:translateY(0) rotate(0) scale(1)}50%{transform:translateY(-3px) rotate(.6deg) scale(1.012)}}
+@keyframes sprite-windup{0%{transform:translateX(0) scale(1)}55%{transform:translateX(-8px) scale(.96,1.04);filter:brightness(1.35)}100%{transform:translateX(0) scale(1)}}
+@keyframes sprite-attack{0%{transform:translateX(0) scale(1)}32%{transform:translate(15px,-7px) scale(1.07,.96);filter:brightness(1.7) drop-shadow(0 0 10px var(--gold))}68%{transform:translate(7px,0) scale(1.02)}100%{transform:translate(0) scale(1)}}
+@keyframes sprite-hit{0%,100%{transform:translateX(0);filter:none}20%{transform:translateX(11px) rotate(3deg);filter:brightness(2)}48%{transform:translateX(-7px) rotate(-2deg)}72%{transform:translateX(3px)}}
+@keyframes sprite-clash{0%,100%{transform:translateX(0)}30%{transform:translateX(-12px) scale(.96,1.04);filter:brightness(1.8)}65%{transform:translateX(8px) scale(1.03)}}
+@keyframes sprite-guard{0%{transform:translateY(0)}35%{transform:translateY(-4px) scale(.94,1.06);filter:brightness(1.5) drop-shadow(0 0 12px #9bb9c6)}100%{transform:translateY(0)}}
+@keyframes sprite-stagger{0%{transform:rotate(0)}25%{transform:rotate(9deg) translateX(7px)}55%{transform:rotate(-7deg) translateX(-5px)}100%{transform:rotate(5deg) translateY(5px)}}
+@keyframes sprite-victory{0%{transform:translateY(0)}35%{transform:translateY(-13px) rotate(-3deg);filter:brightness(1.4)}100%{transform:translateY(0)}}
+@keyframes sprite-defeat{0%{transform:rotate(0)}100%{transform:rotate(14deg) translateY(9px);filter:grayscale(.8) brightness(.65)}}
+.ego-cinematic{--ego-accent:#d9bd8c;position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--ego-accent) 24%,#17131b) 0%,#09080d 55%,#030306 100%);opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+.ego-cinematic.open{opacity:1;visibility:visible}
+.ego-cine-noise{position:absolute;inset:-40%;opacity:.14;background-image:repeating-linear-gradient(0deg,transparent 0 3px,var(--ego-accent) 4px,transparent 5px 8px);transform:rotate(-12deg);animation:cine-scan 8s linear infinite}
+.ego-cine-ring{position:absolute;width:min(78vw,78vh);aspect-ratio:1;border:1px solid color-mix(in srgb,var(--ego-accent) 75%,transparent);border-radius:50%;box-shadow:0 0 0 18px color-mix(in srgb,var(--ego-accent) 8%,transparent),0 0 80px color-mix(in srgb,var(--ego-accent) 24%,transparent);transform:scale(.3) rotate(-35deg);opacity:0}
+.ego-cinematic.phase-reveal .ego-cine-ring{animation:cine-ring 1.15s cubic-bezier(.16,.78,.2,1) forwards}
+.ego-cine-content{position:relative;z-index:2;width:min(100%,1080px);min-height:min(78vh,650px);display:grid;grid-template-columns:minmax(210px,.8fr) minmax(260px,1fr);align-items:center;padding:clamp(20px,5vw,64px);gap:clamp(12px,4vw,48px)}
+.ego-cine-art{height:min(68vh,570px);display:grid;place-items:center;transform:translateY(35px) scale(.8);opacity:0}
+.ego-cinematic.phase-reveal .ego-cine-art{animation:cine-character .7s .08s cubic-bezier(.2,.8,.2,1) forwards}
+.ego-cine-art svg{height:100%;max-width:100%;overflow:visible;filter:drop-shadow(0 18px 35px #000) drop-shadow(0 0 20px var(--ego-accent));animation:cine-float 2.8s ease-in-out infinite}
+.ego-cine-copy{border-left:2px solid var(--ego-accent);padding:10px 0 10px clamp(18px,3vw,34px);opacity:0;transform:translateX(35px)}
+.ego-cinematic.phase-reveal .ego-cine-copy{animation:cine-copy .55s .25s ease-out forwards}
+.ego-cine-kicker,.ego-cine-character,.ego-cine-thread,.ego-cine-bottom{font:700 10px/1.5 monospace;letter-spacing:.24em;color:var(--ego-accent);text-transform:uppercase}
+.ego-cine-title{font:900 clamp(34px,6vw,76px)/.95 Georgia,serif;letter-spacing:-.045em;text-transform:uppercase;text-shadow:0 4px 24px #000;margin:12px 0}
+.ego-cine-thread{color:#f0e9df;letter-spacing:.12em}
+.ego-cine-copy p{max-width:38ch;color:#d4c9c4;font:italic 16px/1.6 Georgia,serif}
+.ego-cine-bottom{position:absolute;bottom:22px;left:clamp(20px,5vw,64px);right:clamp(20px,5vw,64px);display:flex;justify-content:space-between;color:#8f8588;font-size:9px}
+.ego-cinematic.phase-release .ego-cine-ring{animation:cine-release .65s ease-in forwards}
+.ego-cinematic.phase-release .ego-cine-art{animation:cine-burst .65s ease-in forwards}
+.ego-cinematic.phase-release .ego-cine-copy{animation:cine-fade .45s ease-in forwards}
+@keyframes cine-scan{to{transform:translateY(80px) rotate(-12deg)}}
+@keyframes cine-ring{to{transform:scale(1) rotate(0);opacity:.85}}
+@keyframes cine-character{to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes cine-copy{to{transform:translateX(0);opacity:1}}
+@keyframes cine-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes cine-release{to{transform:scale(1.7) rotate(18deg);opacity:0}}
+@keyframes cine-burst{to{transform:translateY(-12px) scale(1.22);opacity:0;filter:brightness(3)}}
+@keyframes cine-fade{to{opacity:0;transform:translateX(25px)}}
+@media(max-width:620px){.ego-cine-content{grid-template-columns:1fr;grid-template-rows:minmax(180px,40vh) auto;gap:4px;text-align:center;padding:18px}.ego-cine-art{height:38vh}.ego-cine-copy{border-left:0;border-top:2px solid var(--ego-accent);padding:15px 0 0}.ego-cine-copy p{margin:8px auto}.ego-cine-bottom{font-size:7px;bottom:10px}}
+@media(prefers-reduced-motion:reduce){.fighter-art svg,.ego-cine-noise,.ego-cine-art svg{animation:none!important}.ego-cinematic *{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -518,6 +570,15 @@ body{background:#09080b;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
   </section>
   <section class="box logbox"><div class="box-head"><div class="eyebrow">Combat record</div><span class="micro-label">LIVE FEED</span></div><div id="log" class="log" aria-live="polite"></div></section>
  </aside>
+</div>
+<div class="ego-cinematic" id="egoCinematic" aria-hidden="true">
+ <div class="ego-cine-noise"></div><div class="ego-cine-ring"></div>
+ <div class="ego-cine-content">
+  <div class="ego-cine-kicker" id="egoCineKicker">E.G.O. MANIFESTATION</div>
+  <div class="ego-cine-art" id="egoCineArt"></div>
+  <div class="ego-cine-copy"><div class="ego-cine-character" id="egoCineCharacter">CHARACTER</div><div class="ego-cine-title" id="egoCineTitle">EGO TITLE</div><div class="ego-cine-thread" id="egoCineThread">THREAD</div><p id="egoCineLine">The will becomes form.</p></div>
+ </div>
+ <div class="ego-cine-bottom"><span>PACKET COLLISION / EGO PROTOCOL</span><span id="egoCinePhase">MANIFESTATION</span></div>
 </div>
 <div class="clash" id="clashView" role="dialog" aria-modal="true">
  <div class="clash-card">
@@ -571,13 +632,45 @@ async function playBattleBeat(attacker,target,mode="strike"){
  const victim=target?document.querySelector('[data-unit="'+target.id+'"]'):null;
  const stage=document.querySelector(".stage");
  if(!source)return;
- source.classList.add("battle-lunge");
- if(victim)victim.classList.add(mode==="clash"?"battle-clash-target":"battle-hit");
+ source.classList.add("pose-windup");await wait(180);source.classList.remove("pose-windup");
+ source.classList.add("pose-attack","battle-lunge");
+ if(victim)victim.classList.add(mode==="clash"?"pose-clash":"pose-hit",mode==="clash"?"battle-clash-target":"battle-hit");
  if(mode==="clash")stage?.classList.add("battle-shake");
- await wait(mode==="clash"?420:360);
- source.classList.remove("battle-lunge");
- victim?.classList.remove("battle-clash-target","battle-hit");
+ await wait(mode==="clash"?460:390);
+ source.classList.remove("pose-attack","battle-lunge");
+ victim?.classList.remove("pose-clash","pose-hit","battle-clash-target","battle-hit");
  stage?.classList.remove("battle-shake");
+}
+const EGO_CINEMATICS={
+ luna:{accent:"#d6b27a",title:"THE LAST VERDICT",line:"A single point of light finds the one truth that cannot escape."},
+ sol:{accent:"#f0a94d",title:"SUN-EATER",line:"The furnace opens. Everything borrowed by the dark is returned as flame."},
+ mira:{accent:"#9ac8c0",title:"DROWNED LULLABY",line:"A quiet tide carries every unspoken thought beneath the surface."},
+ orin:{accent:"#b6d5dc",title:"BLUE HOUR",line:"The instant stretches thin. The next movement has already happened."},
+ vesper:{accent:"#c18ab7",title:"VELVET ABYSS",line:"The shadow asks for a price, and the answer is always more."},
+ pippin:{accent:"#d6c6a5",title:"THE LAST SHELTER",line:"A small light refuses to go out, even when the world leans in."},
+ fern:{accent:"#a8bb76",title:"ROOTS OF JUDGMENT",line:"Beneath the floor, old roots remember every wound."},
+ kip:{accent:"#e2bd62",title:"GOLDEN EXCISION",line:"The impossible is cut away, cleanly and without hesitation."},
+ bloom:{accent:"#e9a5c2",title:"A THOUSAND PETALS",line:"A beautiful pattern blooms where the ending should have been."},
+ nix:{accent:"#8ac4d0",title:"THE SILENT CURRENT",line:"The current turns. The hunter becomes the thing being hunted."}
+};
+async function playEgoCinematic(actor,thread){
+ const panel=$("egoCinematic"),theme=EGO_CINEMATICS[actor.id]??{accent:"#d8b77c",title:"E.G.O. MANIFESTATION",line:"Will takes shape."};
+ if(!panel)return;
+ const safe=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ panel.style.setProperty("--ego-accent",theme.accent);
+ $("egoCineKicker").textContent="E.G.O. MANIFESTATION / "+actor.id.toUpperCase();
+ $("egoCineCharacter").textContent=actor.name;
+ $("egoCineTitle").textContent=theme.title;
+ $("egoCineThread").textContent=thread.name+" · "+thread.basePower+" POWER · "+thread.bits.length+" BIT";
+ $("egoCineLine").textContent=theme.line;
+ $("egoCineArt").innerHTML=portrait(actor).replace("<svg ","<svg class=\"ego-portrait\" ");
+ $("egoCinePhase").textContent="MANIFESTATION";
+ panel.classList.remove("phase-reveal","phase-release");panel.classList.add("open");panel.setAttribute("aria-hidden","false");
+ const fighter=document.querySelector('[data-unit="'+actor.id+'"]');fighter?.classList.add("pose-windup");
+ await wait(520);panel.classList.add("phase-reveal");$("egoCinePhase").textContent="SYNCHRONIZATION";
+ await wait(1050);panel.classList.add("phase-release");$("egoCinePhase").textContent="RELEASE";
+ fighter?.classList.remove("pose-windup");fighter?.classList.add("pose-attack");
+ await wait(560);fighter?.classList.remove("pose-attack");panel.classList.remove("open","phase-reveal","phase-release");panel.setAttribute("aria-hidden","true");
 }
 function portrait(u){
  const enemy=enemies.includes(u);
