@@ -53,11 +53,11 @@ export const CHARACTER_CATALOG = Object.freeze([
     ]
   },
   {
-    id:"orin", name:"Orin", title:"Cloud Shepherd", rarity:"Epic", role:"Tempo controller",
+    id:"orin", name:"Orin", title:"Cloud Shepherd", rarity:"Epic", role:"Speed / tempo controller",
     affinity:"GROVE", hp:118, maxHp:118, speedRange:[5,9], corruzione:42, offense:27, defense:29, deploymentOrder:3,
     resistances:{SLASH:1,PIERCE:.75,BLUNT:1},
     threads:[
-      thread("o1","Updraft Signal","I","PIERCE","GROVE",3,[bit(2),bit(2)],"Fast, low-cost opener for early speed order."),
+      thread("o1","Updraft Signal","I","PIERCE","GROVE",3,[bit(2),bit(2)],"Fast opener with a stronger offense-level edge.",{offenseLevel:3}),
       thread("o2","Crosswind Relay","II","SLASH","TIDE",4,[bit(3),bit(2),bit(2)],"Three-BIT tempo tool; benefits from acting before the target."),
       thread("o3","Stormfront Detour","III","BLUNT","PRISM",5,[bit(4),bit(3)],"Two strong BITs for a priority target."),
       ego("oe","Eye of the Gale","PIERCE","GROVE",8,[bit(4),bit(4),bit(3)],{GROVE:2,TIDE:1},10,"A high-speed EGO strike.")
@@ -79,18 +79,18 @@ export const CHARACTER_CATALOG = Object.freeze([
     affinity:"GROVE", hp:150, maxHp:150, speedRange:[2,6], corruzione:20, offense:31, defense:32, deploymentOrder:5,
     resistances:{SLASH:.75,PIERCE:1,BLUNT:.5},
     threads:[
-      thread("p1","Shield Bash","I","BLUNT","GROVE",5,[bit(2,{onHit:{status:"RUPTURE",potency:1,count:1}}),bit(2)],"Two blunt BITs; dependable frontline pressure."),
+      thread("p1","Bulwark Stance","I","BLUNT","GROVE",5,[bit(2),bit(2)],"A defensive THREAD that converts its BITs into a protective shield.",{defense:"GUARD",defenseLevel:2}),
       thread("p2","Iron Reboot","II","SLASH","EMBER",5,[bit(3,{onHit:{status:"BURN",potency:2,count:2}}),bit(3)],"Two-BIT counter-pressure with Burn."),
       thread("p3","Fortress Crash","III","BLUNT","GROVE",4,[bit(4),bit(4),bit(4)],"Three-BIT heavy impact."),
       ego("pe","Citadel Protocol","BLUNT","PRISM",9,[bit(4),bit(4),bit(4)],{GROVE:2,EMBER:1},10,"A durable anchor's decisive EGO.")
     ]
   },
   {
-    id:"fern", name:"Fern", title:"Mossbound Herbalist", rarity:"Rare", role:"Attrition / sustain",
+    id:"fern", name:"Fern", title:"Mossbound Herbalist", rarity:"Rare", role:"Rupture attrition",
     affinity:"GROVE", hp:142, maxHp:142, speedRange:[2,6], corruzione:28, offense:26, defense:31, deploymentOrder:6,
     resistances:{SLASH:1,PIERCE:.75,BLUNT:.75},
     threads:[
-      thread("f1","Bramble Stitch","I","PIERCE","GROVE",3,[bit(2,{onHit:{status:"RUPTURE",potency:1,count:2}}),bit(2)],"Repeatable Rupture application."),
+      thread("f1","Bramble Stitch","I","PIERCE","GROVE",3,[bit(2,{onHit:{status:"RUPTURE",potency:1,count:2}}),bit(2)],"Repeatable Rupture application; specializes in attrition."),
       thread("f2","Pollen Veil","II","BLUNT","TIDE",4,[bit(3),bit(2)],"Defensive-leaning two-BIT attack."),
       thread("f3","Old Growth","III","SLASH","GROVE",5,[bit(4),bit(3)],"Slow, reliable two-BIT finisher."),
       ego("fe","Heartwood Oath","BLUNT","GROVE",8,[bit(4),bit(3),bit(3)],{GROVE:2,TIDE:1},9,"A steady EGO that rewards a patient team.")
@@ -103,7 +103,7 @@ export const CHARACTER_CATALOG = Object.freeze([
     threads:[
       thread("k1","Parcel Dart","I","PIERCE","LUMEN",3,[bit(2),bit(2)],"Fast two-BIT poke."),
       thread("k2","Shortcut Slash","II","SLASH","TIDE",4,[bit(3),bit(3)],"Reliable two-BIT attack for early resolution."),
-      thread("k3","Express Delivery","III","PIERCE","PRISM",3,[bit(4),bit(4),bit(4)],"Three-BIT finisher with low base POWER."),
+      thread("k3","Express Delivery","III","PIERCE","PRISM",3,[bit(4,{excision:true}),bit(4),bit(4)],"Three-BIT finisher; its first BIT can Excision an Unbreakable BIT."),
       ego("ke","Meteor Dispatch","PIERCE","LUMEN",8,[bit(4),bit(4),bit(3)],{LUMEN:2,TIDE:1},10,"A fast multi-BIT EGO strike.")
     ]
   },
@@ -124,7 +124,7 @@ export const CHARACTER_CATALOG = Object.freeze([
     resistances:{SLASH:.75,PIERCE:1,BLUNT:1},
     threads:[
       thread("n1","Ripple Needle","I","PIERCE","TIDE",3,[bit(2),bit(2)],"Quick two-BIT precision attack."),
-      thread("n2","Undertow","II","SLASH","UMBRA",4,[bit(3,{onHit:{status:"SINKING",potency:1,count:2}}),bit(2)],"Disruptive strike that applies Sinking."),
+      thread("n2","Undertow","II","SLASH","UMBRA",4,[bit(3),bit(2)],"A defensive evade THREAD that creates a safe response window.",{defense:"EVADE",defenseLevel:2}),
       thread("n3","Drowning Moon","III","BLUNT","TIDE",4,[bit(4),bit(3),bit(3)],"Three-BIT pressure with a stable opening."),
       ego("ne","Abyssal Lantern","PIERCE","TIDE",8,[bit(4),bit(4),bit(3)],{TIDE:2,UMBRA:1},10,"A focused EGO strike from the deep.")
     ]
@@ -139,6 +139,8 @@ export function validateCharacterCatalog(catalog = CHARACTER_CATALOG) {
   const errors = [];
   const ids = new Set();
   const validStatuses = new Set(["RUPTURE","BURN","SINKING"]);
+  const validAffinities = new Set(["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"]);
+  const validDefenses = new Set(["GUARD","EVADE","COUNTER"]);
   for (const character of catalog) {
     if (!character.id || ids.has(character.id)) errors.push("Missing or duplicate character id: " + character.id);
     ids.add(character.id);
@@ -149,6 +151,8 @@ export function validateCharacterCatalog(catalog = CHARACTER_CATALOG) {
     if (egos.length !== 1) errors.push(character.id + ": expected exactly one EGO THREAD");
     for (const item of character.threads) {
       if (!item.id || !item.name || !item.bits?.length) errors.push(character.id + ": incomplete THREAD " + item.id);
+      if (!validAffinities.has(item.affinity)) errors.push(character.id + "/" + item.id + ": unknown affinity " + item.affinity);
+      if (item.defense && !validDefenses.has(item.defense)) errors.push(character.id + "/" + item.id + ": unsupported defense " + item.defense);
       for (const coin of item.bits ?? []) {
         for (const payload of [coin.onHit, coin.onHead, coin.onTail]) {
           if (payload?.status && !validStatuses.has(payload.status)) errors.push(character.id + "/" + item.id + ": unsupported status " + payload.status);
