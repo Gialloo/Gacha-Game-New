@@ -75,6 +75,10 @@ test("isolated preview deploy copies all campaign runtime modules", () => {
   assert.ok(previewWorkflow.includes("test -s site/preview/encounter-progression.js"));
 });
 
+test("assembled Gacha entry point opens the isolated campaign preview", () => {
+  assert.ok(previewWorkflow.includes('s|href="./combat.html"|href="./preview/combat.html"|'), "Gacha campaign CTA must open the deployed preview, not the legacy main combat page");
+});
+
 test("combat presentation is landscape-first with per-unit THREAD placement", () => {
   assert.ok(html.includes("@media(orientation:portrait) and (max-width:700px)"), "portrait phones must rotate into landscape combat");
   assert.ok(html.includes("transform:rotate(90deg) translateY(-100%)"), "portrait layout must use a horizontal battle viewport");
