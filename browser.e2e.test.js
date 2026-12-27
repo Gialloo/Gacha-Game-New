@@ -148,6 +148,17 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     });
     assert.equal(await page.locator("#commitBtn").isEnabled(), true);
     assert.equal(await page.locator("#dashboard .slot").count(), 1);
+    const allyControl=page.locator('#allyField [data-unit="kip"]');
+    assert.equal(await allyControl.getAttribute("role"),"button");
+    assert.equal(await allyControl.getAttribute("tabindex"),"0");
+    await allyControl.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator("#dashboard .slot.active").count(),1,"keyboard Enter must select an ally slot");
+    const enemyControl=page.locator('#enemyField [data-unit="drone"]');
+    assert.equal(await enemyControl.getAttribute("role"),"button");
+    await enemyControl.focus();
+    await page.keyboard.press("Enter");
+    assert.equal((await page.locator("#forecastTarget").textContent()).trim(),"NULL DRONE","keyboard Enter must select an enemy target");
   } finally {
     await browser?.close();
     if (server.exitCode === null) server.kill("SIGTERM");
@@ -182,17 +193,7 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
         localStorage.setItem("astral-atelier-e2e-seeded", "1");
       }
       Math.random = () => 0;
-      const nativeTimeout = window.setTimeout.bind(window);
-      window.setTimeout = (callback, ms, ...args) => nativeTimeout(callback, Math.min(Number(ms) || 0, 10), ...args);
-      window.setInterval(() => {
-        const view = document.querySelector("#clashView");
-        const message = document.querySelector("#clashMessage")?.textContent ?? "";
-        if (view?.classList.contains("open") &&
-            (message.includes(" wins COLLISION.") || message.includes("COLLISION stalemate."))) {
-          document.querySelector("#clashNext")?.click();
-        }
-      }, 20);
-    });
+          });
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
 
     for (let turn = 0; turn < 8; turn += 1) {
@@ -226,6 +227,9 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
         }));
         assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true,resultsVisible:true},"both combatants must be visible and animated while clash results are displayed");
         await page.waitForFunction(() => { const message=document.querySelector("#clashMessage")?.textContent??""; return !message.startsWith("Exchange "); });
+        await page.waitForFunction(() => !document.querySelector("#clashView")?.classList.contains("open"),{timeout:5000});
+        assert.equal(await page.locator("#clashView").getAttribute("aria-hidden"),"true","collision dialog must restore its hidden state");
+        assert.equal(await page.evaluate(()=>document.activeElement?.id),"commitBtn","focus must return to the action that launched the collision");
       }
       const expectedTurn = String(turn + 2).padStart(2, "0");
       await page.waitForFunction(expected => {
