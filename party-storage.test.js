@@ -61,3 +61,35 @@ test("party save writes only valid owned IDs and refuses an empty party", () => 
   assert.equal(storage.getItem("astral-atelier-save-v1"), before);
   assert.throws(() => saveSelectedParty(storage, "party", ["unknown"], ["luna"], 3));
 });
+
+test("silent party storage write failure preserves the previous party", () => {
+  const previous = JSON.stringify(["luna"]);
+  const values = new Map([["party", previous]]);
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { if (key !== "party") values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); }
+  };
+  assert.throws(
+    () => saveSelectedParty(storage, "party", ["sol"], ["luna", "sol"], 3),
+    /could not be verified/
+  );
+  assert.equal(storage.getItem("party"), previous);
+});
+
+test("party storage exceptions are reported without changing the existing selection", () => {
+  const previous = JSON.stringify(["luna"]);
+  const values = new Map([["party", previous]]);
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) {
+      if (key === "party") throw new Error("quota exceeded");
+      values.set(key, String(value));
+    }
+  };
+  assert.throws(
+    () => saveSelectedParty(storage, "party", ["sol"], ["luna", "sol"], 3),
+    /storage rejected/
+  );
+  assert.equal(storage.getItem("party"), previous);
+});
