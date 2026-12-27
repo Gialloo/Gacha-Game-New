@@ -487,6 +487,7 @@ test("full campaign: all three first clears and rewards persist across encounter
       await route.fulfill({ response, body: campaignFixture });
     });
 
+    // Seed once only: full-page encounter transitions must retain earned campaign clears.
     await page.addInitScript(() => {
       if (!sessionStorage.getItem("astral-campaign-e2e-seeded")) {
         localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
