@@ -6,9 +6,12 @@ export const ENCOUNTER_CATALOG = Object.freeze([
 
 export function getUnlockedEncounterIds(clearedIds = []) {
   const cleared = new Set(Array.isArray(clearedIds) ? clearedIds : []);
-  return ENCOUNTER_CATALOG
-    .filter((encounter, index) => index === 0 || cleared.has(ENCOUNTER_CATALOG[index - 1].id))
-    .map(encounter => encounter.id);
+  const unlocked = [];
+  for (const encounter of ENCOUNTER_CATALOG) {
+    unlocked.push(encounter.id);
+    if (!cleared.has(encounter.id)) break;
+  }
+  return unlocked;
 }
 
 export function applyEncounterVictory(save, encounterId) {
