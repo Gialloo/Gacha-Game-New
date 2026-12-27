@@ -93,7 +93,7 @@ The current CI run proves these journeys; they are not open blockers:
 9. Replay: a previously cleared encounter produces no duplicate first-clear reward.
 10. Save failure: rejected storage writes produce a visible SAVE BLOCKED result and grant no reward.
 
-The verified CI run #52179702992 for code commit `c349052a06a26807feb1d091edb4adf9a98e1a66` passed 106 Node tests, 18 HTML/UI contract tests, 1 Pages deployment contract test, and all 9 Playwright E2E scenarios. The full-campaign and EGO tests use test-only fixtures to isolate progression/save and EGO flow, not balance. The latest preview Pages deployment #52179939419 completed successfully.
+The verified CI run #52179939408 for code commit `24cdeb2a1dc2aa4cda21c9abb6c509deb6f0fda6` passed 106 Node tests, 18 HTML/UI contract tests, 1 Pages deployment contract test, and all 9 Playwright E2E scenarios. The full-campaign and EGO tests use test-only fixtures to isolate progression/save and EGO flow, not balance. The latest preview Pages deployment #52179939419 completed successfully.
 
 ### Still required journeys
 
