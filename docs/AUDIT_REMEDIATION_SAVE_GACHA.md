@@ -1,0 +1,61 @@
+# Audit Remediation — Save, Gacha and Excision
+
+Date: 2026-12-27
+Working branch: `fix/audit-save-gacha-excision`
+Base: `fix/combat-planning-integrity-forecast`
+
+## Implemented here
+
+| Area | Change | Evidence |
+|---|---|---|
+| Save migration | Preserve unknown top-level fields while normalizing fields owned by the current schema. | Round-trip regression test. |
+| Save write integrity | Read back and compare the exact serialized payload after writing; report silent failures and attempt rollback to the previous primary while retaining the backup. | Silent-write-failure regression test. |
+| Excision | A cracked or destroyed Excision BIT no longer destroys an Unbreakable BIT. | Regression test covers both edge cases. |
+| Gacha rules | Extract summon rules into a deterministic module with injectable randomness and centralized cost/rate/pity/duplicate constants. | Tests cover 1.2% Legendary, 7.8% Epic, 91% Rare, Epic guarantee on pull 10, Legendary guarantee on pull 60, pity resets and Stardust conversion. |
+
+## Included from the stacked combat-planning PR
+
+- Explicit action assignment for every available party slot; no silent first-THREAD auto-fill.
+- Commit remains locked until the plan is complete.
+- Planning forecast displays current BIT odds, resonance contribution and selected THREAD details.
+- Browser tests cover partial and complete slot assignment.
+
+## Keep unchanged
+
+- Existing summon prices, starting shards, free wish, published rates, pity thresholds and duplicate Stardust values.
+- Character catalog, character kits, campaign reward amounts and schema-v2 save version.
+- Existing COLLISION/BIT combat grammar.
+
+## Remaining product and release gates
+
+### BLOCKER — Sustainable gacha progression
+
+The campaign currently has three encounters, and repeat clears do not provide rewards. The current initial supply is 3,200 Star Shards (20 pulls), one free wish and three first-clear rewards of 160 shards (three additional pulls): 23 paid pulls plus one free wish. The 60-pull Legendary guarantee is therefore not reachable from the current demo rewards.
+
+Do not arbitrarily inflate currency or add login rewards. A persistent economy needs an approved model for repeatable activity, session cadence, first-clear/repeat rewards, a Stardust sink, upgrade costs and the time-to-guarantee curve.
+
+### IMPROVE — Stardust utility
+
+Duplicates currently produce Stardust, but there is no sink. Define one compact, meaningful use before adding more currencies or increasing duplicate rewards.
+
+### IMPROVE — Roster and enemy identity
+
+Luna, Vesper and Bloom have weaker mechanical payoffs; Luna/Fern overlap on Rupture. Enemy selection is largely random and the three encounters do not yet demonstrate distinct tactical identities. Prove team archetypes and enemy patterns using existing rules before adding statuses or characters.
+
+### TEST REQUIRED — Combat balance and presentation
+
+- Deterministic full-encounter simulations across team compositions and enemy patterns.
+- Defeat/retry, EGO, status, save-recovery and full-campaign browser paths.
+- Physical iPhone Safari and representative Android Chrome testing.
+- WebGL profiling, frame-time/memory budgets and fallback/context-loss testing.
+- Accessibility and reduced-motion review with physical assistive technology.
+
+A passing Chromium suite does not certify device performance or commercial readiness.
+
+### BLOCKER — Production promotion
+
+This work targets the integrated preview lineage. `main` remains the older Gacha-only baseline. Do not deploy production until the combat-planning PR and this PR are accepted, the preview deployment is verified, and a separate promotion PR is reviewed.
+
+## Non-goals
+
+No new currency, monetization, banner rotation, character kits, status effects, story chapters or art direction are introduced in this technical remediation.
