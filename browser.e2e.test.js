@@ -308,7 +308,7 @@ test("campaign defeat grants no reward and does not unlock the next encounter", 
         owned: { luna: 1 }, freeUsed: true, campaignClears: []
       }));
       localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna"]));
-      Math.random = () => 0;
+      Math.random = () => 0.999;
     });
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
     await page.locator("#dashboard [data-slot]").first().click();
