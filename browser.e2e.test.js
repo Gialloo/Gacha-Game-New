@@ -154,6 +154,7 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
 
     assert.equal(await page.locator("#encounterResult").isVisible(), true);
     assert.equal((await page.locator("#encounterResultTitle").textContent()).trim(), "SIGNAL CONTAINED");
+    assert.equal(pageErrors.some(error => error.includes("'normal' : undeclared identifier")), false, pageErrors.join("\n"));
     assert.match(await page.locator("#encounterReward").textContent(), /\+160 STAR SHARDS/);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
     assert.equal(saved.gems, 3360);
