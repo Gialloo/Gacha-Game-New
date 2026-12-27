@@ -326,4 +326,4 @@ Latest verified CI run: #52178696757 — 106 Node tests, 18 HTML/UI contract tes
 
 The browser suite now covers normal EGO use from resource generation through cost payment, Corruzione, cinematic and return to planning; replaying a cleared encounter without another reward; and a victory where rejected storage writes result in SAVE BLOCKED with no reward granted.
 
-Latest verified CI run: #52179702992 — 106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test and 9 Playwright E2E tests passed. Remaining gaps: forced/rolled Corrosion and overclock EGO paths, UI recovery from a corrupt primary save using backup, cross-tab campaign reward versus summon, and physical-device/assistive-technology/WebGL performance QA.
+Latest verified CI run: #52179939408 — 106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test and 9 Playwright E2E tests passed. Remaining gaps: forced/rolled Corrosion and overclock EGO paths, UI recovery from a corrupt primary save using backup, cross-tab campaign reward versus summon, and physical-device/assistive-technology/WebGL performance QA.
