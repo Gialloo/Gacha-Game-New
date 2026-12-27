@@ -2,7 +2,7 @@
 
 **Document type:** Strategic audit / design and engineering proposals only  
 **Status:** REVIEW REQUIRED — NO IMPLEMENTATION AUTHORIZED  
-**Audit baseline:** `main`, latest reviewed code commit `2851546043c775a156666da9f23ab333ce234813`, followed by documentation-only commit `288f67ff0a3c9f2f7796ec08cac9cbcd52cddc7f)  
+**Audit baseline:** `main`, latest reviewed code commit `2851546043c775a156666da9f23ab333ce234813`, followed by documentation-only commit `288f67ff0a3c9f2f7796ec08cac9cbcd52cddc7f`  
 **Scope:** `index.html`, `combat.html`, `combat-engine.js`, `combat-engine.test.js`, `README.md`, `docs/PACKET_COLLISION_REVERSE_DESIGN.md`, CI workflows.  
 **Product ambition:** an original gacha RPG whose combat structure is deliberately close to Limbus Company, without copying proprietary artwork, characters, text, animations, or code.
 
