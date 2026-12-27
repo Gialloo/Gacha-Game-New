@@ -10,7 +10,7 @@ The benchmark is the *quality discipline* of a premium turn-based gacha RPG such
 
 **Not release-ready. Not yet a validated vertical slice.** The project has a functioning technical skeleton and several good foundations, but it is still a small browser prototype. The largest risks are systemic: full-party mobile interaction can fail, combat has not been balance-validated at encounter level, the gacha economy has no sustainable loop, and the visual layer is placeholder-quality.
 
-A green unit-test suite is not proof of a good game. The latest mobile PR demonstrated this: 91 logic/storage/progression tests and 10 HTML contract tests passed, while the three-character campaign browser test failed because a THREAD button could not receive a click; another UI element intercepted it.
+A green unit-test suite is not proof of a good game. At the initial audit snapshot, 91 logic/storage/progression tests and 10 HTML contract tests passed, while the three-character campaign browser test failed because a THREAD button could not receive a click; another UI element intercepted it.
 
 ### Snapshot scores
 
@@ -203,7 +203,7 @@ A green unit-test suite is not proof of a good game. The latest mobile PR demons
 | Claim | Evidence | Verdict |
 |---|---|---|
 | Core logic and storage are tested | 91 Node tests in current suite | **PARTIAL PASS** |
-| HTML/CSS contract is tested | 10 source/contract tests | **PARTIAL PASS** |
+| HTML/CSS contract is tested | 13 source/contract tests | **PARTIAL PASS** |
 | Full-party mobile HUD works | Updated Playwright checks all THREAD/slot hit targets at 390×844 and 390×667 | **PASS IN CHROMIUM; PHYSICAL DEVICE NOT TESTED** |
 | Clash portraits and BIT results can appear together | Source contract and browser assertion check simultaneous visible/active state | **PARTIAL; not visual proof** |
 | WebGL renderer works on mobile | Campaign E2E disables WebGL; no device profiling | **NOT TESTED** |
@@ -255,6 +255,6 @@ This addendum supersedes the earlier status lines above where they conflict. The
 | Reduced motion | PR #38 reduces combat waits, freezes procedural idle phase and haze motion. | **PARTIALLY FIXED.** Renderer still runs its frame loop; battery/performance must be profiled. |
 | Browser timing | PR #38 removes the 10ms global timeout compression and interval-based auto-click. The E2E observes natural auto-advance. | **IMPROVED.** Campaign E2E still disables WebGL and fixes Math.random; renderer and varied RNG are not validated. |
 
-**Current proven state:** Node tests, HTML contract tests, Playwright mobile geometry/hit targets, keyboard target selection, simultaneous clash portrait/result visibility, natural clash auto-advance, explicit slot completion and the first campaign reward path pass in Chromium.
+**Current proven state:** 91 Node tests and 13 HTML contract tests pass. Both Playwright browser scenarios pass, including mobile geometry/hit targets, keyboard target selection, simultaneous clash portrait/result visibility, natural clash auto-advance, explicit slot completion and the first campaign reward path. The post-PR40 Pages deployment completed successfully.
 
 **Still not proven:** physical mobile browsers, WebGL renderer on-device, full encounter balance, long campaign completion, defeat/retry, all EGO/status paths, sustainable economy, production art/audio and server-authoritative gacha integrity.
