@@ -8,6 +8,11 @@ test("campaign unlocks only the first encounter on a fresh save", () => {
   assert.deepEqual(getUnlockedEncounterIds([]), ["null-signal"]);
 });
 
+test("out-of-order or malformed clear records cannot skip campaign gates", () => {
+  assert.deepEqual(getUnlockedEncounterIds(["echoes-in-static"]), ["null-signal"]);
+  assert.deepEqual(getUnlockedEncounterIds(["broken-kernel"]), ["null-signal"]);
+});
+
 test("first clear grants one summon worth of Star Shards and unlocks the next encounter", () => {
   const result = applyEncounterVictory(save, "null-signal");
   assert.equal(result.firstClear, true);
