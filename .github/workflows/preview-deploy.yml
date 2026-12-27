@@ -1,0 +1,58 @@
+name: Deploy isolated combat preview
+
+on:
+  push:
+    branches:
+      - preview/combat-pages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout current public site
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: Checkout combat preview source
+        uses: actions/checkout@v4
+        with:
+          ref: preview/combat-pages
+          path: preview-source
+
+      - name: Assemble site with isolated combat preview
+        run: |
+          mkdir -p site/preview
+          cp preview-source/combat.html site/preview/combat.html
+          cp preview-source/combat-engine.js site/preview/combat-engine.js
+          cp preview-source/character-catalog.js site/preview/character-catalog.js
+          cp preview-source/party-storage.js site/preview/party-storage.js
+          sed -i 's|./index.html|../index.html|g' site/preview/combat.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload complete site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy preview without changing game code on main
+        id: deployment
+        uses: actions/deploy-pages@v4
