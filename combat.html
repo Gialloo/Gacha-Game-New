@@ -95,6 +95,11 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .actor-thread:active{transform:translateY(1px)}
 .actor-thread-glyph{display:grid;place-items:center;width:22px;height:22px;border:1px solid #b89767;border-radius:50%;background:radial-gradient(circle at 30% 25%,#70515a,#241c25 75%);color:#f1d49b;font:16px Georgia;flex:0 0 auto}
 .actor-thread.has-assignment:after{content:"•";position:absolute;right:4px;top:2px;color:#b8d3a2;font-size:15px}
+.actor-thread.has-draft{border-color:#a98e61;background:linear-gradient(145deg,#463b2b,#211c24)}
+.actor-thread.has-draft:after{content:"◦";position:absolute;right:4px;top:1px;color:#e5c27c;font-size:17px}
+.slot.drafted{border-color:#a98e61;background:linear-gradient(145deg,#3b3228,#211e25)}
+.slot.drafted .slot-index{border-color:#c3a36b;color:#f0d39a}
+
 .actor-thread b{font-size:8px;line-height:1.15;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .actor-thread small{font-size:7px;color:#d4b98e;line-height:1.1}
 .slot{position:relative;border-radius:3px;transition:border-color .12s,background .12s}
@@ -661,7 +666,7 @@ function renderDashboard(){
  const resonance=calculateResonance(plan).bonuses;
  const sorted=party.filter(isUnitCommandable).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
  $("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))";
- $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+(a?" filled":"")+'" data-slot="'+s.id+'" aria-label="'+u.name+' slot '+(i+1)+': '+(a?a.thread.name+" targeting "+a.targetName:"empty, choose THREAD")+'"><span class="slot-index">'+(i+1)+'</span><b>'+(a?a.thread.name:"AWAITING")+'</b><small>'+(a?a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):"SELECT THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>{const assigned=plan.some(a=>a.unitId===u.id&&a.thread.id===t.id);return '<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+(assigned?" has-assignment":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" aria-label="Select '+t.name+', '+t.basePower+' power, '+t.bits.length+' BIT"><span class="actor-thread-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><b>'+t.name+'</b><small>'+t.basePower+' PWR · '+t.bits.length+' BIT</small></button>'}).join("")+'</div></div>').join("");
+ $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id),draft=slotDrafts.get(s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+(a?" filled":draft?" drafted":"")+'" data-slot="'+s.id+'" aria-label="'+u.name+' slot '+(i+1)+': '+(a?a.thread.name+" targeting "+a.targetName:draft?(draft.thread?.name??"target selected, THREAD pending"):"empty, choose THREAD")+'"><span class="slot-index">'+(i+1)+'</span><b>'+(a?a.thread.name:draft?.thread?.name??"AWAITING")+'</b><small>'+(a?a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):draft?(draft.target?"TARGET SAVED":"DRAFT SAVED"):"SELECT THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>{const assigned=plan.some(a=>a.unitId===u.id&&a.thread.id===t.id),drafted=[...slotDrafts.values()].some(d=>d.thread?.id===t.id);return '<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+(assigned?" has-assignment":"")+(drafted?" has-draft":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" aria-label="Select '+t.name+', '+t.basePower+' power, '+t.bits.length+' BIT"><span class="actor-thread-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><b>'+t.name+'</b><small>'+t.basePower+' PWR · '+t.bits.length+' BIT</small></button>'}).join("")+'</div></div>').join("");
 }
 function renderSkills(){
  if(!selectedSlot){$("skillList").innerHTML='<div class="empty-command">SELECT AN ALLY SLOT TO DEPLOY A THREAD</div>';return}
@@ -745,6 +750,7 @@ function assignDraggedThread(unitId,slotId,threadId,targetId){
  if(!isPlanningPhase(phase))return false;
  const unit=party.find(u=>u.id===unitId),slot=unit?.slots.find(s=>s.id===slotId),thread=unit?.threads.find(t=>t.id===threadId);
  if(!unit||!slot||!thread||!isUnitCommandable(unit))return false;
+ saveCurrentDraft();
  selectedSlot={unitId:unit.id,slotId:slot.id};selectedThread=thread;selectedTarget=targetId;overclockSelected=false;
  assignThread();
  const nextSlot=unit.slots.find(s=>!plan.some(a=>a.slotId===s.id));
@@ -818,6 +824,7 @@ function defenseAction(type="GUARD"){
  const s=u.slots.find(s=>s.id===selectedSlot.slotId);
  const idx=plan.findIndex(a=>a.slotId===s.id);if(idx>=0)plan.splice(idx,1);
  const incoming=enemyPlan.find(a=>a.targetId===u.id&&!a.resolved);
+ slotDrafts.delete(s.id);
  const defense=type.includes("GUARD")?"GUARD":type.includes("COUNTER")?"COUNTER":type;
  const clashable=type==="POWER GUARD"||type==="CLASH COUNTER";
  const thread={id:"def-"+type.toLowerCase().replaceAll(" ","-"),name:type,rank:"DEF",type:"DEFENSE",basePower:defense==="GUARD"?4:5,bits:[{coinPower:2}],defense,clashable,affinity:null};
@@ -1212,16 +1219,16 @@ function bind(){
   }
  });
  $("skillList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
- $("targetList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;saveCurrentDraft();renderTargets();renderField();renderForecast();if(selectedThread)assignThread()}});
+ $("targetList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;saveCurrentDraft();renderDashboard();renderTargets();renderField();renderForecast();if(selectedThread)assignThread()}});
  const selectAllyFieldUnit=f=>{if(!isPlanningPhase(phase)||!f)return;const u=party.find(x=>x.id===f.dataset.unit);if(u?.hp>0&&u.slots[0])chooseSlot(u.slots[0].id);};
- const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find(u=>u.id===f.dataset.unit&&u.hp>0);if(!unit)return;selectedTarget="unit:"+unit.id;saveCurrentDraft();renderTargets();renderField();renderForecast();if(selectedSlot&&selectedThread)assignThread();};
+ const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find(u=>u.id===f.dataset.unit&&u.hp>0);if(!unit)return;selectedTarget="unit:"+unit.id;saveCurrentDraft();renderDashboard();renderTargets();renderField();renderForecast();if(selectedSlot&&selectedThread)assignThread();};
  const activateWithKeyboard=(e,fn)=>{if(e.key!=="Enter"&&e.key!==" ")return;const f=e.target.closest('[role="button"][data-unit]');if(!f)return;e.preventDefault();fn(f);};
  $("allyField").addEventListener("click",e=>selectAllyFieldUnit(e.target.closest("[data-unit]")));
  $("allyField").addEventListener("keydown",e=>activateWithKeyboard(e,selectAllyFieldUnit));
  const selectEnemyIntent=drop=>{
   if(!drop||!isPlanningPhase(phase))return;
   selectedTarget=drop.dataset.enemySlot??("unit:"+drop.dataset.enemyUnit);
-  saveCurrentDraft();renderTargets();renderField();renderForecast();
+  saveCurrentDraft();renderDashboard();renderTargets();renderField();renderForecast();
   if(selectedSlot&&selectedThread)assignThread();
  };
  $("enemyField").addEventListener("click",e=>{
