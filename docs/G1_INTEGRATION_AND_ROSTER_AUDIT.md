@@ -88,3 +88,30 @@ The branch reports GitHub Actions run #102 as **74/74 tests passed**. The suite 
 5. Only then proceed to broader combat balance and additional encounter variety.
 
 **Release statement:** the current work is a useful integration milestone, not a complete or release-ready game.
+
+
+## Update — 27 Dec 2026: first-clear campaign vertical slice
+
+The earlier BLOCKER “no battle reward or post-battle progression” is now partially closed in the isolated preview by PR #14.
+
+### Implemented
+- Three ordered encounters: NULL SIGNAL (Drone), ECHOES IN STATIC (Drone + Wisp), BROKEN KERNEL (Drone + Wisp + Kernel).
+- Each encounter grants 160 Star Shards once, on first victory only.
+- Clearing an encounter unlocks the next; replay victories do not grant duplicate rewards; defeat grants no reward.
+- Campaign clear IDs are persisted in the protected Gacha save schema v2.
+- Existing legacy and v1 saves migrate with campaign clear state defaulting to empty; currency, pity, ownership, and free-wish state are preserved.
+- The reward and clear record are written together through the protected save writer using the latest save snapshot.
+- The isolated Pages workflow copies the schema-v2 save module to both the preview combat path and the root Gacha page, and routes the Gacha entry point to the preview campaign.
+
+### Validation
+- PR #14 CI run #175 passed: 91/91 unit/contract tests, 7/7 combat-page tests, and the portrait-mobile Gacha → party → combat-planning Playwright smoke test.
+- PR #15 adds a full browser first-victory → reward persistence → next-encounter unlock test. Its validation is still in progress at the time of this update.
+- Physical iPhone/Safari testing remains outstanding.
+
+### Updated verdict
+- **KEEP:** original Packet Collision combat grammar, ten-character catalog, separate party storage, save backup/recovery, and first-clear-only reward contract.
+- **PARTIAL PASS:** the reward-bearing loop exists as a three-encounter vertical slice; this is not yet a full campaign or long-term progression system.
+- **BLOCKER:** encounter/story content beyond the three-stage slice and broader long-term progression.
+- **IMPROVE:** Luna, Vesper, and Bloom still need mechanically proven role payoffs; the Luna/Fern Rupture overlap still needs review.
+- **TEST REQUIRED:** full browser victory/defeat/reward/return journey, physical mobile Safari, device performance, and representative encounter balance.
+- **POSSIBLE DOWNGRADE:** do not make first-clear rewards repeatable or alter summon rates/pity to compensate for the limited encounter count.
