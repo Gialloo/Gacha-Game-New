@@ -236,7 +236,7 @@ test("combat commands use a consistent icon language and distinguish focus from 
 
 test("mobile skill rail keeps icon, name and POWER/BIT summary visible", () => {
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
-  assert.ok(style.includes(".actor-thread-glyph{width:20px;height:20px;font-size:14px}"));
+  assert.ok(style.includes(".actor-thread-glyph{grid-column:1;grid-row:1/3;width:21px;height:21px;font-size:14px}"), "the mobile THREAD icon must stay visible beside its name and stats");
   assert.ok(style.includes(".actor-thread small{display:block;font-size:7px;line-height:1.05;white-space:nowrap}"));
   assert.ok(!style.includes(".actor-thread small{display:none;font-size:9px"), "mobile must not hide all skill metadata");
 });
