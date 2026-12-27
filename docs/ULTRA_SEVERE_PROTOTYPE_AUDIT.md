@@ -20,7 +20,7 @@ This addendum updates the historical audit below after the preview fixes merged 
 - Save normalization preserves unknown top-level fields; writes are read back and verified. Silent storage failures return an error and attempt to restore the previous primary.
 - Excision requires an intact, uncracked BIT to destroy Unbreakable.
 - Summon rules are extracted into a deterministic, injectable module with automated tests for published rates, pity and duplicate conversion.
-- PR #44 merged into `preview/combat-pages` as `ae42a2d`. Its full pre-merge CI passed; the post-merge verification is running. The isolated Pages deployment #33 completed successfully.
+- PR #44 merged into `preview/combat-pages` as `ae42a2d`. Pre-merge CI #267 and post-merge CI #268 both passed; isolated Pages deployments #33 and #34 completed successfully.
 
 ## Still open
 
