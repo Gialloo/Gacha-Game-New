@@ -162,18 +162,18 @@ export function mountBattleRenderer(){
  }
  const clock=new THREE.Clock();let raf=0;
  function animate(){
-  raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();sync();
+  raf=requestAnimationFrame(animate);const t=reducedMotion?0:clock.getElapsedTime();sync();
   caustics.material.uniforms.time.value=reducedMotion?0:t;waveField.material.uniforms.time.value=reducedMotion?0:t;fogVolume.material.uniforms.time.value=reducedMotion?0:t;cloudVolume.material.uniforms.time.value=reducedMotion?0:t;
   let activeMotion=false;
   for(const v of fighters.values()){
-   const g=v.g,p=g.userData.pose,phase=t*1.7+(v.seed%100)*.07;
+   const g=v.g,p=g.userData.pose,phase=reducedMotion?0:t*1.7+(v.seed%100)*.07;
    if(p==="strike"||p==="stagger")activeMotion=true;
    g.position.y=p==="victory"?Math.sin(t*4)*.08:p==="stagger"?-.16:Math.sin(phase)*.045;
    g.rotation.z=p==="stagger"?.19*Math.sin(t*9):p==="defeat"?-.6:p==="strike"?-.12*Math.sin(t*12):0;
    g.rotation.x=p==="guard"?-.12:0;g.userData.core.material.emissiveIntensity=2+Math.sin(phase*1.7)*.8;g.userData.halo.rotation.z=t*.22;
   }
   motionBlur.uniforms.damp.value=activeMotion&&!reducedMotion?0.84:0.0;
-  haze.children.forEach((p,i)=>{p.position.x+=Math.sin(t*.16+i)*.0018;p.material.opacity=.035+Math.sin(t*.5+i)*.02;});
+  if(!reducedMotion)haze.children.forEach((p,i)=>{p.position.x+=Math.sin(t*.16+i)*.0018;p.material.opacity=.035+Math.sin(t*.5+i)*.02;});
   composer.render();
  }
  const atmosphere=scene.children.find(o=>o.material?.fragmentShader?.includes("float horizon"));if(atmosphere)atmosphere.renderOrder=-100;
