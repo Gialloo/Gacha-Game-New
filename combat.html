@@ -555,7 +555,8 @@ body{overflow-x:hidden}
 .fighter.ally .fighter-info{transform:none}
 .fighter.targeted .fighter-info{border-color:#e4c58a;box-shadow:0 0 0 1px #e4c58a,0 0 24px #d7b77c55}
 .fighter.targeted:after{content:"TARGET";position:absolute;left:50%;top:5px;transform:translateX(-50%);padding:3px 8px;background:#9a4149;color:#fff2df;font-size:8px;letter-spacing:.18em;border:1px solid #e7b77d}
-.attack-links{pointer-events:none}
+.arena .attack-links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.arena .side,.arena .arena-mid{position:relative;z-index:2}
 .tactical-bar{grid-template-columns:minmax(220px,1.4fr) repeat(3,minmax(72px,.35fr)) minmax(220px,1.1fr);min-height:58px}
 .right{grid-template-columns:minmax(150px,.62fr) minmax(0,2.8fr) minmax(150px,.62fr);grid-template-areas:"party dashboard log";gap:8px}
 .dashboard{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
