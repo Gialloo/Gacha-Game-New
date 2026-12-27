@@ -743,18 +743,26 @@ body{overflow-x:hidden}
 import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset, isPlanningPhase } from "./combat-engine.js";
 import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
 import { readGachaSave, getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
+import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
+import { ENCOUNTER_CATALOG, getUnlockedEncounterIds, applyEncounterVictory } from "./encounter-progression.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const gachaStorageKey="astral-atelier-save-v1";
 const partyStorageKey="astral-atelier-party-v1";
-const gachaSave=readGachaSave(localStorage,gachaStorageKey);
+const initialGachaState={gems:3200,dust:0,legendPity:0,epicPity:0,owned:{},freeUsed:false,campaignClears:[]};
+const gachaLoad=loadGachaSave(localStorage,CHARACTER_CATALOG,gachaStorageKey,initialGachaState);
+let gachaSave=gachaLoad.state;
 const ownedCharacterIds=getOwnedCharacterIds(gachaSave,CHARACTER_CATALOG);
 const selectedPartyIds=readSelectedParty(localStorage,partyStorageKey,ownedCharacterIds,3);
+const unlockedEncounterIds=getUnlockedEncounterIds(gachaSave.campaignClears);
+const requestedEncounterId=new URLSearchParams(location.search).get("encounter");
+const activeEncounterId=unlockedEncounterIds.includes(requestedEncounterId)?requestedEncounterId:(unlockedEncounterIds[0]??"null-signal");
+const activeEncounter=ENCOUNTER_CATALOG.find(item=>item.id===activeEncounterId)??ENCOUNTER_CATALOG[0];
 const party=selectedPartyIds.map((id,index)=>{
  const definition=getCharacterDefinition(id);
  return createUnitState({...definition,deploymentOrder:index});
 });
-const enemies=[
+const enemyPool=[
  createUnitState({id:"drone",name:"NULL DRONE",role:"Hostile packet",hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26,deploymentOrder:0,staggerThreshold:58,resistances:{SLASH:1,PIERCE:1,BLUNT:1},threads:[
   {id:"d1",name:"Null Pulse",basePower:4,bits:[{coinPower:2},{coinPower:2}],type:"BLUNT",affinity:"UMBRA"},
   {id:"d2",name:"Static Bite",basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}],type:"PIERCE",affinity:"EMBER"}
@@ -768,6 +776,7 @@ const enemies=[
   {id:"k2",name:"Overheat",basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}],type:"SLASH",affinity:"EMBER"}
  ]})
 ];
+const enemies=activeEncounter.enemyIds.map(id=>enemyPool.find(unit=>unit.id===id)).filter(Boolean);
 const resources=Object.fromEntries(affinities.map(a=>[a,0]));
 let turn=1,phase="PLANNING",selectedSlot=null,selectedThread=null,selectedTarget=null,overclockSelected=false,plan=[],enemyPlan=[],speedOrder=[],pending=null,logEntries=[];
 const $=id=>document.getElementById(id), alive=list=>list.filter(u=>u.hp>0);
