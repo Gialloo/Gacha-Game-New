@@ -510,8 +510,8 @@ function renderForecast(){
   :"~"+ownEstimate.expectedPower.toFixed(1);
  $("forecastBits").textContent=ownEstimate.activeBitCount+" · "+ownEstimate.bitOneChance+"% BIT 1";
  $("forecastDetails").textContent=foeEstimate
-  ?"ESTIMATE ONLY · YOU "+ownEstimate.minPower+"–"+ownEstimate.maxPower+" vs "+foeEstimate.minPower+"–"+foeEstimate.maxPower+" · BIT 1 "+ownEstimate.bitOneChance+"% / "+foeEstimate.bitOneChance+"%"
-  :"ESTIMATE ONLY · "+ownEstimate.minPower+"–"+ownEstimate.maxPower+" POWER · BIT 1 "+ownEstimate.bitOneChance+"% after Corruzione.";
+  ?"IF COLLISION · ESTIMATE ONLY · YOU "+ownEstimate.minPower+"–"+ownEstimate.maxPower+" vs "+foeEstimate.minPower+"–"+foeEstimate.maxPower+" · BIT 1 "+ownEstimate.bitOneChance+"% / "+foeEstimate.bitOneChance+"%"
+  :"ESTIMATE ONLY · RAW THREAD POWER "+ownEstimate.minPower+"–"+ownEstimate.maxPower+" POWER · BIT 1 "+ownEstimate.bitOneChance+"% after Corruzione.";
 }
 function render(){
  $("turnLabel").textContent="TURN "+String(turn).padStart(2,"0")+" · "+phase;
