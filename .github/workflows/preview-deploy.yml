@@ -53,6 +53,8 @@ jobs:
           sed -i 's|./index.html|../index.html|g' site/preview/combat.html
           test -s site/preview/combat.html
           test -s site/preview/combat-engine.js
+          test -s site/preview/gacha-storage.js
+          test -s site/preview/encounter-progression.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
