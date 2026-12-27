@@ -16,6 +16,8 @@ on:
       - ".github/workflows/combat-tests.yml"
   pull_request:
     paths:
+      - "combat-renderer.js"
+      - "combat-renderer-boot.js"
       - "combat.html"
       - "combat-engine.js"
       - "combat-engine.test.js"
