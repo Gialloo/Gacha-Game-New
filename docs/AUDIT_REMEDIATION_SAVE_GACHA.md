@@ -72,8 +72,8 @@ No new currency, monetization, banner rotation, character kits, status effects, 
 - **FIXED:** turn-plan validation now counts only required player slots. Forced actions from CORRUZIONE actors are retained in the turn order but no longer make a complete player plan appear incomplete.
 
 - **FIXED:** staggered allies are now excluded from manual THREAD planning and command controls. The resolver already skips their actions; the planner must not demand actions that cannot execute.
-- **TEST REQUIRED:** Playwright defeat path must prove that a defeated party receives no Star Shards and does not unlock the next encounter; the added regression test weakens the test roster to force a deterministic defeat.
-- **TEST REQUIRED:** rerun the full CI suite after these changes and verify the published preview deployment.
+- **FIXED / VERIFIED:** Playwright defeat path proves that a defeated party receives no Star Shards, records no clear, and cannot unlock the next encounter. The regression test weakens the test roster to force a deterministic defeat.
+- **PASS / VERIFIED:** CI run #52124234212 passed 106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test, and 5 Playwright E2E scenarios. Preview Pages deployment #52171660422 completed successfully.
 
 ### Scope boundary
 These changes do not alter summon rates, pity, currency values, character ownership, combat damage formulas, or campaign reward amounts. They protect the existing game loop rather than redesigning its economy.

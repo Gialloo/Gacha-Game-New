@@ -78,21 +78,31 @@ This table describes the browser preview, not a Godot build.
 
 Do not add systems until the existing journey has reliable end-to-end coverage.
 
-### Required journeys
+### Already verified in the current browser suite (27 Dec 2026)
 
-1. Fresh browser state → first-run Gacha → summon → owned roster.
-2. Owned roster → select legal party → save → reload → same party restored.
-3. Party → campaign selection → encounter → victory → first-clear reward → next encounter unlocked.
-4. Repeat a cleared encounter → no duplicate first-clear reward.
-5. Defeat → no reward → no next-stage unlock → safe retry.
-6. Use EGO through a complete encounter, including resource generation, cost payment, Corruzione, and any relevant cancellation/forced-resolution edge case.
-7. Save corruption or rejected storage write → explicit safe recovery; never silently grant or lose a reward.
-8. Two tabs or concurrent actions → no lost currency, free wish, ownership, pity, or party state.
+The current CI run proves these journeys; they are not open blockers:
+
+1. Fresh browser state → free summon → ownership → party deployment → reload → combat planning.
+2. Mobile planning at portrait and landscape viewports, including keyboard selection and explicit THREAD/target assignment.
+3. First encounter victory → exactly one first-clear reward → persisted clear record → second encounter unlock and entry.
+4. Deterministic defeat → no reward → no clear record → later encounter remains locked and redirects to the first unlocked encounter.
+5. Two open tabs summoning concurrently preserve the latest currency, pity, free-wish and ownership state.
+6. A panicked enemy remains targetable and does not softlock the player turn.
+
+The verified CI run for code commit `72a695f6e23f539b1e1260b6f81cf14b1dcf0051` passed 106 Node tests, 18 HTML/UI contract tests, 1 Pages deployment contract test, and all 5 Playwright E2E scenarios. The preview Pages deployment on the current branch also completed successfully.
+
+### Still required journeys
+
+1. Complete all three campaign encounters in one browser session and verify all clear records/rewards survive reload.
+2. Use EGO in a real encounter from resource generation through payment, Corruzione and resolution; include forced/rolled Corrosion and overclock where the intended player flow permits.
+3. Exercise corrupt-save recovery and rejected storage writes through the actual UI, not only storage unit tests.
+4. Verify repeat-clear idempotency through the page, not only the pure progression function.
+5. Verify campaign reward and summon transactions cannot overwrite one another across tabs; current multi-tab E2E covers summons, not a simultaneous campaign claim.
+6. Continue physical-device, assistive-technology and long-session QA.
 
 ### Acceptance criteria
 
-- Each journey has a deterministic browser test with an explicit initial state and final assertions.
-- Victory and defeat are both tested through the real page, not only through isolated engine functions.
+- Each still-required journey has a deterministic browser test with an explicit initial state and final assertions.
 - A reward is granted exactly once and only after a valid victory.
 - Reloading at every meaningful transition does not duplicate or erase progress.
 - Storage failure is visible and does not produce a false success state.
@@ -100,7 +110,7 @@ Do not add systems until the existing journey has reliable end-to-end coverage.
 
 ### TEST REQUIRED
 
-A Chromium test at 390×844 is useful evidence for a narrow viewport, but it is not iPhone Safari, Android Chrome, real touch input, or device-performance validation.
+Chromium coverage at 390×844, 390×667 and landscape is useful evidence for responsive layout and pointer/keyboard interactions, but it is not iPhone Safari, Android Chrome, real touch input, assistive technology or device-performance validation.
 
 ## 4. P1 — Prove COLLISION mastery and roster differentiation
 
