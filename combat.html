@@ -1096,10 +1096,17 @@ function bind(){
   const drag=pointerDrag;pointerDrag=null;drag.ghost?.remove();
   document.querySelectorAll(".intent-drop.drag-over").forEach(node=>node.classList.remove("drag-over"));
   if(!drag.moved)return;
+  setTimeout(()=>{suppressDashboardClick=false;},0);
   const drop=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-enemy-slot],[data-enemy-unit]");
   if(!drop){log("Drop the THREAD directly onto a declared enemy action.");return;}
   const targetId=drop.dataset.enemySlot??("unit:"+drop.dataset.enemyUnit);
   if(!assignDraggedThread(drag.unitId,drag.slotId,drag.threadId,targetId))log("This THREAD cannot be assigned to that slot.");
+ });
+ listenDocument("pointercancel",e=>{
+  if(!pointerDrag||e.pointerId!==pointerDrag.pointerId)return;
+  pointerDrag.ghost?.remove();pointerDrag=null;
+  document.querySelectorAll(".intent-drop.drag-over").forEach(node=>node.classList.remove("drag-over"));
+  suppressDashboardClick=false;
  });
  $("dashboard").addEventListener("click",e=>{
   if(!isPlanningPhase(phase))return;
