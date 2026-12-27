@@ -91,6 +91,25 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     assert.ok(battlefieldGeometry.allies.right <= battlefieldGeometry.center.left + 1, "allies must remain left of the central lane");
     assert.ok(battlefieldGeometry.enemies.left >= battlefieldGeometry.center.right - 1, "enemies must remain right of the central lane");
     assert.ok(battlefieldGeometry.enemies.right <= battlefieldGeometry.arena.right + 1, "enemies must stay inside the right battlefield lane");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const desktopGeometry = await page.evaluate(() => {
+      const rect = selector => {
+        const r = document.querySelector(selector).getBoundingClientRect();
+        return { left: r.left, right: r.right };
+      };
+      return {
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        arena: rect(".arena"),
+        allies: rect("#allyField"),
+        center: rect(".arena-mid"),
+        enemies: rect("#enemyField")
+      };
+    });
+    assert.ok(desktopGeometry.documentWidth <= desktopGeometry.viewportWidth + 1, "desktop battle layout must not create horizontal page overflow");
+    assert.ok(desktopGeometry.allies.right <= desktopGeometry.center.left + 1, "desktop allies must remain left of the central lane");
+    assert.ok(desktopGeometry.enemies.left >= desktopGeometry.center.right - 1, "desktop enemies must remain right of the central lane");
+    await page.setViewportSize({ width: 390, height: 844 });
 
     await page.locator("#dashboard [data-slot]").first().click();
     const thread = page.locator("#dashboard [data-actor-thread]").first();
