@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   bitOneChance, isPlanningPhase, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
-  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion, calculateCoinDamage, resistanceModifier, calculateLevelPower, payEgoCostUnstable
+  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion, calculateCoinDamage, resistanceModifier, calculateLevelPower, estimateThreadPower, payEgoCostUnstable
 } from "./combat-engine.js";
 import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
 import { readGachaSave, getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
@@ -43,6 +43,23 @@ test("Excision BIT destroys opposing Unbreakable BIT",()=>{
   const r=resolveCollision({attacker:{id:"a",corruzione:0},defender:{id:"d",corruzione:0},
     attackerThread:{basePower:9,bits:[{coinPower:0,excision:true}]},defenderThread:{basePower:1,bits:[{coinPower:5,unbreakable:true}]},random:()=>0});
   assert.equal(r.exchanges[0].cracked.type,"EXCISED");assert.equal(r.crackedRetaliation.hitCount,0);
+});
+
+test("cracked or destroyed Excision BIT cannot destroy an Unbreakable BIT", () => {
+  for (const excisionBit of [
+    { coinPower: 0, excision: true, cracked: true },
+    { coinPower: 0, excision: true, destroyed: true }
+  ]) {
+    const r = resolveCollision({
+      attacker: { id: "a", corruzione: 0 }, defender: { id: "d", corruzione: 0 },
+      attackerThread: { basePower: 9, bits: [excisionBit, { coinPower: 0 }] },
+      defenderThread: { basePower: 1, bits: [{ coinPower: 5, unbreakable: true }] },
+      random: () => 0
+    });
+    assert.equal(r.winner, "ATTACKER");
+    assert.equal(r.exchanges[0].cracked.type, "CRACKED_UNBREAKABLE");
+    assert.equal(r.crackedRetaliation.hitCount, 1);
+  }
 });
 test("Guard generates shield and damage consumes shield before HP",()=>{
   const u=createUnitState({id:"u",hp:100}); const guard=resolveGuard(u,{basePower:4,bits:[{coinPower:2}]},()=>0);
@@ -395,4 +412,18 @@ test("combat page exposes the Overclock selection control and stable/unstable pa
   assert.match(html,/unstableOverclock/);
   assert.match(html,/payEgoCostUnstable/);
   assert.match(html,/targetMode:stable\?"CONTROLLED":"INDISCRIMINATE"/);
+});
+
+test("planning power estimate reports BIT chance and excludes cracked or destroyed BITs", () => {
+  const estimate = estimateThreadPower(
+    { corruzione: 50, offense: 30, defense: 20 },
+    { basePower: 5, bits: [
+      { coinPower: 2 }, { coinPower: 3 }, { coinPower: 9, cracked: true }, { coinPower: 8, destroyed: true }
+    ] }
+  );
+  assert.equal(estimate.minPower, 5);
+  assert.equal(estimate.maxPower, 10);
+  assert.equal(estimate.expectedPower, 7.5);
+  assert.equal(estimate.bitOneChance, 50);
+  assert.equal(estimate.activeBitCount, 2);
 });
