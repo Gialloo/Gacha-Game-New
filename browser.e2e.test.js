@@ -291,7 +291,7 @@ test("campaign defeat grants no reward and does not unlock the next encounter", 
     await page.route("**/character-catalog.js", async route => {
       const response = await route.fetch();
       const source = await response.text();
-      const fragileCatalog = source.replace(/hp:\d+, maxHp:\d+, speedRange:\\[\d+,\d+\\]/g, "hp:1, maxHp:1, speedRange:[1,1]");
+      const fragileCatalog = source.replace("hp:130, maxHp:130, speedRange:[3,7]", "hp:1, maxHp:1, speedRange:[1,1]").replace("offense:30, defense:28", "offense:0, defense:0");
       assert.notEqual(fragileCatalog, source, "test fixture must weaken playable characters");
       await route.fulfill({ response, body: fragileCatalog });
     });
