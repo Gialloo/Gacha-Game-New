@@ -172,7 +172,7 @@ test("Commit requires an explicit THREAD and target for every active ally slot",
 test("combat planning inputs are inert during turn resolution", () => {
   const body = name => {
     const start = html.indexOf(name);
-    const end = html.indexOf("\\n}", start);
+    const end = html.indexOf(String.fromCharCode(10)+"}", start);
     return html.slice(start, end < 0 ? html.length : end);
   };
   for (const [name, guard] of [
