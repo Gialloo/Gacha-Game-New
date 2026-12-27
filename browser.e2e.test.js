@@ -532,7 +532,7 @@ test("full campaign: all three first clears and rewards persist across encounter
         "each ordered campaign encounter must reach a terminal result");
       const expectedTitle = stage === encounterIds.length - 1 ? "CAMPAIGN COMPLETE" : "SIGNAL CONTAINED";
       assert.equal((await page.locator("#encounterResultTitle").textContent()).trim(), expectedTitle);
-      assert.match(await page.locator("#encounterReward").textContent(), /\\+160 STAR SHARDS/);
+      assert.match(await page.locator("#encounterReward").textContent(), /\+160 STAR SHARDS/);
 
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
       assert.equal(saved.gems, 3200 + 160 * (stage + 1));
