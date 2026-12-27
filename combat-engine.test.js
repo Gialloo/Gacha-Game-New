@@ -44,6 +44,23 @@ test("Excision BIT destroys opposing Unbreakable BIT",()=>{
     attackerThread:{basePower:9,bits:[{coinPower:0,excision:true}]},defenderThread:{basePower:1,bits:[{coinPower:5,unbreakable:true}]},random:()=>0});
   assert.equal(r.exchanges[0].cracked.type,"EXCISED");assert.equal(r.crackedRetaliation.hitCount,0);
 });
+
+test("cracked or destroyed Excision BIT cannot destroy an Unbreakable BIT", () => {
+  for (const excisionBit of [
+    { coinPower: 0, excision: true, cracked: true },
+    { coinPower: 0, excision: true, destroyed: true }
+  ]) {
+    const r = resolveCollision({
+      attacker: { id: "a", corruzione: 0 }, defender: { id: "d", corruzione: 0 },
+      attackerThread: { basePower: 9, bits: [excisionBit, { coinPower: 0 }] },
+      defenderThread: { basePower: 1, bits: [{ coinPower: 5, unbreakable: true }] },
+      random: () => 0
+    });
+    assert.equal(r.winner, "ATTACKER");
+    assert.equal(r.exchanges[0].cracked.type, "CRACKED_UNBREAKABLE");
+    assert.equal(r.crackedRetaliation.hitCount, 1);
+  }
+});
 test("Guard generates shield and damage consumes shield before HP",()=>{
   const u=createUnitState({id:"u",hp:100}); const guard=resolveGuard(u,{basePower:4,bits:[{coinPower:2}]},()=>0);
   assert.equal(guard.shieldGained,6);const hit=applyDamage(u,10);assert.equal(hit.shieldAbsorbed,6);assert.equal(u.hp,96);
@@ -395,4 +412,20 @@ test("combat page exposes the Overclock selection control and stable/unstable pa
   assert.match(html,/unstableOverclock/);
   assert.match(html,/payEgoCostUnstable/);
   assert.match(html,/targetMode:stable\?"CONTROLLED":"INDISCRIMINATE"/);
+});
+
+test("combat planning handlers and commit enforce phase lock and complete slot assignment", () => {
+  const html = readFileSync(new URL("./combat.html", import.meta.url), "utf8");
+  const scriptStart = html.indexOf('<script type="module">');
+  const scriptEnd = html.indexOf("</script>", scriptStart);
+  const source = html.slice(scriptStart, scriptEnd);
+  for (const [name, pattern] of [
+    ["chooseSlot", /function chooseSlot\(id\)\s*\{\s*if\(!isPlanningPhase\(phase\)\)return;/],
+    ["chooseThread", /function chooseThread\(id\)\s*\{\s*if\(!isPlanningPhase\(phase\)\|\|!selectedSlot\)return;/],
+    ["assignThread", /function assignThread\(\)\s*\{\s*if\(!isPlanningPhase\(phase\)\|\|!selectedSlot/],
+    ["defenseAction", /function defenseAction\(type="GUARD"\)\s*\{\s*if\(!isPlanningPhase\(phase\)\|\|!selectedSlot\)return;/],
+    ["commitTurn", /async function commitTurn\(\)\s*\{\s*if\(!isPlanningPhase\(phase\)\)return;\s*const expectedSlotIds=/]
+  ]) assert.match(source, pattern, name + " must reject mutations outside planning");
+  assert.match(source, /expectedSlotIds\.some\(id=>!plannedSlots\.has\(id\)\)/);
+  assert.doesNotMatch(source, /Fill unassigned slots with the first THREAD/);
 });
