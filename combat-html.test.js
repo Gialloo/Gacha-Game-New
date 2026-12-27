@@ -188,3 +188,10 @@ test("campaign rewards share the summon transaction lock and combat errors fail 
   assert.ok(html.includes("catch(error){interruptEncounter(error);}"), "turn resolution must not leave the game stuck in RESOLVING");
   assert.ok(html.includes("await finishEncounter("), "victory/defeat handling must finish before the turn action returns");
 });
+
+test("living enemies without an active THREAD remain valid unopposed targets", () => {
+  assert.ok(html.includes('NO ACTIVE THREAD · UNOPPOSED'), "a panicked enemy must remain targetable");
+  assert.ok(html.includes('selectedTarget.startsWith("unit:")'), "unit-only target IDs must resolve without an enemy action slot");
+  assert.ok(html.includes('targetSlotId=targetAction?.slotId??null'), "unopposed attacks must not invent an opposing slot");
+  assert.ok(html.includes('const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find'), "enemy field selection must allow a living enemy with no planned action");
+});
