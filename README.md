@@ -34,4 +34,16 @@ Open `combat.html` to play the **Packet Collision** combat lab.
 
 Character identities and authored kits are original Astral Atelier content. Packet Collision retains its own established combat grammar and does not copy Limbus Company character expression or individual kits.
 
-The roster catalog and owned-party selection are implemented on the open draft PR. GitHub Actions run #102 passed 74/74 automated tests. This is not browser/device validation: real-browser playtesting, mobile checks, encounter/reward-loop completion, and character balance validation remain outstanding.
+## Validation status
+
+- The ten-character catalog, owned-party selection, and combat integration are implemented in the isolated `preview/combat-pages` branch.
+- Automated unit/contract tests pass.
+- A Playwright Chromium smoke test passes at a 390×844 portrait-mobile viewport. It verifies free summon → ownership save → party deployment → reload persistence → THREAD selection → enemy targeting and combat planning.
+- This browser test does **not** verify a full victory/defeat encounter, physical iPhone/Safari behavior, or device performance.
+
+## Remaining release gaps
+
+- No reward-bearing encounter campaign or post-battle progression loop is connected yet; the current encounter is a fixed prototype and refresh restarts it.
+- MEMORY and Tremor are not implemented.
+- Several roster roles still need distinct, mechanically proven payoffs; Luna, Vesper, and Bloom are the clearest gaps.
+- Encounter variety, character balance, physical mobile QA, accessibility review, and production art/audio remain outstanding.
