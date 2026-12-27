@@ -63,7 +63,7 @@ The roster is **not yet ten proven playstyles**. The strongest mechanically dist
 
 ## Automated validation
 
-The branch reports GitHub Actions run #101 as **74/74 tests passed**. The suite covers:
+The branch reports GitHub Actions run #102 as **74/74 tests passed**. The suite covers:
 - catalog IDs, uniqueness, THREAD/EGO counts and catalog validation;
 - character instantiation and basic THREAD resolution;
 - EGO costs and Corrosion variants;
