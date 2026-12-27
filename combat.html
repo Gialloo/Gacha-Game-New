@@ -396,7 +396,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  <aside class="right">
   <section class="box party-box" id="partyPanel"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><label class="encounter-picker"><span>Campaign encounter</span><select id="encounterSelect" aria-label="Campaign encounter"></select></label><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div><a class="mobile-return" href="./index.html">RETURN TO SUMMONS ↗</a></section>
   <section class="box dashboard-box">
-   <div class="box-head"><div class="eyebrow">Command deck / Speed order</div><span class="micro-label">THREAD ASSIGNMENT</span></div>
+   <div class="box-head"><div class="eyebrow">Command deck / Speed order</div><span class="micro-label">DRAG THREAD → INTENT</span></div>
    <div id="dashboard" class="dashboard"></div>
    <div class="command-columns">
     <div class="command-panel"><div class="eyebrow">Available THREADS</div><div id="skillList" class="skill-list"></div></div>
@@ -643,7 +643,7 @@ function render(){
  $("turnLabel").textContent="TURN "+String(turn).padStart(2,"0")+" · "+phase;
  $("phaseTitle").textContent=phase==="PLANNING"?"PLANNING PHASE":phase==="RESOLVING"?"COLLISION IN PROGRESS":"ENCOUNTER COMPLETE";
  $("phaseCount").textContent="TURN "+String(turn).padStart(2,"0");
- $("phaseHint").textContent=phase==="PLANNING"?(requiredSlots.length?"Assign a THREAD and target to every slot. "+plan.length+"/"+requiredSlots.length+" assigned.":"No ally actions available. Commit to resolve the enemy turn."):"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
+ $("phaseHint").textContent=phase==="PLANNING"?(requiredSlots.length?"Drag a THREAD onto an enemy intent (or an unopposed enemy) for each ally slot. "+plan.length+"/"+requiredSlots.length+" assigned.":"No ally actions available. Commit to resolve the enemy turn."):"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
  renderField();renderDashboard();renderSkills();renderTargets();renderResources();renderForecast();
  $("commitBtn").disabled=!isPlanningPhase(phase)||!isPlanComplete();
  $("overclockBtn").disabled=!isPlanningPhase(phase)||!selectedSlot||!selectedThread?.ego;
