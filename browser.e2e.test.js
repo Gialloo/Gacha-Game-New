@@ -196,13 +196,16 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
           const started=Date.now();
           const check=()=>{
             const view=document.querySelector("#clashView"),left=document.querySelector("#clashLeftPortrait"),right=document.querySelector("#clashRightPortrait");
-            if(view?.classList.contains("open")&&left?.querySelector("svg")&&right?.querySelector("svg")){
-              resolve({open:true,leftVisible:left.getBoundingClientRect().width>0,rightVisible:right.getBoundingClientRect().width>0,leftActive:left.classList.contains("active"),rightActive:right.classList.contains("active")});return;
+            const message=document.querySelector("#clashMessage")?.textContent??"";
+            const leftPower=document.querySelector("#clashLeftPower")?.textContent??"—";
+            const rightPower=document.querySelector("#clashRightPower")?.textContent??"—";
+            if(view?.classList.contains("open")&&left?.querySelector("svg")&&right?.querySelector("svg")&&message.startsWith("Exchange 1 /")&&leftPower!=="—"&&rightPower!=="—"){
+              resolve({open:true,leftVisible:left.getBoundingClientRect().width>0,rightVisible:right.getBoundingClientRect().width>0,leftActive:left.classList.contains("active"),rightActive:right.classList.contains("active"),resultsVisible:true});return;
             }
             if(Date.now()-started>10000){resolve({open:false});return;}requestAnimationFrame(check);
           };check();
         }));
-        assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true},"both combatants must be visible and animated while clash results are displayed");
+        assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true,resultsVisible:true},"both combatants must be visible and animated while clash results are displayed");
       }
       const expectedTurn = String(turn + 2).padStart(2, "0");
       await page.waitForFunction(expected => {
