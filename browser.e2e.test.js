@@ -682,7 +682,7 @@ test("EGO player journey: affinity generation, payment, Corruzione and cinematic
     const reservesAfterEgo = await page.locator("#resources").textContent();
     assert.match(reservesAfterEgo, /LUMEN 0/);
     assert.match(reservesAfterEgo, /PRISM 0/);
-    assert.match(await page.locator('#allyField [data-unit="luna"] .fighter-tags').textContent(), /CORR 45/);
+    assert.match(await page.locator('#allyField [data-unit="luna"] .fighter-tags').textContent(), /CORR 10/);
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
