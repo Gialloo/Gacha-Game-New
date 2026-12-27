@@ -451,3 +451,103 @@ test("a panicked enemy remains targetable and does not softlock the player turn"
     if (server.exitCode === null) server.kill("SIGTERM");
   }
 });
+
+
+test("full campaign: all three first clears and rewards persist across encounters", { timeout: 90000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
+    cwd: process.cwd(),
+    stdio: "ignore"
+  });
+  let browser;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+
+    // Keep this test focused on campaign progression: enemies remain real catalog
+    // entries but have one HP, one slow slot and a zero-power intent.
+    await page.route("**/combat.html*", async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const campaignFixture = source
+        .replace("hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26",
+          "hp:1,maxHp:1,maxSlots:1,speedRange:[1,1],corruzione:50,offense:0,defense:0")
+        .replace("hp:95,maxHp:95,maxSlots:2,speedRange:[4,8],corruzione:50,offense:28,defense:25",
+          "hp:1,maxHp:1,maxSlots:1,speedRange:[1,1],corruzione:50,offense:0,defense:0")
+        .replace("hp:160,maxHp:160,maxSlots:2,speedRange:[1,5],corruzione:50,offense:29,defense:29",
+          "hp:1,maxHp:1,maxSlots:1,speedRange:[1,1],corruzione:50,offense:0,defense:0")
+        .replaceAll("basePower:4,bits:[{coinPower:2},{coinPower:2}]", "basePower:0,bits:[{coinPower:0}]")
+        .replaceAll("basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}]", "basePower:0,bits:[{coinPower:0}]")
+        .replace("basePower:5,bits:[{coinPower:2},{coinPower:2}]", "basePower:0,bits:[{coinPower:0}]");
+      assert.notEqual(campaignFixture, source, "campaign fixture must modify the three enemy definitions");
+      assert.equal((campaignFixture.match(/hp:1,maxHp:1,maxSlots:1/g) || []).length, 3,
+        "all three campaign enemies must be covered by the fixture");
+      assert.equal((campaignFixture.match(/basePower:0,bits:\\[\\{coinPower:0\\}\\]/g) || []).length, 6,
+        "all six enemy THREAD definitions must be weakened");
+      await route.fulfill({ response, body: campaignFixture });
+    });
+
+    await page.addInitScript(() => {
+      localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
+        schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
+        owned: { luna: 1, sol: 1, pippin: 1 }, freeUsed: true, campaignClears: []
+      }));
+      localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna", "sol", "pippin"]));
+      Math.random = () => 0;
+    });
+
+    const encounterIds = ["null-signal", "echoes-in-static", "broken-kernel"];
+    const expectedEnemies = [1, 2, 3];
+    const threadByUnit = { luna: "l1", sol: "s1", pippin: "p2" };
+    await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+
+    for (let stage = 0; stage < encounterIds.length; stage += 1) {
+      if (stage > 0) {
+        await page.waitForURL(url => url.searchParams.get("encounter") === encounterIds[stage],
+          { waitUntil: "domcontentloaded" });
+      }
+      await page.waitForFunction(count =>
+        document.querySelectorAll("#enemyField [data-unit]").length === count,
+      expectedEnemies[stage], { timeout: 10000 });
+
+      for (let turn = 0; turn < 3; turn += 1) {
+        if (await page.locator("#encounterResult").isVisible()) break;
+        const slotIds = await page.locator("#dashboard [data-slot]")
+          .evaluateAll(nodes => nodes.map(node => node.dataset.slot));
+        for (const slotId of slotIds) {
+          const unitId = slotId.split("-slot-")[0];
+          const threadId = threadByUnit[unitId];
+          assert.ok(threadId, "every deployed ally must have a test THREAD");
+          await page.locator('#dashboard [data-slot="' + slotId + '"]').click();
+          await page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadId + '"]').click();
+          await page.locator("#enemyField .fighter:not(.dead)").first().click();
+        }
+        assert.equal(await page.locator("#commitBtn").isEnabled(), true,
+          "every available ally slot must be assigned before committing");
+        await page.locator("#commitBtn").click();
+        await page.locator("#encounterResult").waitFor({ state: "visible", timeout: 15000 });
+      }
+
+      assert.equal(await page.locator("#encounterResult").isVisible(), true,
+        "each ordered campaign encounter must reach a terminal result");
+      const expectedTitle = stage === encounterIds.length - 1 ? "CAMPAIGN COMPLETE" : "SIGNAL CONTAINED";
+      assert.equal((await page.locator("#encounterResultTitle").textContent()).trim(), expectedTitle);
+      assert.match(await page.locator("#encounterReward").textContent(), /\\+160 STAR SHARDS/);
+
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
+      assert.equal(saved.gems, 3200 + 160 * (stage + 1));
+      assert.deepEqual(saved.campaignClears, encounterIds.slice(0, stage + 1));
+
+      if (stage < encounterIds.length - 1) {
+        await page.locator("#retryEncounterBtn").click();
+      }
+    }
+
+    const finalSave = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
+    assert.equal(finalSave.gems, 3680);
+    assert.deepEqual(finalSave.campaignClears, encounterIds);
+  } finally {
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
