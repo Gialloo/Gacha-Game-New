@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 
 const html = readFileSync(new URL("./combat.html", import.meta.url), "utf8");
 const renderer = readFileSync(new URL("./combat-renderer.js", import.meta.url), "utf8");
+const rendererBoot = readFileSync(new URL("./combat-renderer-boot.js", import.meta.url), "utf8");
 const gachaIndex = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 const previewWorkflow = readFileSync(new URL("./.github/workflows/preview-deploy.yml", import.meta.url), "utf8");
 
@@ -211,4 +212,10 @@ test("WebGL context loss restores the original SVG combatants", () => {
   assert.ok(renderer.includes("dispose({restoreSprites:true})"), "context loss must stop rendering and dispose GPU resources");
   assert.ok(renderer.includes('node.classList.remove("has-realtime-model")'), "the original character sprites must become visible again");
   assert.ok(renderer.includes('window.addEventListener("pagehide",()=>dispose()'), "renderer resources must still be released on navigation");
+});
+
+test("narrow combat viewports use original 2D character art without WebGL", () => {
+  assert.ok(rendererBoot.includes('window.matchMedia?.("(max-width: 900px)")?.matches'));
+  assert.ok(rendererBoot.includes("using original 2D character art"));
+  assert.ok(rendererBoot.includes('import("./combat-renderer.js")'), "desktop may still use the optional live renderer");
 });
