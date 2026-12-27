@@ -161,7 +161,7 @@ test("combat targets are keyboard-operable and the collision dialog has accessib
 test("Commit requires an explicit THREAD and target for every active ally slot", () => {
   assert.ok(html.includes("function requiredPlanSlotIds()"));
   assert.ok(html.includes("function isPlanComplete()"));
-  assert.ok(html.includes("plan.length===ids.length&&ids.every(id=>plan.some(a=>a.slotId===id))"));
+  assert.ok(html.includes("isActionPlanComplete(requiredPlanSlotIds(),plan)"));
   assert.ok(html.includes("if(!isPlanComplete())"));
   assert.ok(!html.includes("// Fill unassigned slots with the first THREAD"));
   assert.ok(html.includes('plan.length+"/"+requiredSlots.length+" assigned."'));
