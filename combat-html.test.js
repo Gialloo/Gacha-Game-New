@@ -59,6 +59,7 @@ test("mobile portrait keeps every THREAD and commit control inside a fixed viewp
   assert.ok(html.includes('$("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))"'), "command deck rows must adapt to the actual number of deployed allies");
   assert.ok(style.includes(".commit-btn{min-height:44px"), "the primary action must meet the 44px touch target");
   assert.ok(style.includes(".party-box,.logbox{display:none}"));
+  assert.ok(!style.includes("}\\n .party-box"), "mobile overlay selectors must be separated by a real CSS newline");
   assert.ok(style.includes(".party-box.mobile-open,.logbox.mobile-open{display:block;position:fixed"));
   assert.ok(html.includes("class=\"mobile-return\""), "the roster overlay must keep the return-to-summons path accessible");
   assert.ok(style.includes(".top-tool{min-height:44px;min-width:56px"), "mobile overlay controls must meet a usable touch target");
