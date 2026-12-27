@@ -142,6 +142,29 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .encounter-reward{margin:16px 0;padding:12px;border:1px solid #ffd77d55;color:#ffe4a5;background:#ffd77d10;font-weight:700}
 .encounter-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:18px}
 .encounter-result-actions .btn,.encounter-result-actions a{min-height:40px;padding:10px 14px;text-decoration:none}
+.stage.battle-shake{animation:stage-impact .32s ease-out}
+.fighter.pose-windup .fighter-art{animation:sprite-windup .18s ease-out}
+.fighter.pose-attack .fighter-art{animation:sprite-attack .34s ease-out}
+.fighter.pose-hit .fighter-art{animation:sprite-hit .3s ease-out}
+.fighter.pose-clash .fighter-art{animation:sprite-clash .36s ease-out}
+.fighter.pose-guard .fighter-art{animation:sprite-guard .42s ease-out}
+.ego-cinematic.phase-reveal .ego-cine-ring{animation:cine-ring .7s ease-out forwards}
+.ego-cinematic.phase-reveal .ego-cine-art{animation:cine-character .7s .1s ease-out forwards}
+.ego-cinematic.phase-reveal .ego-cine-copy{animation:cine-copy .6s .25s ease-out forwards}
+.ego-cinematic.phase-release .ego-cine-ring{animation:cine-release .55s ease-in forwards}
+.ego-cinematic.phase-release .ego-cine-art{animation:cine-burst .55s ease-in forwards}
+@keyframes stage-impact{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-1px)}}
+@keyframes sprite-windup{0%{transform:translateX(0)}55%{transform:translateX(-7px) scale(.97,1.03);filter:brightness(1.3)}100%{transform:translateX(0)}}
+@keyframes sprite-attack{0%{transform:translateX(0)}35%{transform:translate(12px,-5px) scale(1.05,.97);filter:brightness(1.6)}100%{transform:translateX(0)}}
+@keyframes sprite-hit{0%,100%{transform:translateX(0)}25%{transform:translateX(7px) rotate(2deg);filter:brightness(1.7)}60%{transform:translateX(-4px)}}
+@keyframes sprite-clash{0%,100%{transform:translateX(0)}35%{transform:translateX(-9px) scale(.97,1.03);filter:brightness(1.7)}70%{transform:translateX(6px)}}
+@keyframes sprite-guard{0%,100%{transform:translateY(0)}35%{transform:translateY(-4px) scale(.95,1.05);filter:brightness(1.4)}}
+@keyframes cine-ring{to{transform:scale(1) rotate(0);opacity:.85}}
+@keyframes cine-character{to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes cine-copy{to{transform:translateX(0);opacity:1}}
+@keyframes cine-release{to{transform:scale(1.7) rotate(18deg);opacity:0}}
+@keyframes cine-burst{to{transform:translateY(-12px) scale(1.18);opacity:0;filter:brightness(3)}}
+@keyframes cine-scan{to{transform:translateY(70px) rotate(-12deg)}}
 @media(max-width:1050px){
  .wrap{padding:6px;gap:6px}
  .arena{min-height:clamp(270px,42vh,410px);padding:14px 8px 30px}
