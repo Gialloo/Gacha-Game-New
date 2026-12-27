@@ -7,6 +7,13 @@ import { chromium } from "playwright";
 const PORT = 4173;
 const BASE_URL = "http://127.0.0.1:" + PORT;
 
+async function stopServer(server) {
+  if (server.exitCode !== null) return;
+  const exited = new Promise(resolve => server.once("exit", resolve));
+  server.kill("SIGTERM");
+  await Promise.race([exited, delay(1000)]);
+}
+
 async function waitForServer(server) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     if (server.exitCode !== null) throw new Error("Local test server exited before becoming ready.");
@@ -89,7 +96,7 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     assert.equal(await page.locator("#dashboard .slot").count(), 1);
   } finally {
     await browser?.close();
-    if (server.exitCode === null) server.kill("SIGTERM");
+    await stopServer(server);
   }
 });
 
