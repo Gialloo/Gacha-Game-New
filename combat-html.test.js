@@ -50,7 +50,7 @@ test("combat HUD keeps every required interaction hook unique", () => {
 test("mobile portrait keeps every THREAD and commit control inside a fixed viewport HUD", () => {
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
   assert.ok(style.includes("@media(max-width:680px)"));
-  assert.ok(style.includes("height:calc(100dvh - 44px)"));
+  assert.ok(style.includes("height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom))"));
   assert.ok(style.includes("display:flex;flex-direction:column;overflow:hidden;padding:5px;gap:5px"), "mobile viewport must allocate space through a constrained flex stack");
   assert.ok(style.includes(".right{display:flex;flex:1 1 0;flex-direction:column;min-height:0;height:auto;overflow:hidden}"), "the command deck must consume only the remaining viewport height");
   assert.ok(style.includes(".dashboard-box{position:relative;inset:auto;flex:1 1 0;height:100%;min-height:0;z-index:5;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto"), "the command deck must stay inside the flex viewport, not use a fixed overlay");
@@ -63,9 +63,13 @@ test("mobile portrait keeps every THREAD and commit control inside a fixed viewp
   assert.ok(style.includes(".party-box.mobile-open,.logbox.mobile-open{display:block;position:fixed"));
   assert.ok(html.includes("class=\"mobile-return\""), "the roster overlay must keep the return-to-summons path accessible");
   assert.ok(style.includes(".top-tool{min-height:44px;min-width:56px"), "mobile overlay controls must meet a usable touch target");
-  assert.ok(style.includes(".actor-thread b{font-size:10px"), "THREAD names must use readable mobile type");
-  assert.ok(style.includes(".defense-actions .btn{flex:0 0 auto;min-height:40px"), "secondary action controls must remain comfortably tappable");
-  assert.ok(style.includes(".fighter-name{font-size:10px"), "fighter names must use readable mobile type");
+  assert.ok(style.includes(".actor-thread b{font-size:12px"), "THREAD names must use readable mobile type");
+  assert.ok(style.includes(".actor-row{display:grid;grid-template-columns:repeat(3,44px) minmax(0,1fr);grid-template-rows:16px 44px"), "each ally row must expose all slot and THREAD controls without vertical scrolling");
+  assert.ok(style.includes(".command-columns .command-panel:first-child{display:none}"), "the duplicate THREAD list must not consume mobile HUD space");
+  assert.ok(style.includes(".targets{display:flex;flex-wrap:nowrap"), "enemy interception choices must remain available in a compact horizontal strip");
+  assert.ok(style.includes("env(safe-area-inset-bottom)"), "mobile HUD must respect device safe areas");
+  assert.ok(style.includes(".defense-actions .btn{flex:0 0 auto;min-height:44px"), "secondary action controls must remain comfortably tappable");
+  assert.ok(style.includes(".fighter-name{font-size:12px"), "fighter names must use readable mobile type");
   assert.ok(!style.includes("rotate(90deg)"));
   assert.ok(!style.includes("position:fixed;inset:0 auto auto 0;width:100vh"));
 });
