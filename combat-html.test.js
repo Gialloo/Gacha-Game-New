@@ -31,6 +31,8 @@ test("combat HUD keeps every required interaction hook unique", () => {
   assert.deepEqual(duplicates, []);
   assert.ok(html.includes('id="egoCinematic"'), "EGO cinematic overlay must exist");
   assert.ok(html.includes("function playEgoCinematic"), "EGO cinematic runner must exist");
+  const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
+  assert.ok(style.includes(".ego-cinematic.open{display:grid}"), "EGO cinematic must become visible through its existing open state hook");
   assert.ok(html.includes("sprite-attack"), "character attack pose animation must exist");
   assert.ok(html.includes("EGO_CINEMATICS"), "character-specific EGO sequences must exist");
   for (const id of [
