@@ -140,13 +140,16 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
 
     // Drag the first ally's saved THREAD onto a declared enemy intent.
     const firstEnemyIntent=page.locator("#enemyField .intent-drop[data-enemy-slot]").first();
-    await firstSkill.scrollIntoViewIfNeeded();
     await firstEnemyIntent.scrollIntoViewIfNeeded();
+    await firstSkill.scrollIntoViewIfNeeded();
     const sourceBox=await firstSkill.boundingBox();
     const intentBox=await firstEnemyIntent.boundingBox();
     assert.ok(sourceBox&&intentBox,"saved THREAD and enemy intent must both be available for drag assignment");
-    const dropHitStack=await page.evaluate(({x,y})=>document.elementsFromPoint(x,y).map(node=>node.closest?.("[data-enemy-slot],[data-enemy-unit]")?.outerHTML.slice(0,180)).filter(Boolean),{x:intentBox.x+intentBox.width/2,y:intentBox.y+intentBox.height/2});
-    assert.ok(dropHitStack.length>0,"enemy intent drag point must resolve to a declared intent: "+JSON.stringify({intentBox,dropHitStack}));
+    const dragHitTests=await page.evaluate(({sx,sy,tx,ty})=>({
+      source:document.elementsFromPoint(sx,sy).some(node=>node.closest?.("[data-actor-thread]")),
+      target:document.elementsFromPoint(tx,ty).some(node=>node.closest?.("[data-enemy-slot],[data-enemy-unit]"))
+    }),{sx:sourceBox.x+sourceBox.width/2,sy:sourceBox.y+sourceBox.height/2,tx:intentBox.x+intentBox.width/2,ty:intentBox.y+intentBox.height/2});
+    assert.ok(dragHitTests.source&&dragHitTests.target,"both drag endpoints must be hit-testable in the viewport: "+JSON.stringify({sourceBox,intentBox,dragHitTests}));
     await page.mouse.move(sourceBox.x+sourceBox.width/2,sourceBox.y+sourceBox.height/2);
     await page.mouse.down();
     await page.mouse.move(intentBox.x+intentBox.width/2,intentBox.y+intentBox.height/2,{steps:12});
