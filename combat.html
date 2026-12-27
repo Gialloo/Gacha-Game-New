@@ -595,6 +595,7 @@ function undo(){if(!isPlanningPhase(phase)||!selectedSlot)return;plan=plan.filte
 function resetPlan(){if(!isPlanningPhase(phase))return;plan=[];render()}
 function setClashNames(a,d){$("clashLeftName").textContent=a.name;$("clashRightName").textContent=d.name}
 async function showCollision(a,d,result){
+ $("clashMessage").textContent="Preparing collision…";
  $("clashView").classList.add("open");setClashNames(a,d);
  $("clashLeftCoins").innerHTML="";$("clashRightCoins").innerHTML="";
  $("clashLeftPower").textContent="—";$("clashRightPower").textContent="—";
