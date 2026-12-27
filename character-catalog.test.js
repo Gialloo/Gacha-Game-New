@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { CHARACTER_CATALOG, getCharacterDefinition, validateCharacterCatalog } from "./character-catalog.js";
+import { createUnitState, resolveOneSidedAttack } from "./combat-engine.js";
 
 test("the playable catalog covers all ten existing summon IDs", () => {
   assert.deepEqual(CHARACTER_CATALOG.map(c => c.id), [
@@ -16,6 +18,19 @@ test("every character has three normal THREADs and one complete EGO", () => {
     assert.ok(ego.cost && Object.keys(ego.cost).length, character.id);
     assert.ok(ego.corruzioneCost > 0, character.id);
     assert.ok(ego.corrosionThread?.bits?.length, character.id);
+  }
+});
+
+test("all ten characters instantiate in the combat engine and resolve every THREAD", () => {
+  for (const [index, definition] of CHARACTER_CATALOG.entries()) {
+    const unit = createUnitState({ ...definition, deploymentOrder:index });
+    assert.equal(unit.id, definition.id);
+    assert.equal(unit.threads.length, 4);
+    for (const thread of unit.threads) {
+      const result = resolveOneSidedAttack(unit, thread, () => 0);
+      assert.equal(result.hitCount, thread.bits.length, definition.id + "/" + thread.id);
+      assert.ok(result.hits.every(hit => Number.isFinite(hit.finalPower)), definition.id + "/" + thread.id);
+    }
   }
 });
 
@@ -40,4 +55,13 @@ test("catalog validation rejects duplicate IDs and unsupported status payloads",
   const errors = validateCharacterCatalog(bad);
   assert.ok(errors.some(message => message.includes("duplicate character id")));
   assert.ok(errors.some(message => message.includes("unsupported status")));
+});
+
+test("combat page reads owned IDs and the separate selected-party key", () => {
+  const html = readFileSync(new URL("./combat.html", import.meta.url), "utf8");
+  assert.match(html, /from "\.\/character-catalog\.js"/);
+  assert.match(html, /astral-atelier-save-v1/);
+  assert.match(html, /astral-atelier-party-v1/);
+  assert.match(html, /data-party-id/);
+  assert.match(html, /getCharacterDefinition\(id\)/);
 });
