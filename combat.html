@@ -72,6 +72,174 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
 .modal-actions{display:flex;justify-content:center;margin-top:12px}
 @media(max-width:980px){.wrap{grid-template-columns:1fr}.right{display:grid;grid-template-columns:1fr 1fr}.right .dashboard-box,.right .logbox{grid-column:1/-1}}
 @media(max-width:620px){.wrap{padding:5px;gap:6px}.right{display:flex}.arena{min-height:270px;padding:12px 5px 8px;gap:4px}.fighter{width:32%}.fighter-art{height:145px}.fighter-info{padding:4px 3px}.fighter-name{font-size:8px}.fighter-meta{font-size:7px}.intent{font-size:7px}.top{padding:0 9px}.clash-title{font-size:27px}.coin{width:29px;height:29px}}
+
+/* VISUAL PASS — original dark theatrical RPG presentation */
+:root{
+ color-scheme:dark;
+ --bg:#09090b;--panel:#151316;--panel2:#211d21;--line:#51454a;
+ --ink:#f3eee7;--muted:#aaa0a0;--gold:#d9bd87;--red:#a43d45;
+ --blue:#7894a0;--green:#87977a;
+}
+html{background:#09090b}
+body{
+ background:
+  radial-gradient(ellipse at 50% -18%,#65383b38,transparent 48%),
+  linear-gradient(135deg,#09090b 0%,#111014 48%,#09090b 100%);
+ color:var(--ink);font-family:Arial,Helvetica,sans-serif;letter-spacing:.015em;
+}
+button{transition:background .16s,border-color .16s,transform .16s,filter .16s}
+button:hover:not(:disabled){filter:brightness(1.16)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #e6c88d;outline-offset:3px}
+.top{
+ height:58px;padding:0 clamp(12px,2.4vw,32px);
+ background:linear-gradient(90deg,#0d0b0e,#211719 48%,#0d0b0e);
+ border-bottom:1px solid #9a6c6266;box-shadow:0 5px 24px #0009;
+ font-size:11px;letter-spacing:.2em;position:relative;z-index:2
+}
+.top:after{content:"";position:absolute;bottom:-1px;left:0;width:34%;height:2px;background:linear-gradient(90deg,#b34e51,transparent)}
+.top small{font-size:8px;letter-spacing:.22em;color:#c5aaa4}
+.top a{color:#e0c58f;letter-spacing:.12em}
+.wrap{max-width:1640px;padding:clamp(7px,1.3vw,18px);gap:clamp(8px,1vw,14px);grid-template-columns:minmax(0,1.65fr) minmax(330px,.8fr)}
+.stage{
+ background:linear-gradient(145deg,#21191d 0%,#100e12 48%,#1d171a 100%);
+ border:1px solid #765c5b;box-shadow:0 16px 55px #0009,inset 0 0 0 1px #ffffff08;
+}
+.stage-head{
+ height:42px;padding:0 16px;background:linear-gradient(90deg,#3b2528,#171317 55%,#2b2023);
+ color:#e4cda8;font-size:9px;letter-spacing:.23em
+}
+.arena{
+ min-height:clamp(390px,56vh,660px);padding:clamp(18px,3vw,42px) clamp(10px,2vw,28px) 18px;
+ gap:clamp(8px,2vw,24px);
+ background:
+  radial-gradient(ellipse at 50% 70%,#a27a5320,transparent 48%),
+  repeating-linear-gradient(118deg,transparent 0 48px,#ffffff05 49px,#ffffff05 50px),
+  linear-gradient(180deg,#211a20 0%,#171419 56%,#0c0b0e 100%);
+}
+.arena:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 49.8%,#d7b77c16 50%,transparent 50.2%),linear-gradient(0deg,#0008,transparent 30%,transparent 80%,#0004)}
+.arena:after{border-left:1px solid #b18b6b55;box-shadow:0 0 16px #a84c4b20}
+.side{align-items:flex-end;justify-content:space-evenly;gap:clamp(4px,1vw,14px)}
+.fighter{width:32%;max-width:230px;filter:drop-shadow(0 10px 12px #000b)}
+.fighter.selected{filter:drop-shadow(0 0 5px #f4d18c) drop-shadow(0 0 18px #b34e51aa)}
+.fighter-art{height:clamp(205px,31vw,390px);align-items:flex-end}
+.fighter-art svg{height:100%;max-width:100%;filter:drop-shadow(0 14px 10px #000d) drop-shadow(0 0 1px #f2d5b0)}
+.fighter-info{
+ background:linear-gradient(110deg,#100e12f2,#251a1df2);
+ border-top:2px solid #b78a65;padding:8px 8px 9px;
+ box-shadow:0 8px 20px #0009;position:relative
+}
+.fighter-info:before{content:"";position:absolute;left:0;top:-2px;width:28%;height:2px;background:#d9bd87}
+.fighter-name{font-size:10px;letter-spacing:.13em;color:#f1e4d3}
+.fighter-meta{font-size:8px;letter-spacing:.06em}
+.hp{height:6px;background:#ffffff20}
+.hp i{background:linear-gradient(90deg,#8f303c,#d5a56d);box-shadow:0 0 9px #a53b4580}
+.threshold{height:3px;background:#ffffff1a}
+.intent{color:#e8c98e;font-size:8px;letter-spacing:.04em}
+.fighter-tags{color:#c3a9a8;letter-spacing:.04em}
+.arena-foot{padding:9px 16px;background:#0d0b0e;border-top:1px solid #ffffff20;letter-spacing:.2em;font-size:8px}
+.right{gap:10px}
+.box{
+ background:linear-gradient(145deg,#1d191d,#111014 78%);
+ border:1px solid #4d4146;padding:12px;
+ box-shadow:0 8px 24px #0006,inset 0 1px #ffffff08;
+ position:relative
+}
+.box:before{content:"";position:absolute;left:-1px;top:-1px;width:38px;height:2px;background:#b34e51}
+.eyebrow{font-size:9px;letter-spacing:.22em;color:#d9bd87}
+.phase strong{font-family:Georgia,serif;font-size:23px;font-weight:normal;letter-spacing:.02em}
+.res,.party-choice,.actor-row,.slot,.skill,.target{
+ border-color:#55464b;background:linear-gradient(110deg,#211b20,#151216)
+}
+.party-choice{padding:8px;font-size:9px}
+.party-choice small{font-size:8px}
+.actor-row{padding:9px;border-left:2px solid #66565a}
+.actor-row.active{border-color:#d9bd87;box-shadow:inset 3px 0 #b34e51,0 0 14px #b34e5118;background:linear-gradient(90deg,#3b292d,#171317)}
+.actor-head strong{font-size:10px;letter-spacing:.08em}
+.actor-head span{font-size:8px}
+.slot{padding:8px;min-height:48px}
+.slot.active{border-color:#e4c58a;background:linear-gradient(110deg,#493238,#282126);box-shadow:inset 0 0 0 1px #d9bd8733}
+.skill{
+ grid-template-columns:34px minmax(0,1fr) auto;min-height:58px;
+ background:linear-gradient(105deg,#302329,#171419 75%);
+ border-left:2px solid #6b5153;padding:9px
+}
+.skill.selected{border-color:#e2c48a;background:linear-gradient(105deg,#594047,#282126);box-shadow:inset 0 0 0 1px #e2c48a30}
+.skill .rank{font-size:19px}
+.skill strong{font-size:10px;letter-spacing:.06em}
+.skill small{font-size:8px;line-height:1.45}
+.skill .coins{font-size:8px;color:#e5ca93}
+.target{padding:8px 10px;font-size:8px}
+.target.selected{border-color:#e2c48a;background:#443137;color:#ffe4b2}
+.btn{
+ border:1px solid #71585a;background:linear-gradient(180deg,#38292e,#21191e);
+ padding:9px 10px;font-size:8px;letter-spacing:.13em;font-weight:bold
+}
+.btn.primary{background:linear-gradient(180deg,#9a4c4e,#592c34);border-color:#d4ad80;color:#fff4e7;box-shadow:inset 0 1px #ffffff25,0 3px 10px #0006}
+.btn.secondary{background:linear-gradient(180deg,#30282e,#1a171c);border-color:#51464c}
+.log{background:#0b0a0d;border:1px solid #322b30;height:130px;font-size:9px;line-height:1.5}
+.log b{color:#e5c78e}
+.clash{
+ background:radial-gradient(ellipse at center,#5a292d55,transparent 58%),#050407f5;
+ backdrop-filter:blur(8px);padding:clamp(8px,3vw,28px)
+}
+.clash-card{
+ width:min(900px,100%);padding:clamp(16px,3vw,34px);
+ background:
+  linear-gradient(135deg,#3a2429dd,#171318 42%,#0e0c10 100%);
+ border:1px solid #c09a6d;box-shadow:0 20px 100px #000,inset 0 0 0 1px #ffffff10;
+ position:relative;overflow:hidden
+}
+.clash-card:before,.clash-card:after{content:"";position:absolute;pointer-events:none}
+.clash-card:before{inset:8px;border:1px solid #c6a47735}
+.clash-card:after{top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,transparent,#c24f51,#d9bd87,transparent)}
+.clash-kicker{font-size:10px;letter-spacing:.3em;color:#d6b98b}
+.clash-title{font:clamp(34px,7vw,58px) Georgia,serif;letter-spacing:.09em;color:#f3e7d5;text-shadow:0 3px 18px #b14b4d55;margin:10px 0 24px}
+.duel{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:clamp(5px,2vw,20px)}
+.duel-name{font-size:10px;letter-spacing:.16em;color:#e8d7c3}
+.duel-power{font:clamp(30px,5vw,46px) Georgia,serif;color:#e7c68e;text-shadow:0 0 18px #d9bd8750}
+.coin{width:clamp(30px,5vw,42px);height:clamp(30px,5vw,42px);border-radius:3px;transform:rotate(45deg);border:1px solid #d5b47c;background:linear-gradient(145deg,#9b7a56,#33252b);box-shadow:0 3px 10px #0009;font-family:Georgia,serif}
+.coin.tail{border-color:#b65a61;background:linear-gradient(145deg,#9b4249,#30191f)}
+.coin.cracked{opacity:.22;filter:grayscale(1)}
+.coinline{gap:9px;min-height:52px;align-items:center}
+.vs{font:italic 22px Georgia;color:#d8b77c}
+.clash-msg{font-size:11px;letter-spacing:.04em;min-height:30px;color:#ead8c2}
+.progress{height:4px;background:#ffffff1a}
+.progress i{background:linear-gradient(90deg,#a53e49,#e0bd82);box-shadow:0 0 12px #c34f50}
+@media(max-width:980px){
+ .wrap{grid-template-columns:1fr}
+ .right{display:grid;grid-template-columns:1fr 1fr}
+ .right .dashboard-box,.right .logbox{grid-column:1/-1}
+ .arena{min-height:clamp(330px,50vh,520px)}
+}
+@media(max-width:620px){
+ .top{height:52px;padding:0 10px}
+ .wrap{padding:5px;gap:7px}
+ .right{display:flex}
+ .arena{min-height:285px;padding:14px 4px 8px;gap:2px}
+ .fighter{width:33%;max-width:none}
+ .fighter-art{height:clamp(145px,44vw,205px)}
+ .fighter-info{padding:5px 4px}
+ .fighter-name{font-size:7px;letter-spacing:.08em}
+ .fighter-meta{font-size:6px}
+ .intent{font-size:6px}
+ .fighter-tags{font-size:6px}
+ .box{padding:10px}
+ .skill{grid-template-columns:28px minmax(0,1fr) auto;gap:6px;padding:7px}
+ .skill small{font-size:7px}
+ .actions{flex-wrap:wrap}
+ .actions .btn{min-width:calc(50% - 4px)}
+ .clash-title{font-size:32px;margin:8px 0 18px}
+ .duel{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:3px}
+ .duel-power{font-size:27px}
+ .coin{width:26px;height:26px}
+ .coinline{gap:6px;min-height:38px}
+ .vs{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style>
 </head>
 <body>
