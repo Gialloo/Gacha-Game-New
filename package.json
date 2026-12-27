@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test combat-engine.test.js"
+    "test": "node --test combat-engine.test.js character-catalog.test.js party-storage.test.js && node --test combat-html.test.js"
   }
 }
