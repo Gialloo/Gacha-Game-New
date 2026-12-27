@@ -1187,6 +1187,7 @@ function bind(){
   pointerDrag.ghost.style.left=e.clientX+"px";pointerDrag.ghost.style.top=e.clientY+"px";
   document.querySelectorAll(".intent-drop.drag-over").forEach(node=>node.classList.remove("drag-over"));
   const target=document.elementsFromPoint(e.clientX,e.clientY).map(node=>node.closest?.(".intent-drop")).find(Boolean);
+  pointerDrag.targetId=target?.dataset.enemySlot??(target?.dataset.enemyUnit?("unit:"+target.dataset.enemyUnit):null);
   target?.classList.add("drag-over");
  });
  listenDocument("pointerup",e=>{
@@ -1196,8 +1197,8 @@ function bind(){
   if(!drag.moved)return;
   setTimeout(()=>{suppressDashboardClick=false;},0);
   const drop=document.elementsFromPoint(e.clientX,e.clientY).map(node=>node.closest?.("[data-enemy-slot],[data-enemy-unit]")).find(Boolean);
-  if(!drop){log("Drop the THREAD directly onto a declared enemy action.");return;}
-  const targetId=drop.dataset.enemySlot??("unit:"+drop.dataset.enemyUnit);
+  const targetId=drop?.dataset.enemySlot??(drop?.dataset.enemyUnit?("unit:"+drop.dataset.enemyUnit):drag.targetId);
+  if(!targetId){log("Drop the THREAD directly onto a declared enemy action.");return;}
   if(!assignDraggedThread(drag.unitId,drag.slotId,drag.threadId,targetId))log("This THREAD cannot be assigned to that slot.");
  });
  listenDocument("pointercancel",e=>{
