@@ -90,4 +90,4 @@ CI run #52178696757 passed all 106 Node tests, 18 HTML/UI contract tests, 1 depl
 
 **PASS / VERIFIED:** Playwright now covers the normal EGO player journey (affinity generation, payment, Corruzione, cinematic and return to planning), replaying an already-cleared encounter without duplicate rewards, and a victory where browser storage rejects the save write. The latter must display SAVE BLOCKED and grant no reward.
 
-CI run #52179702992 passed 106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test and 9 Playwright E2E scenarios. Remaining save/combat journey gaps are backup recovery from a corrupt primary save, forced/rolled Corrosion and overclock EGO paths, and a simultaneous campaign-reward/summon cross-tab transaction.
+CI run #52179939408 passed 106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test and 9 Playwright E2E scenarios. Remaining save/combat journey gaps are backup recovery from a corrupt primary save, forced/rolled Corrosion and overclock EGO paths, and a simultaneous campaign-reward/summon cross-tab transaction.
