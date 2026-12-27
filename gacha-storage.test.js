@@ -93,3 +93,32 @@ test("missing saves create a fresh writable state", () => {
   assert.equal(loaded.safeToWrite, true);
   assert.deepEqual(loaded.state, INITIAL);
 });
+
+test("unknown top-level save fields survive normalization and the next write", () => {
+  const storage = memoryStorage({ [KEY]: JSON.stringify({
+    schemaVersion: 2, gems: 700, dust: 4, legendPity: 3, epicPity: 2,
+    owned: { luna: 1 }, freeUsed: false, campaignClears: [],
+    partyPreset: ["luna", "mira"], accessibility: { reducedMotion: true }
+  }) });
+  const loaded = loadGachaSave(storage, CATALOG, KEY, INITIAL);
+  assert.deepEqual(loaded.state.partyPreset, ["luna", "mira"]);
+  assert.deepEqual(loaded.state.accessibility, { reducedMotion: true });
+  const saved = saveGachaSave(storage, { ...loaded.state, gems: 540 }, CATALOG, KEY, true, INITIAL);
+  assert.equal(saved.ok, true);
+  const persisted = JSON.parse(storage.getItem(KEY));
+  assert.deepEqual(persisted.partyPreset, ["luna", "mira"]);
+  assert.deepEqual(persisted.accessibility, { reducedMotion: true });
+  assert.equal(persisted.gems, 540);
+});
+
+test("a silent storage write failure is detected and the old primary is retained", () => {
+  const original = JSON.stringify({ gems: 1000, owned: { luna: 1 } });
+  const values = new Map([[KEY, original]]);
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { if (key !== KEY) values.set(key, String(value)); }
+  };
+  const result = saveGachaSave(storage, { ...INITIAL, gems: 800 }, CATALOG, KEY, true, INITIAL);
+  assert.equal(result.ok, false);
+  assert.equal(storage.getItem(KEY), original);
+});
