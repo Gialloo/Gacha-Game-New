@@ -309,33 +309,40 @@ body{min-height:100vh;background:#09080b}
 </style>
 </head>
 <body>
-<header class="top"><div>ASTRAL ATELIER<small>PACKET COLLISION · COMBAT SYSTEM PROTOTYPE</small></div><a href="./index.html">← RETURN TO SUMMONS</a></header>
+<header class="top"><div class="brand-lockup"><span class="brand-mark">A</span><span>ASTRAL ATELIER<small>PACKET COLLISION · COMBAT OPERATIONS</small></span></div><div class="top-state"><span class="live-dot"></span><span id="turnLabel">TURN 01 · PLANNING</span><a href="./index.html">RETURN TO SUMMONS ↗</a></div></header>
 <div class="wrap">
-<main class="stage">
- <div class="stage-head"><span>ENCOUNTER 01 · NULL SIGNAL</span><span id="turnLabel">TURN 01 · PLANNING</span></div>
- <section class="arena"><div class="side" id="enemyField"></div><div class="side" id="allyField"></div></section>
- <div class="arena-foot"><span>HOSTILE PACKETS</span><span>YOUR CONNECTION</span></div>
-</main>
-<aside class="right">
- <section class="box"><div class="eyebrow">Your playable roster · max 3 active</div><div id="partyRoster" class="party-roster"></div><div id="partyHint" style="font-size:8px;color:#b6aaab;margin-top:7px"></div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div></section>
- <section class="box">
-  <div class="eyebrow">Battle status</div><div class="phase"><strong id="phaseTitle">Planning</strong><span id="phaseCount" class="res">TURN 01</span></div>
-  <div id="phaseHint" style="font-size:8px;color:#b6aaab;margin-top:4px">Assign a THREAD to every available slot. Select a target, then commit.</div>
+ <main class="stage">
+  <div class="stage-head"><span><i class="stage-glyph">✦</i> ENCOUNTER 01 <b>/</b> NULL SIGNAL</span><span id="phaseTitle">PLANNING PHASE</span><span id="phaseCount" class="res">TURN 01</span></div>
+  <section class="arena">
+   <div class="side" id="allyField"></div>
+   <div class="arena-mid"><span class="mid-rule"></span><span class="mid-emblem">✦</span><span class="mid-label">VS</span></div>
+   <div class="side" id="enemyField"></div>
+   <div class="arena-caption allies-caption">YOUR CONNECTION <small>ACTIVE UNITS</small></div>
+   <div class="arena-caption enemies-caption">HOSTILE PACKETS <small>THREAT DETECTED</small></div>
+  </section>
+  <div class="arena-foot"><span id="phaseHint">Assign a THREAD to every available slot. Select a target, then commit.</span><span class="battle-foot-mark">PACKET COLLISION / 001</span></div>
+ </main>
+ <section class="tactical-bar">
+  <div class="forecast-block"><span class="micro-label">COLLISION FORECAST</span><strong id="forecastTitle">SELECT A THREAD</strong><small id="forecastDetails">Choose a unit slot to inspect its available attacks.</small></div>
+  <div class="forecast-rating"><span class="micro-label">POWER</span><strong id="forecastPower">—</strong></div>
+  <div class="forecast-rating"><span class="micro-label">BIT COUNT</span><strong id="forecastBits">—</strong></div>
+  <div class="forecast-rating"><span class="micro-label">TARGET</span><strong id="forecastTarget">—</strong></div>
   <div class="resource-row" id="resources"></div>
  </section>
- <section class="box dashboard-box">
-  <div class="eyebrow">Skill dashboard · speed order</div>
-  <div id="dashboard" class="dashboard"></div>
-  <div class="eyebrow" style="margin-top:12px">Selected THREAD</div>
-  <div id="skillList" class="skill-list"></div>
-  <div class="eyebrow" style="margin-top:12px">Target / interception</div>
-  <div id="targetList" class="targets"></div>
-  <div class="actions"><button id="overclockBtn" class="btn secondary">Overclock EGO (1.5×)</button><button id="guardBtn" class="btn secondary">Guard</button><button id="powerGuardBtn" class="btn secondary">Power Guard</button><button id="evadeBtn" class="btn secondary">Evade</button><button id="counterBtn" class="btn secondary">Counter</button><button id="clashCounterBtn" class="btn secondary">Clash Counter</button><button id="commitBtn" class="btn primary">Commit turn</button></div>
-  <div class="actions"><button id="undoBtn" class="btn secondary">Undo slot</button><button id="resetBtn" class="btn secondary">Reset plan</button></div>
-  <div id="selectionHint" style="font-size:8px;color:#b6aaab;margin-top:7px">Choose a slot on the dashboard.</div>
- </section>
- <section class="box logbox"><div class="eyebrow">Combat record</div><div id="log" class="log" aria-live="polite"></div></section>
-</aside>
+ <aside class="right">
+  <section class="box party-box"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div></section>
+  <section class="box dashboard-box">
+   <div class="box-head"><div class="eyebrow">Command deck / Speed order</div><span class="micro-label">THREAD ASSIGNMENT</span></div>
+   <div id="dashboard" class="dashboard"></div>
+   <div class="command-columns">
+    <div class="command-panel"><div class="eyebrow">Available THREADS</div><div id="skillList" class="skill-list"></div></div>
+    <div class="command-panel"><div class="eyebrow">Target / Interception</div><div id="targetList" class="targets"></div><div id="selectionHint" class="hint-copy">Select a unit slot, then assign its THREAD.</div></div>
+   </div>
+   <div class="actions defense-actions"><button id="overclockBtn" class="btn secondary">Overclock EGO (1.5×)</button><button id="guardBtn" class="btn secondary">Guard</button><button id="powerGuardBtn" class="btn secondary">Power Guard</button><button id="evadeBtn" class="btn secondary">Evade</button><button id="counterBtn" class="btn secondary">Counter</button><button id="clashCounterBtn" class="btn secondary">Clash Counter</button></div>
+   <div class="command-footer"><div class="command-utility"><button id="undoBtn" class="btn secondary">Undo slot</button><button id="resetBtn" class="btn secondary">Reset plan</button></div><button id="commitBtn" class="btn primary commit-btn">BEGIN COLLISION ↗</button></div>
+  </section>
+  <section class="box logbox"><div class="box-head"><div class="eyebrow">Combat record</div><span class="micro-label">LIVE FEED</span></div><div id="log" class="log" aria-live="polite"></div></section>
+ </aside>
 </div>
 <div class="clash" id="clashView" role="dialog" aria-modal="true">
  <div class="clash-card">
