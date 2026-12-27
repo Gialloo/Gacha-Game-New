@@ -51,11 +51,13 @@ test("mobile portrait keeps every THREAD and commit control inside a fixed viewp
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
   assert.ok(style.includes("@media(max-width:680px)"));
   assert.ok(style.includes("height:calc(100dvh - 44px)"));
-  assert.ok(style.includes("overflow:hidden;padding:5px;gap:5px;grid-template-rows:minmax(210px,.92fr) auto minmax(0,1.08fr)"));
-  assert.ok(style.includes(".actor-threads{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))"));
+  assert.ok(style.includes("overflow:hidden;padding:5px;gap:5px;grid-template-rows:minmax(210px,.7fr) auto minmax(0,1.3fr)"));
+  assert.ok(style.includes(".actor-threads{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(44px,1fr))"));
+  assert.ok(html.includes('$("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))"'), "command deck rows must adapt to the actual number of deployed allies");
   assert.ok(style.includes(".commit-btn{min-height:44px"), "the primary action must meet the 44px touch target");
   assert.ok(style.includes(".party-box,.logbox{display:none}"));
   assert.ok(style.includes(".party-box.mobile-open,.logbox.mobile-open{display:block;position:fixed"));
+  assert.ok(html.includes("class=\"mobile-return\""), "the roster overlay must keep the return-to-summons path accessible");
   assert.ok(style.includes(".top-tool{min-height:44px;min-width:56px"), "mobile overlay controls must meet a usable touch target");
   assert.ok(style.includes(".actor-thread b{font-size:10px"), "THREAD names must use readable mobile type");
   assert.ok(style.includes(".defense-actions .btn{flex:0 0 auto;min-height:40px"), "secondary action controls must remain comfortably tappable");
