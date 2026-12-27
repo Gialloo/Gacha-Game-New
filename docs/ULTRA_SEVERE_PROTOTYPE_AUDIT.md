@@ -1,3 +1,43 @@
+# Remediation status addendum — 27 December 2026
+
+This addendum updates the historical audit below after the preview fixes merged on 27 December. The original findings remain useful as a record of what was found.
+
+## Closed or materially improved
+
+| Original finding | Updated status | Evidence / remaining caveat |
+|---|---|---|
+| P0.1 Full-party mobile HUD | **PASS IN CHROMIUM** | PR #31 merged; three-character hit targets checked at 390×844 and 390×667. Physical iPhone Safari remains untested. |
+| P1.3 Shallow forecast | **IMPROVED** | PR #40 merged; forecast shows BIT success chance at current Corruzione, resonance contribution and selected THREAD details. Full damage forecasting remains a possible later improvement. |
+| P1.4 Silent slot auto-fill | **FIXED** | PR #40 merged; Commit requires explicit actions for all available slots; E2E checks partial plan stays locked and complete plan unlocks it. |
+| P1.5 Interruptive COLLISION pacing | **IMPROVED** | PR #38 merged; results auto-advance after a readable hold, Continue/Escape can skip. E2E now uses natural timing. |
+| P1.9 Misleading featured-banner wording | **FIXED** | PR #33 merged; single-pool wording no longer promises a nonexistent featured unit. |
+| P1.14 Keyboard and dialog accessibility | **IMPROVED** | PR #38 merged; battlefield controls are keyboard-operable and COLLISION has labelled dialog semantics, focus handling and skip controls. Physical assistive-tech QA remains. |
+| P1.15 Reduced-motion delays | **IMPROVED** | PR #38 merged; combat timing and procedural motion respect reduced-motion preference. Device testing remains. |
+| P1.17 E2E timing shortcuts | **IMPROVED** | PR #38 removed global timeout compression and auto-clicking of Continue. WebGL is still disabled in campaign E2E, so renderer validation remains separate. |
+
+## Newly corrected / awaiting integration
+
+- Save normalization now preserves unknown top-level fields, and writes are read back and verified. Silent storage failures return an error and attempt to restore the previous primary.
+- Excision now requires an intact, uncracked BIT to destroy Unbreakable.
+- Summon rules are being extracted into a deterministic, injectable module with automated tests for published rates, pity and duplicate conversion.
+- These save/gacha/Excision changes are under review in PR #44; do not mark them complete until its CI passes and it is merged.
+
+## Still open
+
+The following are not solved by the preview UI/combat fixes:
+- sustainable repeatable gacha economy, reachable 60-pull guarantee, and Stardust sink;
+- full encounter balance simulation and approved balance thresholds;
+- enemy AI archetypes and campaign variety;
+- distinct roster payoffs and a persistent character-improvement loop;
+- production character art, bespoke animation and audio;
+- physical iPhone/Android QA, renderer frame-time/memory budgets and context-loss fallback;
+- full defeat/retry/EGO/status/campaign test journeys;
+- server-authoritative ownership, pity and summon resolution before any real-money monetization.
+
+**Release judgement remains unchanged:** this is a stronger prototype, not a commercial-ready gacha RPG. A successful CI run is not proof of retention, balance, device performance or production art quality.
+
+---
+
 # Ultra-severe prototype audit — Gacha-Game-New
 
 **Date:** 27 December 2026  
