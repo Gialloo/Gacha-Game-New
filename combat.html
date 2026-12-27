@@ -255,7 +255,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 <header class="top"><div class="brand-lockup"><span class="brand-mark">A</span><span>ASTRAL ATELIER<small>PACKET COLLISION · COMBAT OPERATIONS</small></span></div><div class="top-state"><span class="live-dot"></span><span id="turnLabel">TURN 01 · PLANNING</span><div class="mobile-tools"><button type="button" class="top-tool" id="rosterToggle" aria-controls="partyPanel" aria-expanded="false">ROSTER</button><button type="button" class="top-tool" id="logToggle" aria-controls="logPanel" aria-expanded="false">LOG</button></div><a href="./index.html">SUMMONS ↗</a></div></header>
 <div class="wrap">
  <main class="stage">
-  <div class="stage-head"><span id="encounterTitle"><i class="stage-glyph">✦</i> ENCOUNTER 01 <b>/</b> NULL SIGNAL</span><span id="phaseTitle">PLANNING PHASE</span><span id="phaseCount" class="res">TURN 01</span></div>
+  <div class="stage-head"><span id="encounterTitle"><i class="stage-glyph">✦</i> ENCOUNTER 01 <b>/</b> NULL SIGNAL</span><span id="phaseTitle" tabindex="-1">PLANNING PHASE</span><span id="phaseCount" class="res">TURN 01</span></div>
   <section class="arena">
    <svg class="attack-links" id="attackLinks" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"></svg>
    <div class="side" id="allyField"></div>
@@ -632,7 +632,7 @@ async function showCollision(a,d,result){
  clashNext.disabled=true;clashNext.textContent="Continue";
  $("clashLeftPortrait").classList.remove("active");$("clashRightPortrait").classList.remove("active");
  clashView.classList.remove("open");clashView.setAttribute("aria-hidden","true");
- if(previousFocus?.isConnected&&typeof previousFocus.focus==="function")previousFocus.focus({preventScroll:true});
+ const focusReturn=previousFocus&&previousFocus!==document.body&&!previousFocus.disabled?previousFocus:$("phaseTitle");if(focusReturn?.isConnected&&typeof focusReturn.focus==="function")focusReturn.focus({preventScroll:true});
 }
 function attackDamage(attacker,target,thread,attack){
  const levelDifference=attack.levelBonus??calculateLevelPower(attacker,target,thread,0,attack.defenseLevelBonus??target.pendingEvade?.thread.defenseLevel??0);
