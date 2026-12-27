@@ -1,8 +1,9 @@
-name: Combat engine tests
+name: Combat engine and browser tests
 on:
   push:
     branches: [main]
     paths:
+      - "index.html"
       - "combat.html"
       - "combat-engine.js"
       - "combat-engine.test.js"
@@ -10,10 +11,12 @@ on:
       - "character-catalog.test.js"
       - "party-storage.js"
       - "party-storage.test.js"
+      - "browser.e2e.test.js"
       - "package.json"
       - ".github/workflows/combat-tests.yml"
   pull_request:
     paths:
+      - "index.html"
       - "combat.html"
       - "combat-engine.js"
       - "combat-engine.test.js"
@@ -21,6 +24,7 @@ on:
       - "character-catalog.test.js"
       - "party-storage.js"
       - "party-storage.test.js"
+      - "browser.e2e.test.js"
       - "package.json"
       - ".github/workflows/combat-tests.yml"
 jobs:
@@ -32,3 +36,9 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.58.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser end-to-end smoke test
+        run: npm run test:e2e
