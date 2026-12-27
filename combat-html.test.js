@@ -200,11 +200,26 @@ test("combat planning inputs are inert during turn resolution", () => {
   assert.ok(skills.includes("if(!isPlanningPhase(phase))return;"), "THREAD clicks must be ignored outside planning");
 });
 
-test("living enemies without an active THREAD remain valid unopposed targets", () => {
-  assert.ok(html.includes('NO ACTIVE THREAD · UNOPPOSED'), "a panicked enemy must remain targetable");
+test("every living enemy offers a unit target plus optional intent COLLISION targets", () => {
+  assert.ok(html.includes('TARGET UNIT · "+unit.name+" · UNOPPOSED'), "every living enemy must be targetable without selecting an intent");
+  assert.ok(html.includes('const intentChoices=actions.map(action=>({id:action.slotId,label:"CLASH · "+unit.name'), "enemy intents must remain separately selectable for COLLISION");
   assert.ok(html.includes('selectedTarget.startsWith("unit:")'), "unit-only target IDs must resolve without an enemy action slot");
   assert.ok(html.includes('targetSlotId=targetAction?.slotId??null'), "unopposed attacks must not invent an opposing slot");
-  assert.ok(html.includes('const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find'), "enemy field selection must allow a living enemy with no planned action");
+  assert.ok(html.includes('selectedTarget="unit:"+unit.id'), "selecting an enemy portrait must target its unit, not lock the first intent");
+});
+
+test("revisiting an ally slot restores its assigned THREAD and target", () => {
+  const chooseSlot=html.slice(html.indexOf("function chooseSlot(id)"),html.indexOf("function chooseThread(id)"));
+  assert.ok(chooseSlot.includes('const committed=plan.find(a=>a.slotId===slot.id)'), "slot selection must recover its committed plan entry");
+  assert.ok(chooseSlot.includes('selectedThread=committed?.thread??null'), "assigned THREAD must be restored on slot switch");
+  assert.ok(chooseSlot.includes('selectedTarget=committed?(committed.targetSlotId??("unit:"+committed.targetId)):null'), "assigned target must be restored on slot switch");
+  assert.ok(html.includes('.skill.assigned{'), "assigned THREADs need a persistent visual state");
+  assert.ok(html.includes('class="assigned-mark"'), "assigned THREAD cards must show their saved state");
+});
+
+test("multiple ally slots can independently target the same enemy unit", () => {
+  assert.ok(html.includes('const unitChoice={id:"unit:"+unit.id'), "unit-level target must be available even when enemy intents exist");
+  assert.ok(html.includes('return [unitChoice,...intentChoices]'), "unit target and intent clashes must coexist in target selection");
 });
 
 test("WebGL context loss restores the original SVG combatants", () => {
