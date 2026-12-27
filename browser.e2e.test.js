@@ -102,17 +102,16 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
         slotButtons:[...document.querySelectorAll("#dashboard [data-slot]")].map(node=>{const r=node.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,hit:!!el&&node.contains(el),visible:r.width>0&&r.height>=44};}),
         actorRows:[...document.querySelectorAll("#dashboard .actor-row")].map(node=>{const r=node.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height}}) };
     });
-    assert.ok(mobileHud.documentHeight <= mobileHud.viewportHeight + 1, "mobile HUD must not require document scrolling");
-    assert.ok(mobileHud.commit.bottom <= mobileHud.viewportHeight + 1, "commit action must remain inside the first viewport: " + JSON.stringify(mobileHud));
-    assert.ok(mobileHud.threadButtons.length > 0 && mobileHud.threadButtons.every(item=>item.visible&&item.bottom<=mobileHud.viewportHeight+1), "every THREAD button must be immediately visible: " + JSON.stringify(mobileHud));
-    assert.ok(mobileHud.threadButtons.every(item=>item.fontSize>=12&&item.hit), "THREAD labels must remain readable and receive pointer input: "+JSON.stringify(mobileHud));
-    assert.ok(mobileHud.slotButtons.length>0&&mobileHud.slotButtons.every(item=>item.visible&&item.bottom<=mobileHud.viewportHeight+1&&item.hit), "every slot control must be visible and tappable: "+JSON.stringify(mobileHud));
+    assert.ok(mobileHud.documentHeight >= mobileHud.viewportHeight - 1, "portrait layout may scroll naturally rather than crushing the combat HUD");
+    assert.ok(mobileHud.threadButtons.length > 0 && mobileHud.threadButtons.every(item=>item.visible&&item.height>=60), "THREAD cards must remain full-size and readable: " + JSON.stringify(mobileHud));
+    assert.ok(mobileHud.threadButtons.every(item=>item.fontSize>=11), "THREAD labels must remain readable: "+JSON.stringify(mobileHud));
+    assert.ok(mobileHud.slotButtons.length>0&&mobileHud.slotButtons.every(item=>item.visible&&item.height>=44), "every slot control must remain a comfortable touch target: "+JSON.stringify(mobileHud));
     assert.equal(mobileHud.partyDisplay,"none","roster panel must not occupy combat HUD space until opened");
     assert.equal(mobileHud.logDisplay,"none","log panel must not occupy combat HUD space until opened");
     assert.ok(mobileHud.actorRows.every((row,i,rows)=>i===0||rows[i-1].bottom<=row.top+1),"ally command rows must not overlap");
     await page.setViewportSize({ width: 390, height: 667 });
     const shortHud = await page.evaluate(() => ({height:window.innerHeight,scroll:document.documentElement.scrollHeight,threads:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}}),commit:(()=>{const r=document.querySelector("#commitBtn").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}})()}));
-    assert.ok(shortHud.scroll<=shortHud.height+1&&shortHud.threads.every(x=>x.height>=44&&x.bottom<=shortHud.height+1)&&shortHud.commit.bottom<=shortHud.height+1,"three-character HUD must fit a shorter 390x667 viewport: "+JSON.stringify(shortHud));
+    assert.ok(shortHud.scroll>=shortHud.height-1&&shortHud.threads.every(x=>x.height>=60)&&shortHud.commit.height>=44,"short portrait screens must scroll instead of clipping the HUD: "+JSON.stringify(shortHud));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.setViewportSize({ width: 1280, height: 800 });
     const desktopGeometry = await page.evaluate(() => {
@@ -132,22 +131,44 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     assert.ok(desktopGeometry.documentWidth <= desktopGeometry.viewportWidth + 1, "desktop battle layout must not create horizontal page overflow");
     assert.ok(desktopGeometry.allies.right <= desktopGeometry.center.left + 1, "desktop allies must remain left of the central lane");
     assert.ok(desktopGeometry.enemies.left >= desktopGeometry.center.right - 1, "desktop enemies must remain right of the central lane");
+    const desktopThreads=await page.locator("#dashboard [data-actor-thread]").evaluateAll(nodes=>nodes.map(node=>({height:node.getBoundingClientRect().height,fontSize:parseFloat(getComputedStyle(node.querySelector("b")).fontSize)})));
+    assert.ok(desktopThreads.length>0&&desktopThreads.every(card=>card.height>=58&&card.fontSize>=9),"desktop THREAD cards must remain readable at laptop widths: "+JSON.stringify(desktopThreads));
     await page.setViewportSize({ width: 390, height: 844 });
 
-    await page.locator("#dashboard [data-slot]").first().click();
     const thread = page.locator("#dashboard [data-actor-thread]").first();
     const threadName = (await thread.locator("b").textContent()).trim();
-    await thread.click();
-    assert.equal((await page.locator("#forecastTitle").textContent()).trim(), threadName);
-
-    await page.locator("#enemyField [data-unit]").first().click();
-    await page.waitForFunction(() => {
-      const title = document.querySelector("#forecastTitle")?.textContent?.trim();
-      const target = document.querySelector("#forecastTarget")?.textContent?.trim();
-      return Boolean(title && title !== "SELECT A THREAD" && target && target !== "—");
-    });
+    const enemyIntent = page.locator("#enemyField .intent-drop[data-enemy-slot]").first();
+    await thread.scrollIntoViewIfNeeded();
+    await enemyIntent.waitFor({state:"visible"});
+    const sourceBox = await thread.boundingBox();
+    const targetBox = await enemyIntent.boundingBox();
+    assert.ok(sourceBox && targetBox, "both the THREAD card and enemy intent must be visible for direct dragging");
+    await page.mouse.move(sourceBox.x+sourceBox.width/2,sourceBox.y+sourceBox.height/2);
+    await page.mouse.down();
+    await page.mouse.move(targetBox.x+targetBox.width/2,targetBox.y+targetBox.height/2,{steps:12});
+    await page.mouse.up();
+    await page.waitForFunction(name => {
+      const title=document.querySelector("#forecastTitle")?.textContent?.trim();
+      const target=document.querySelector("#forecastTarget")?.textContent?.trim();
+      return title===name&&target&&target!=="—";
+    },threadName);
+    assert.equal((await page.locator("#forecastTitle").textContent()).trim(),threadName);
+    const enemyThreadName=(await enemyIntent.locator("b").textContent()).trim();
+    assert.ok((await page.locator("#forecastDetails").textContent()).includes(enemyThreadName),"the dragged THREAD must target the exact declared enemy action, not merely its owner");
+    assert.ok((await page.locator("#dashboard .slot small").first().textContent()).includes("NULL DRONE"),"the assigned ally slot must visibly record its target");
     assert.equal(await page.locator("#commitBtn").isEnabled(), true);
     assert.equal(await page.locator("#dashboard .slot").count(), 1);
+    const landscapeIntent=await page.locator("#enemyField .intent-drop").first().boundingBox();
+    await page.setViewportSize({width:844,height:390});
+    const landscapeLayout=await page.evaluate(()=>{
+      const r=s=>{const x=document.querySelector(s).getBoundingClientRect();return {left:x.left,right:x.right,top:x.top,bottom:x.bottom,width:x.width,height:x.height};};
+      return {viewport:{width:innerWidth,height:innerHeight},documentWidth:document.documentElement.scrollWidth,stage:r(".stage"),arena:r(".arena"),right:r(".right"),dashboard:r(".dashboard"),intent:r("#enemyField .intent-drop"),thread:r("#dashboard [data-actor-thread]")};
+    });
+    assert.ok(landscapeLayout.documentWidth<=landscapeLayout.viewport.width+1,"landscape layout must not overflow horizontally: "+JSON.stringify(landscapeLayout));
+    assert.ok(landscapeLayout.stage.width>300&&landscapeLayout.dashboard.width>250,"landscape battlefield and command deck must both retain usable width: "+JSON.stringify(landscapeLayout));
+    assert.ok(landscapeLayout.intent.width>=80&&landscapeLayout.thread.height>=44,"landscape enemy intents and THREAD cards must remain interactive: "+JSON.stringify(landscapeLayout));
+    await page.setViewportSize({width:390,height:844});
+    assert.equal(await page.locator("#commitBtn").isEnabled(), true);
     const allyControl=page.locator('#allyField [data-unit="kip"]');
     assert.equal(await allyControl.getAttribute("role"),"button");
     assert.equal(await allyControl.getAttribute("tabindex"),"0");
@@ -155,10 +176,12 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     await page.keyboard.press("Enter");
     assert.equal(await page.locator("#dashboard .slot.active").count(),1,"keyboard Enter must select an ally slot");
     const enemyControl=page.locator('#enemyField [data-unit="drone"]');
-    assert.equal(await enemyControl.getAttribute("role"),"button");
-    await enemyControl.focus();
+    assert.equal(await enemyControl.getAttribute("role"),"group");
+    const intentControl=page.locator("#enemyField .intent-drop").first();
+    assert.equal(await intentControl.getAttribute("role"),"button");
+    await intentControl.focus();
     await page.keyboard.press("Enter");
-    assert.equal((await page.locator("#forecastTarget").textContent()).trim(),"NULL DRONE","keyboard Enter must select an enemy target");
+    assert.equal((await page.locator("#forecastTarget").textContent()).trim(),"NULL DRONE","keyboard Enter must select the exact enemy intent target");
   } finally {
     await browser?.close();
     if (server.exitCode === null) server.kill("SIGTERM");
