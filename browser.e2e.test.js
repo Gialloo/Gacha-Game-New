@@ -117,19 +117,17 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
       }));
       localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna", "sol", "pippin"]));
       Math.random = () => 0;
+      const nativeTimeout = window.setTimeout.bind(window);
+      window.setTimeout = (callback, ms, ...args) => nativeTimeout(callback, Math.min(Number(ms) || 0, 10), ...args);
       document.addEventListener("DOMContentLoaded", () => {
-        const observer = new MutationObserver(() => {
+        window.setInterval(() => {
           const view = document.querySelector("#clashView");
           const message = document.querySelector("#clashMessage")?.textContent ?? "";
           if (view?.classList.contains("open") &&
               (message.includes(" wins COLLISION.") || message.includes("COLLISION stalemate."))) {
             document.querySelector("#clashNext")?.click();
           }
-        });
-        observer.observe(document.body, {
-          subtree: true, childList: true, characterData: true,
-          attributes: true, attributeFilter: ["class"]
-        });
+        }, 20);
       }, { once: true });
     });
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
