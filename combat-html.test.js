@@ -55,7 +55,7 @@ test("mobile portrait keeps every THREAD and commit control inside a fixed viewp
   assert.ok(style.includes("display:flex;flex-direction:column;overflow:hidden;padding:5px 5px calc(5px + env(safe-area-inset-bottom));gap:5px"), "mobile viewport must allocate space through a constrained flex stack");
   assert.ok(style.includes(".right{display:flex;flex:1 1 0;flex-direction:column;min-height:0;height:auto;overflow:hidden}"), "the command deck must consume only the remaining viewport height");
   assert.ok(style.includes(".dashboard-box{position:relative;inset:auto;flex:1 1 0;height:100%;min-height:0;z-index:5;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto"), "the command deck must stay inside the flex viewport, not use a fixed overlay");
-  assert.ok(style.includes(".actor-threads{grid-column:4;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:44px"));
+  assert.ok(style.includes(".actor-threads{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))"), "mobile THREAD rail must use the full row width");
   assert.ok(html.includes('$("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))"'), "command deck rows must adapt to the actual number of deployed allies");
   assert.ok(style.includes(".commit-btn{min-height:44px"), "the primary action must meet the 44px touch target");
   assert.ok(style.includes(".party-box,.logbox{display:none}"));
@@ -63,7 +63,7 @@ test("mobile portrait keeps every THREAD and commit control inside a fixed viewp
   assert.ok(style.includes(".party-box.mobile-open,.logbox.mobile-open{display:block;position:fixed"));
   assert.ok(html.includes("class=\"mobile-return\""), "the roster overlay must keep the return-to-summons path accessible");
   assert.ok(style.includes(".top-tool{min-height:44px;min-width:56px"), "mobile overlay controls must meet a usable touch target");
-  assert.ok(style.includes(".actor-thread b{font-size:12px"), "THREAD names must use readable mobile type");
+  assert.ok(style.includes(".actor-thread b{grid-column:2;grid-row:1;font-size:10px"), "THREAD names must remain readable in the expanded mobile rail");
   assert.ok(style.includes(".actor-row{display:grid;grid-template-columns:repeat(3,44px) minmax(0,1fr);grid-template-rows:16px 44px"), "each ally row must expose all slot and THREAD controls without vertical scrolling");
   assert.ok(style.includes(".command-columns .command-panel:first-child{display:none}"), "the duplicate THREAD list must not consume mobile HUD space");
   assert.ok(style.includes(".targets{display:flex;flex-wrap:nowrap"), "enemy interception choices must remain available in a compact horizontal strip");
