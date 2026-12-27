@@ -322,7 +322,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  </div>
 </div>
 <script type="module">
-import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, estimateThreadPower, bitOneChance, shouldOffset, isPlanningPhase } from "./combat-engine.js";
+import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, estimateThreadPower, shouldOffset, isPlanningPhase } from "./combat-engine.js";
 import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
 import { getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
 import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
@@ -493,7 +493,7 @@ function renderForecast(){
  const target=targetId?unitById(targetId):null;
  const opponent=targetAction?.thread;
  const projectedPlan=selectedSlot&&!action&&thread
-  ?[...plan.filter(item=>item.slotId!==selectedSlot.slotId),{slotId:selectedSlot.slotId,speed:actor?.speed??0,thread}]
+  ?[...plan.filter(item=>item.slotId!==selectedSlot.slotId),{slotId:selectedSlot.slotId,speed:(actor?.speed??0)+(slot?.speedModifier??0),thread}]
   :plan;
  const resonanceBonus=actor&&!enemies.includes(actor)&&selectedSlot
   ?calculateResonance(projectedPlan).bonuses[selectedSlot.slotId]??0:0;
