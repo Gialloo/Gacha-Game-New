@@ -46,6 +46,10 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
 
     await page.locator('a[href="./combat.html"]').click();
     await page.waitForURL("**/combat.html");
+    assert.equal(await page.locator("#encounterSelect option").count(), 3);
+    assert.equal(await page.locator("#encounterSelect option").nth(0).isDisabled(), false);
+    assert.equal(await page.locator("#encounterSelect option").nth(1).isDisabled(), true);
+    assert.equal(await page.locator("#encounterSelect option").nth(2).isDisabled(), true);
     const kipChoice = page.locator('#partyRoster [data-party-id="kip"]');
     await kipChoice.waitFor({ state: "visible" });
     assert.equal(await kipChoice.isChecked(), true);
