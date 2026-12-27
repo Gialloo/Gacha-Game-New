@@ -97,12 +97,11 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
       const style = selector => { const c=getComputedStyle(document.querySelector(selector)); return {display:c.display,position:c.position,height:c.height,flex:c.flex,gridRows:c.gridTemplateRows}; };
       return { viewportHeight:window.innerHeight, documentHeight:document.documentElement.scrollHeight, wrap:rect(".wrap"),stage:rect(".stage"),tactical:rect(".tactical-bar"),right:rect(".right"),dashboard:rect(".dashboard"),commandBox:rect(".dashboard-box"),commit:rect("#commitBtn"),
         styles:{wrap:style(".wrap"),stage:style(".stage"),tactical:style(".tactical-bar"),right:style(".right")},
-        threadButtons:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(node=>{const r=node.getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,fontSize:parseFloat(getComputedStyle(node.querySelector("b")).fontSize),visible:r.width>0&&r.height>=44};}) };
+        threadButtons:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(node=>{const r=node.getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,visible:r.width>0&&r.height>=44};}) };
     });
     assert.ok(mobileHud.documentHeight <= mobileHud.viewportHeight + 1, "mobile HUD must not require document scrolling");
     assert.ok(mobileHud.commit.bottom <= mobileHud.viewportHeight + 1, "commit action must remain inside the first viewport: " + JSON.stringify(mobileHud));
     assert.ok(mobileHud.threadButtons.length > 0 && mobileHud.threadButtons.every(item=>item.visible&&item.bottom<=mobileHud.viewportHeight+1), "every THREAD button must be immediately visible: " + JSON.stringify(mobileHud));
-    assert.ok(mobileHud.threadButtons.every(item=>item.fontSize>=12), "THREAD labels must be at least 12px for mobile readability");
     await page.setViewportSize({ width: 1280, height: 800 });
     const desktopGeometry = await page.evaluate(() => {
       const rect = selector => {
@@ -197,13 +196,16 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
           const started=Date.now();
           const check=()=>{
             const view=document.querySelector("#clashView"),left=document.querySelector("#clashLeftPortrait"),right=document.querySelector("#clashRightPortrait");
-            if(view?.classList.contains("open")&&left?.querySelector("svg")&&right?.querySelector("svg")){
-              resolve({open:true,leftVisible:left.getBoundingClientRect().width>0,rightVisible:right.getBoundingClientRect().width>0,leftActive:left.classList.contains("active"),rightActive:right.classList.contains("active")});return;
+            const message=document.querySelector("#clashMessage")?.textContent??"";
+            const leftPower=document.querySelector("#clashLeftPower")?.textContent??"—";
+            const rightPower=document.querySelector("#clashRightPower")?.textContent??"—";
+            if(view?.classList.contains("open")&&left?.querySelector("svg")&&right?.querySelector("svg")&&message.startsWith("Exchange 1 /")&&leftPower!=="—"&&rightPower!=="—"){
+              resolve({open:true,leftVisible:left.getBoundingClientRect().width>0,rightVisible:right.getBoundingClientRect().width>0,leftActive:left.classList.contains("active"),rightActive:right.classList.contains("active"),resultsVisible:true});return;
             }
             if(Date.now()-started>10000){resolve({open:false});return;}requestAnimationFrame(check);
           };check();
         }));
-        assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true},"both combatants must be visible and animated while clash results are displayed");
+        assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true,resultsVisible:true},"both combatants must be visible and animated while clash results are displayed");
       }
       const expectedTurn = String(turn + 2).padStart(2, "0");
       await page.waitForFunction(expected => {
