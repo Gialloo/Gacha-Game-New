@@ -212,7 +212,8 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
         });
         assert.ok(hit.isTarget, "THREAD tap target is covered: " + JSON.stringify(hit));
         await thread.click();
-        await page.locator('#enemyField [data-unit="drone"]').click();
+        await page.locator("#enemyField .fighter:not(.dead)").first().click();
+        if(slotId===slotIds[0]&&slotIds.length>1)assert.equal(await page.locator("#commitBtn").isEnabled(),false,"Commit must remain disabled until every slot has an explicit THREAD and target");
       }
       assert.equal(await page.locator("#commitBtn").isEnabled(), true);
       await page.locator("#commitBtn").click();
