@@ -291,7 +291,7 @@ test("campaign defeat grants no reward and does not unlock the next encounter", 
     await waitForServer(server);
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-    await page.route("**/combat.html", async route => {
+    await page.route("**/combat.html*", async route => {
       const response = await route.fetch();
       const source = await response.text();
       const fragileEnemy = source.replace("hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26", "hp:999,maxHp:999,maxSlots:2,speedRange:[9,9],corruzione:50,offense:999,defense:999");
@@ -393,12 +393,14 @@ test("a panicked enemy remains targetable and does not softlock the player turn"
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     const errors = [];
+    let fixtureApplied = false;
     page.on("pageerror", error => errors.push(error.message));
-    await page.route("**/combat.html", async route => {
+    await page.route("**/combat.html*", async route => {
       const response = await route.fetch();
       const source = await response.text();
       const panickedEnemy = source.replace("hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26", "hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:100,offense:27,defense:26");
       assert.notEqual(panickedEnemy, source, "fixture must force the enemy into Panic");
+      fixtureApplied = true;
       await route.fulfill({ response, body: panickedEnemy });
     });
     await page.addInitScript(() => {
@@ -410,6 +412,7 @@ test("a panicked enemy remains targetable and does not softlock the player turn"
       Math.random = () => 0.999;
     });
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    assert.equal(fixtureApplied, true, "enemy fixture route must intercept the combat page including its query string");
     assert.match(await page.locator("#log").textContent(), /PANICS/);
     assert.match(await page.locator("#targetList").textContent(), /NO ACTIVE THREAD · UNOPPOSED/);
     await page.locator("#dashboard [data-slot]").first().click();
