@@ -95,13 +95,25 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     const mobileHud = await page.evaluate(() => {
       const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { bottom:r.bottom, height:r.height }; };
       const style = selector => { const c=getComputedStyle(document.querySelector(selector)); return {display:c.display,position:c.position,height:c.height,flex:c.flex,gridRows:c.gridTemplateRows}; };
-      return { viewportHeight:window.innerHeight, documentHeight:document.documentElement.scrollHeight, wrap:rect(".wrap"),stage:rect(".stage"),tactical:rect(".tactical-bar"),right:rect(".right"),dashboard:rect(".dashboard"),commandBox:rect(".dashboard-box"),commit:rect("#commitBtn"),
+      const buttons=[...document.querySelectorAll("#dashboard [data-actor-thread],#dashboard [data-slot]")];
+      return { viewportHeight:window.innerHeight, documentHeight:document.documentElement.scrollHeight, wrap:rect(".wrap"),stage:rect(".stage"),tactical:rect(".tactical-bar"),right:rect(".right"),dashboard:rect(".dashboard"),commandBox:rect(".dashboard-box"),commandColumns:rect(".command-columns"),defense:rect(".defense-actions"),commit:rect("#commitBtn"),partyDisplay:getComputedStyle(document.querySelector("#partyPanel")).display,logDisplay:getComputedStyle(document.querySelector("#logPanel")).display,
         styles:{wrap:style(".wrap"),stage:style(".stage"),tactical:style(".tactical-bar"),right:style(".right")},
-        threadButtons:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(node=>{const r=node.getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,visible:r.width>0&&r.height>=44};}) };
+        threadButtons:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(node=>{const r=node.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,fontSize:parseFloat(getComputedStyle(node.querySelector("b")).fontSize),hit:!!el&&node.contains(el),visible:r.width>0&&r.height>=44};}),
+        slotButtons:[...document.querySelectorAll("#dashboard [data-slot]")].map(node=>{const r=node.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,hit:!!el&&node.contains(el),visible:r.width>0&&r.height>=44};}),
+        actorRows:[...document.querySelectorAll("#dashboard .actor-row")].map(node=>{const r=node.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height}}) };
     });
     assert.ok(mobileHud.documentHeight <= mobileHud.viewportHeight + 1, "mobile HUD must not require document scrolling");
     assert.ok(mobileHud.commit.bottom <= mobileHud.viewportHeight + 1, "commit action must remain inside the first viewport: " + JSON.stringify(mobileHud));
     assert.ok(mobileHud.threadButtons.length > 0 && mobileHud.threadButtons.every(item=>item.visible&&item.bottom<=mobileHud.viewportHeight+1), "every THREAD button must be immediately visible: " + JSON.stringify(mobileHud));
+    assert.ok(mobileHud.threadButtons.every(item=>item.fontSize>=12&&item.hit), "THREAD labels must remain readable and receive pointer input: "+JSON.stringify(mobileHud));
+    assert.ok(mobileHud.slotButtons.length>0&&mobileHud.slotButtons.every(item=>item.visible&&item.bottom<=mobileHud.viewportHeight+1&&item.hit), "every slot control must be visible and tappable: "+JSON.stringify(mobileHud));
+    assert.equal(mobileHud.partyDisplay,"none","roster panel must not occupy combat HUD space until opened");
+    assert.equal(mobileHud.logDisplay,"none","log panel must not occupy combat HUD space until opened");
+    assert.ok(mobileHud.actorRows.every((row,i,rows)=>i===0||rows[i-1].bottom<=row.top+1),"ally command rows must not overlap");
+    await page.setViewportSize({ width: 390, height: 667 });
+    const shortHud = await page.evaluate(() => ({height:window.innerHeight,scroll:document.documentElement.scrollHeight,threads:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}}),commit:(()=>{const r=document.querySelector("#commitBtn").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}})()}));
+    assert.ok(shortHud.scroll<=shortHud.height+1&&shortHud.threads.every(x=>x.height>=44&&x.bottom<=shortHud.height+1)&&shortHud.commit.bottom<=shortHud.height+1,"three-character HUD must fit a shorter 390x667 viewport: "+JSON.stringify(shortHud));
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.setViewportSize({ width: 1280, height: 800 });
     const desktopGeometry = await page.evaluate(() => {
       const rect = selector => {
