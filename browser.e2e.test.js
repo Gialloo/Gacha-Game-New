@@ -110,6 +110,9 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
     await waitForServer(server);
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    page.on("console", message => { if (message.type() === "error") pageErrors.push(message.text()); });
     await page.addInitScript(() => {
       localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
         schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
@@ -156,16 +159,16 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
 
     await page.locator("#retryEncounterBtn").click();
     await page.waitForURL(url => url.searchParams.get("encounter") === "echoes-in-static");
-    await page.waitForFunction(() =>
-      document.querySelector("#encounterTitle")?.textContent?.includes("ECHOES IN STATIC"),
-      null, { timeout: 15000 }
-    );
+    await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(500);
     const stageTwoState = await page.evaluate(() => ({
       search: location.search,
+      readyState: document.readyState,
       title: document.querySelector("#encounterTitle")?.textContent ?? "",
       enemies: [...document.querySelectorAll('#enemyField [data-unit]')].map(node => node.getAttribute("data-unit"))
     }));
-    assert.deepEqual(stageTwoState.enemies, ["drone", "wisp"], JSON.stringify(stageTwoState));
+    assert.equal(stageTwoState.title.includes("ECHOES IN STATIC"), true, JSON.stringify({ ...stageTwoState, pageErrors }));
+    assert.deepEqual(stageTwoState.enemies, ["drone", "wisp"], JSON.stringify({ ...stageTwoState, pageErrors }));
   } finally {
     await browser?.close();
     if (server.exitCode === null) server.kill("SIGTERM");
