@@ -20,7 +20,7 @@ test("existing unversioned gacha saves load without losing valid progress", () =
   const loaded = loadGachaSave(memoryStorage({ [KEY]: JSON.stringify(old) }), CATALOG, KEY, INITIAL);
   assert.equal(loaded.source, "primary");
   assert.equal(loaded.safeToWrite, true);
-  assert.deepEqual(loaded.state, { ...old, owned: { luna: 2 } });
+  assert.deepEqual(loaded.state, { ...old, owned: { luna: 2 }, campaignClears: [] });
 });
 
 test("corrupt primary recovers the valid backup and preserves it on next write", () => {
