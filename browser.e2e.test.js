@@ -288,6 +288,13 @@ test("campaign defeat grants no reward and does not unlock the next encounter", 
     await waitForServer(server);
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    await page.route("**/combat.html", async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const fragileEnemy = source.replace("hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26", "hp:999,maxHp:999,maxSlots:2,speedRange:[9,9],corruzione:50,offense:999,defense:999");
+      assert.notEqual(fragileEnemy, source, "test fixture must strengthen the enemy");
+      await route.fulfill({ response, body: fragileEnemy });
+    });
     await page.route("**/character-catalog.js", async route => {
       const response = await route.fetch();
       const source = await response.text();
@@ -306,7 +313,7 @@ test("campaign defeat grants no reward and does not unlock the next encounter", 
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
     await page.locator("#dashboard [data-slot]").first().click();
     await page.locator("#dashboard [data-actor-thread]").first().click();
-    await page.locator("#enemyField [data-unit]").first().click();
+    await page.locator("#targetList [data-target]").first().click();
     assert.equal(await page.locator("#commitBtn").isEnabled(), true);
     await page.locator("#commitBtn").click();
     await page.locator("#encounterResult").waitFor({ state: "visible", timeout: 15000 });
