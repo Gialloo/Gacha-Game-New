@@ -51,10 +51,13 @@ test("mobile browser: summon, persist an owned party, and plan a THREAD target",
     assert.equal(await kipChoice.isChecked(), true);
     assert.equal(await page.locator("#applyPartyBtn").isEnabled(), true);
 
-    await Promise.all([
-      page.waitForNavigation({ waitUntil: "load" }),
-      page.locator("#applyPartyBtn").click()
-    ]);
+    await page.locator("#applyPartyBtn").click();
+    await page.waitForFunction(() => {
+      return JSON.stringify(JSON.parse(localStorage.getItem("astral-atelier-party-v1") || "[]")) === JSON.stringify(["kip"]);
+    });
+    // The app may reload immediately after saving; an explicit reload also verifies persistence
+    // without making the test depend on catching the exact navigation event.
+    await page.reload({ waitUntil: "load" });
     assert.equal(await page.locator('#allyField [data-unit="kip"]').count(), 1);
     assert.equal(await page.locator("#dashboard [data-slot]").count(), 1);
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-party-v1") || "[]")), ["kip"]);
