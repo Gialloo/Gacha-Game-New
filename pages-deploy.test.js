@@ -7,7 +7,7 @@ const entry = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 
 test("published entry point has every local module it imports", () => {
   for (const moduleName of ["gacha-storage.js", "gacha-mechanics.js"]) {
-    assert.match(entry, new RegExp('from "\\./' + moduleName.replace(".", "\\\\.") + '"'));
+    assert.ok(entry.includes('from "./' + moduleName + '"'), "entry page must import " + moduleName);
     assert.ok(workflow.includes("cp preview-source/" + moduleName + " site/" + moduleName),
       "Pages assembly must copy " + moduleName + " beside the root entry point");
     assert.ok(workflow.includes("test -s site/" + moduleName),
