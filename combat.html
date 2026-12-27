@@ -481,8 +481,11 @@ function renderSkills(){
  $("skillList").innerHTML=u.threads.map(t=>'<button class="skill '+(selectedThread?.id===t.id?"selected":"")+'" data-thread="'+t.id+'"><span class="rank">'+t.rank+'</span><span><strong>'+t.name+'</strong><small>'+t.description+' · '+t.type+' · '+t.affinity+'</small></span><span class="coins">'+t.basePower+' POWER<br>'+t.bits.length+' BIT</span></button>').join("");
 }
 function renderTargets(){
- const valid=enemyPlan.filter(a=>unitById(a.unitId)?.hp>0&&!a.resolved);
- $("targetList").innerHTML=valid.map(a=>{const e=unitById(a.unitId);return '<button class="target '+(selectedTarget===a.slotId?"selected":"")+'" data-target="'+a.slotId+'">'+e.name+' · '+a.thread.name+' · SPD '+a.speed+' · → '+(unitById(a.targetId)?.name??"—")+'</button>'}).join("")||"No enemy slots available";
+ const choices=enemies.filter(unit=>unit.hp>0).flatMap(unit=>{
+  const actions=enemyPlan.filter(action=>action.unitId===unit.id&&!action.resolved);
+  return actions.length?actions.map(action=>({id:action.slotId,label:unit.name+" · "+action.thread.name+" · SPD "+action.speed+" · → "+(unitById(action.targetId)?.name??"—")})):[{id:"unit:"+unit.id,label:unit.name+" · NO ACTIVE THREAD · UNOPPOSED"}];
+ });
+ $("targetList").innerHTML=choices.map(choice=>'<button class="target '+(selectedTarget===choice.id?"selected":"")+'" data-target="'+choice.id+'">'+choice.label+'</button>').join("")||"No living enemies available";
 }
 function renderResources(){
  $("resources").innerHTML=affinities.map(a=>'<span class="res">'+a+' '+resources[a]+'</span>').join("");
@@ -490,8 +493,8 @@ function renderResources(){
 function renderForecast(){
  const action=selectedAction();
  const thread=selectedThread??action?.thread;
- const targetAction=selectedTarget?enemyPlan.find(a=>a.slotId===selectedTarget):enemyPlan.find(a=>a.slotId===action?.targetSlotId);
- const targetId=targetAction?.unitId??action?.targetId;
+ const targetAction=selectedTarget&&!selectedTarget.startsWith("unit:")?enemyPlan.find(a=>a.slotId===selectedTarget):enemyPlan.find(a=>a.slotId===action?.targetSlotId);
+ const targetId=targetAction?.unitId??(selectedTarget?.startsWith("unit:")?selectedTarget.slice(5):action?.targetId);
  const target=targetId?unitById(targetId):null;
  const opponent=targetAction?.thread;
  const actor=selectedSlot?unitById(selectedSlot.unitId):null;
@@ -542,12 +545,12 @@ function chooseThread(id){
 }
 function assignThread(){
  if(!isPlanningPhase(phase)||!selectedSlot||!selectedThread||!selectedTarget)return;
- const targetAction=enemyPlan.find(a=>a.slotId===selectedTarget&&!a.resolved);
- if(!targetAction)return;
- const target=unitById(targetAction.unitId);
+ const targetAction=selectedTarget.startsWith("unit:")?null:enemyPlan.find(a=>a.slotId===selectedTarget&&!a.resolved);
+ const target=targetAction?unitById(targetAction.unitId):selectedTarget.startsWith("unit:")?unitById(selectedTarget.slice(5)):null;
+ if(!target||target.hp<=0)return;
  const u=unitById(selectedSlot.unitId),slot=u.slots.find(s=>s.id===selectedSlot.slotId);
  const old=plan.findIndex(a=>a.slotId===slot.id);if(old>=0)plan.splice(old,1);
- let thread=selectedThread,targetId=target.id,targetSlotId=targetAction.slotId,targetName=target.name;
+ let thread=selectedThread,targetId=target.id,targetSlotId=targetAction?.slotId??null,targetName=target.name;
  if(overclockSelected&&selectedThread.ego){
   const cost=Object.fromEntries(Object.entries(selectedThread.cost??{}).map(([a,n])=>[a,Math.ceil(n*1.5)]));
   const stable=canPayEgoCost(resources,cost),variant=selectedThread.corrosionThread;
@@ -960,7 +963,7 @@ function bind(){
  $("skillList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
  $("targetList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;renderTargets();assignThread()}});
  const selectAllyFieldUnit=f=>{if(!isPlanningPhase(phase)||!f)return;const u=party.find(x=>x.id===f.dataset.unit);if(u?.hp>0&&u.slots[0])chooseSlot(u.slots[0].id);};
- const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const action=enemyPlan.find(a=>a.unitId===f.dataset.unit&&!a.resolved);if(!action)return;selectedTarget=action.slotId;renderTargets();renderField();renderForecast();if(selectedSlot&&selectedThread)assignThread();};
+ const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find(u=>u.id===f.dataset.unit&&u.hp>0);if(!unit)return;const action=enemyPlan.find(a=>a.unitId===unit.id&&!a.resolved);selectedTarget=action?.slotId??("unit:"+unit.id);renderTargets();renderField();renderForecast();if(selectedSlot&&selectedThread)assignThread();};
  const activateWithKeyboard=(e,fn)=>{if(e.key!=="Enter"&&e.key!==" ")return;const f=e.target.closest('[role="button"][data-unit]');if(!f)return;e.preventDefault();fn(f);};
  $("allyField").addEventListener("click",e=>selectAllyFieldUnit(e.target.closest("[data-unit]")));
  $("allyField").addEventListener("keydown",e=>activateWithKeyboard(e,selectAllyFieldUnit));
