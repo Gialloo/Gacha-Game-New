@@ -857,7 +857,10 @@ async function resolveAction(action){
      if(!original.overclock)activateEgoCorrosion(defender,original,defenderThread,opposingAction);
     }
    }});
-  await showCollision(actor,defender,result);\n  const collisionWinner=result.winner===actor.name?actor:defender;\n  const collisionLoser=collisionWinner===actor?defender:actor;\n  await playBattleBeat(collisionWinner,collisionLoser,"clash");
+  await showCollision(actor,defender,result);
+  const collisionWinner=result.winner==="ATTACKER"?actor:defender;
+  const collisionLoser=collisionWinner===actor?defender:actor;
+   await playBattleBeat(collisionWinner,collisionLoser,"clash");
   opposingAction.resolved=true;
   for(const extra of plan.filter(a=>a!==opposingAction&&a!==action&&a.targetSlotId===opposingAction.slotId&&a.thread.defense))extra.resolved=true;
   const lastExchange=result.exchanges[result.exchanges.length-1];
@@ -900,7 +903,8 @@ async function resolveAction(action){
   }
   if(target&&target.hp>0){
    const levelBonus=calculateLevelPower(actor,target,action.thread,enemies.includes(actor)?0:(calculateResonance(plan).bonuses[action.slotId]??0),target.pendingEvade?.thread.defenseLevel??0);
-   await playBattleBeat(actor,target,"strike");\n   const attack=resolveOneSidedAttack(actor,action.thread,random);
+   await playBattleBeat(actor,target,"strike");
+   const attack=resolveOneSidedAttack(actor,action.thread,random);
    let total=0,evade=target.pendingEvade;
    for(const coin of attack.hits){
     if(evade&&!evade.failed&&!target.staggered){
