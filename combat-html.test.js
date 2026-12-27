@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const html = readFileSync(new URL("./combat.html", import.meta.url), "utf8");
+const previewWorkflow = readFileSync(new URL("./.github/workflows/preview-deploy.yml", import.meta.url), "utf8");
 
 test("combat page has one syntactically valid inline module", () => {
   const marker = '<script type="module">';
@@ -51,6 +52,33 @@ test("mobile landscape HUD keeps readable controls inside explicit layout rows",
   assert.ok(mobile.includes(".actor-thread b{font-size:6px"), "THREAD labels must not collapse to unreadable microtext");
   assert.ok(mobile.includes(".fighter-name{font-size:7px"), "fighter names must remain legible on phone landscape");
   assert.ok(!mobile.includes("font-size:3px"), "mobile layout must not use 3px text");
+});
+
+test("campaign combat UI exposes encounter selection and a persistent first-clear result", () => {
+  assert.ok(html.includes('id="encounterSelect"'), "campaign encounter picker must exist");
+  assert.ok(html.includes('id="encounterResult"'), "encounter result panel must exist");
+  assert.ok(html.includes('id="encounterReward"'), "first-clear reward must be visible");
+  assert.ok(html.includes('id="retryEncounterBtn"'), "completed encounters must offer a retry");
+  assert.ok(html.includes('"Continue campaign"'), "a first clear must offer a direct path to the next unlocked encounter");
+  assert.ok(html.includes("function finishEncounter(victory)"), "victory and defeat must share a terminal result handler");
+  assert.ok(html.includes("applyEncounterVictory(latestGachaLoad.state,activeEncounterId)"), "first-clear rewards must use the tested progression contract");
+  assert.ok(html.includes("saveGachaSave(localStorage,result.state"), "campaign reward and clear state must be persisted through protected Gacha storage");
+});
+
+test("isolated preview deploy copies all campaign runtime modules", () => {
+  assert.ok(previewWorkflow.includes("cp preview-source/gacha-storage.js site/preview/gacha-storage.js"));
+  assert.ok(previewWorkflow.includes("cp preview-source/gacha-storage.js site/gacha-storage.js"), "root Gacha page must read and preserve campaign progression");
+  assert.ok(previewWorkflow.includes("cp preview-source/encounter-progression.js site/preview/encounter-progression.js"));
+  assert.ok(previewWorkflow.includes("test -s site/preview/gacha-storage.js"));
+  assert.ok(previewWorkflow.includes("test -s site/gacha-storage.js"));
+  assert.ok(previewWorkflow.includes("New · Packet Collision campaign"), "public preview landing page must describe the campaign build");
+  assert.ok(previewWorkflow.includes("Enter Campaign →"), "public preview entry point must be relabeled for the campaign");
+  assert.ok(previewWorkflow.includes('href="./preview/combat.html"'), "public Gacha entry point must route into the isolated campaign preview");
+  assert.ok(previewWorkflow.includes("test -s site/preview/encounter-progression.js"));
+});
+
+test("assembled Gacha entry point opens the isolated campaign preview", () => {
+  assert.ok(previewWorkflow.includes('s|href="./combat.html"|href="./preview/combat.html"|'), "Gacha campaign CTA must open the deployed preview, not the legacy main combat page");
 });
 
 test("combat presentation is landscape-first with per-unit THREAD placement", () => {

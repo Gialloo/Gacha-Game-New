@@ -46,6 +46,16 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
 
     await page.locator('a[href="./combat.html"]').click();
     await page.waitForURL("**/combat.html");
+    const campaignSave = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1") || "{}"));
+    const encounterOptions = await page.locator("#encounterSelect option").evaluateAll(options => options.map(option => ({ value: option.value, disabled: option.disabled })));
+    assert.deepEqual({ campaignClears: campaignSave.campaignClears, encounterOptions }, {
+      campaignClears: [],
+      encounterOptions: [
+        { value: "null-signal", disabled: false },
+        { value: "echoes-in-static", disabled: true },
+        { value: "broken-kernel", disabled: true }
+      ]
+    });
     const kipChoice = page.locator('#partyRoster [data-party-id="kip"]');
     await kipChoice.waitFor({ state: "visible" });
     assert.equal(await kipChoice.isChecked(), true);

@@ -1,4 +1,4 @@
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -23,7 +23,10 @@ function normalizeSave(value, catalog, initial) {
       legendPity: Math.min(59, Math.floor(finiteNonNegative(value.legendPity, 0))),
       epicPity: Math.min(9, Math.floor(finiteNonNegative(value.epicPity, 0))),
       owned,
-      freeUsed: value.freeUsed === true
+      freeUsed: value.freeUsed === true,
+      campaignClears: Array.isArray(value.campaignClears)
+        ? [...new Set(value.campaignClears.filter(id => typeof id === "string" && id.length > 0 && id.length <= 80))].slice(0, 100)
+        : []
     }
   };
 }

@@ -46,11 +46,21 @@ jobs:
           cp preview-source/combat-engine.js site/preview/combat-engine.js
           cp preview-source/character-catalog.js site/preview/character-catalog.js
           cp preview-source/party-storage.js site/preview/party-storage.js
+          cp preview-source/gacha-storage.js site/preview/gacha-storage.js
+          cp preview-source/gacha-storage.js site/gacha-storage.js
+          cp preview-source/encounter-progression.js site/preview/encounter-progression.js
           cp preview-source/combat-renderer.js site/preview/combat-renderer.js
           cp preview-source/combat-renderer-boot.js site/preview/combat-renderer-boot.js
+          sed -i 's/New · Combat prototype/New · Packet Collision campaign/' site/index.html
+          sed -i 's/Take your first turn-based combat test./Clear encounters to unlock the next signal and earn first-clear Star Shards./' site/index.html
+          sed -i 's/Enter Combat →/Enter Campaign →/' site/index.html
+          sed -i 's|href="./combat.html"|href="./preview/combat.html"|' site/index.html
           sed -i 's|./index.html|../index.html|g' site/preview/combat.html
           test -s site/preview/combat.html
           test -s site/preview/combat-engine.js
+          test -s site/preview/gacha-storage.js
+          test -s site/gacha-storage.js
+          test -s site/preview/encounter-progression.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

@@ -7,6 +7,8 @@ import {
 } from "./combat-engine.js";
 import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
 import { readGachaSave, getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
+import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
+import { ENCOUNTER_CATALOG, getUnlockedEncounterIds, applyEncounterVictory } from "./encounter-progression.js";
 
 test("planning mutations are permitted only during the PLANNING phase",()=>{
   assert.equal(isPlanningPhase("PLANNING"),true);
@@ -219,7 +221,7 @@ test("browser combat module initializes against a minimal DOM runtime",()=>{
   };
   assert.doesNotThrow(()=>vm.runInNewContext(source,{
     ...combatEngine,document,localStorage,CHARACTER_CATALOG,getCharacterDefinition,
-    readGachaSave,getOwnedCharacterIds,readSelectedParty,saveSelectedParty,Math,Promise,console
+    readGachaSave,getOwnedCharacterIds,readSelectedParty,saveSelectedParty,loadGachaSave,saveGachaSave,ENCOUNTER_CATALOG,getUnlockedEncounterIds,applyEncounterVictory,URLSearchParams,location:{search:""},Math,Promise,console
   }));
   assert.match(element("turnLabel").textContent,/TURN 01/);
   assert.match(element("dashboard").innerHTML,/Luna/);
