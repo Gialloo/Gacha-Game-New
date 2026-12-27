@@ -21,7 +21,7 @@ async function waitForServer(server) {
   throw new Error("Local test server did not become ready.");
 }
 
-test("mobile landscape browser: summon, persist an owned party, and plan a THREAD target", { timeout: 90000 }, async () => {
+test("mobile portrait browser: summon, deploy a party, and plan a THREAD target", { timeout: 90000 }, async () => {
   const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
     cwd: process.cwd(),
     stdio: "ignore"
@@ -30,7 +30,7 @@ test("mobile landscape browser: summon, persist an owned party, and plan a THREA
   try {
     await waitForServer(server);
     browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     // First roll guarantees Rare; the second chooses Kip (index 2 of 5 Rare entries).
     await page.addInitScript(() => {
       let calls = 0;
@@ -50,6 +50,7 @@ test("mobile landscape browser: summon, persist an owned party, and plan a THREA
     await kipChoice.waitFor({ state: "visible" });
     assert.equal(await kipChoice.isChecked(), true);
     assert.equal(await page.locator("#applyPartyBtn").isEnabled(), true);
+    assert.equal(await page.locator("#applyPartyBtn").isVisible(), true, "portrait-rotated layout must expose party deployment");
 
     await page.locator("#applyPartyBtn").click();
     await page.waitForFunction(() => {
