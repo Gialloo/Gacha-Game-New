@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const html = readFileSync(new URL("./combat.html", import.meta.url), "utf8");
+const previewWorkflow = readFileSync(new URL("./.github/workflows/preview-deploy.yml", import.meta.url), "utf8");
 
 test("combat page has one syntactically valid inline module", () => {
   const marker = '<script type="module">';
@@ -61,6 +62,13 @@ test("campaign combat UI exposes encounter selection and a persistent first-clea
   assert.ok(html.includes("function finishEncounter(victory)"), "victory and defeat must share a terminal result handler");
   assert.ok(html.includes("applyEncounterVictory(latestGachaLoad.state,activeEncounterId)"), "first-clear rewards must use the tested progression contract");
   assert.ok(html.includes("saveGachaSave(localStorage,result.state"), "campaign reward and clear state must be persisted through protected Gacha storage");
+});
+
+test("isolated preview deploy copies all campaign runtime modules", () => {
+  assert.ok(previewWorkflow.includes("cp preview-source/gacha-storage.js site/preview/gacha-storage.js"));
+  assert.ok(previewWorkflow.includes("cp preview-source/encounter-progression.js site/preview/encounter-progression.js"));
+  assert.ok(previewWorkflow.includes("test -s site/preview/gacha-storage.js"));
+  assert.ok(previewWorkflow.includes("test -s site/preview/encounter-progression.js"));
 });
 
 test("combat presentation is landscape-first with per-unit THREAD placement", () => {
