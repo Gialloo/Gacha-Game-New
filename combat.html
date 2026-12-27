@@ -481,8 +481,11 @@ function renderSkills(){
  $("skillList").innerHTML=u.threads.map(t=>'<button class="skill '+(selectedThread?.id===t.id?"selected":"")+'" data-thread="'+t.id+'"><span class="rank">'+t.rank+'</span><span><strong>'+t.name+'</strong><small>'+t.description+' · '+t.type+' · '+t.affinity+'</small></span><span class="coins">'+t.basePower+' POWER<br>'+t.bits.length+' BIT</span></button>').join("");
 }
 function renderTargets(){
- const valid=enemyPlan.filter(a=>unitById(a.unitId)?.hp>0&&!a.resolved);
- $("targetList").innerHTML=valid.map(a=>{const e=unitById(a.unitId);return '<button class="target '+(selectedTarget===a.slotId?"selected":"")+'" data-target="'+a.slotId+'">'+e.name+' · '+a.thread.name+' · SPD '+a.speed+' · → '+(unitById(a.targetId)?.name??"—")+'</button>'}).join("")||"No enemy slots available";
+ const choices=enemies.filter(unit=>unit.hp>0).flatMap(unit=>{
+  const actions=enemyPlan.filter(action=>action.unitId===unit.id&&!action.resolved);
+  return actions.length?actions.map(action=>({id:action.slotId,label:unit.name+" · "+action.thread.name+" · SPD "+action.speed+" · → "+(unitById(action.targetId)?.name??"—")})):[{id:"unit:"+unit.id,label:unit.name+" · NO ACTIVE THREAD · UNOPPOSED"}];
+ });
+ $("targetList").innerHTML=choices.map(choice=>'<button class="target '+(selectedTarget===choice.id?"selected":"")+'" data-target="'+choice.id+'">'+choice.label+'</button>').join("")||"No living enemies available";
 }
 function renderResources(){
  $("resources").innerHTML=affinities.map(a=>'<span class="res">'+a+' '+resources[a]+'</span>').join("");
@@ -490,8 +493,8 @@ function renderResources(){
 function renderForecast(){
  const action=selectedAction();
  const thread=selectedThread??action?.thread;
- const targetAction=selectedTarget?enemyPlan.find(a=>a.slotId===selectedTarget):enemyPlan.find(a=>a.slotId===action?.targetSlotId);
- const targetId=targetAction?.unitId??action?.targetId;
+ const targetAction=selectedTarget&&!selectedTarget.startsWith("unit:")?enemyPlan.find(a=>a.slotId===selectedTarget):enemyPlan.find(a=>a.slotId===action?.targetSlotId);
+ const targetId=targetAction?.unitId??(selectedTarget?.startsWith("unit:")?selectedTarget.slice(5):action?.targetId);
  const target=targetId?unitById(targetId):null;
  const opponent=targetAction?.thread;
  const actor=selectedSlot?unitById(selectedSlot.unitId):null;
@@ -525,6 +528,7 @@ function render(){
  $("resetBtn").disabled=!isPlanningPhase(phase);
 }
 function chooseSlot(id){
+ if(!isPlanningPhase(phase))return;
  const unit=party.find(u=>u.slots.some(s=>s.id===id))||party.find(u=>u.id===id.split("-slot-")[0]);
  if(!isUnitCommandable(unit))return;
  const slot=unit.slots.find(s=>s.id===id)||unit.slots[0];
@@ -532,6 +536,7 @@ function chooseSlot(id){
  render();
 }
 function chooseThread(id){
+ if(!isPlanningPhase(phase)||!selectedSlot)return;
  const u=unitById(selectedSlot.unitId),thread=u.threads.find(t=>t.id===id);
  if(!thread)return;
  if(thread.ego&&!canPayEgoCost(resources,thread.cost)){log("<b>EGO unavailable:</b> insufficient resources or Corruzione.");return}
@@ -539,13 +544,13 @@ function chooseThread(id){
  if(selectedTarget)assignThread();
 }
 function assignThread(){
- if(!selectedSlot||!selectedThread||!selectedTarget)return;
- const targetAction=enemyPlan.find(a=>a.slotId===selectedTarget&&!a.resolved);
- if(!targetAction)return;
- const target=unitById(targetAction.unitId);
+ if(!isPlanningPhase(phase)||!selectedSlot||!selectedThread||!selectedTarget)return;
+ const targetAction=selectedTarget.startsWith("unit:")?null:enemyPlan.find(a=>a.slotId===selectedTarget&&!a.resolved);
+ const target=targetAction?unitById(targetAction.unitId):selectedTarget.startsWith("unit:")?unitById(selectedTarget.slice(5)):null;
+ if(!target||target.hp<=0)return;
  const u=unitById(selectedSlot.unitId),slot=u.slots.find(s=>s.id===selectedSlot.slotId);
  const old=plan.findIndex(a=>a.slotId===slot.id);if(old>=0)plan.splice(old,1);
- let thread=selectedThread,targetId=target.id,targetSlotId=targetAction.slotId,targetName=target.name;
+ let thread=selectedThread,targetId=target.id,targetSlotId=targetAction?.slotId??null,targetName=target.name;
  if(overclockSelected&&selectedThread.ego){
   const cost=Object.fromEntries(Object.entries(selectedThread.cost??{}).map(([a,n])=>[a,Math.ceil(n*1.5)]));
   const stable=canPayEgoCost(resources,cost),variant=selectedThread.corrosionThread;
@@ -599,7 +604,7 @@ function beginTurn(){
  render();
 }
 function defenseAction(type="GUARD"){
- if(!selectedSlot)return;
+ if(!isPlanningPhase(phase)||!selectedSlot)return;
  const u=unitById(selectedSlot.unitId);
  const s=u.slots.find(s=>s.id===selectedSlot.slotId);
  const idx=plan.findIndex(a=>a.slotId===s.id);if(idx>=0)plan.splice(idx,1);
@@ -836,79 +841,81 @@ function renderEncounterPicker(){
  $("encounterSelect").value=activeEncounterId;
  $("encounterTitle").textContent="ENCOUNTER "+String(ENCOUNTER_CATALOG.findIndex(item=>item.id===activeEncounterId)+1).padStart(2,"0")+" / "+activeEncounter.title;
 }
-function finishEncounter(victory){
+async function finishEncounter(victory){
  phase="COMPLETE";
  let title,copy,rewardText,kicker=victory?"VICTORY / FIRST CLEAR":"ENCOUNTER FAILED";
  if(victory){
-  const latestGachaLoad=loadGachaSave(localStorage,CHARACTER_CATALOG,gachaStorageKey,initialGachaState);
-  const result=applyEncounterVictory(latestGachaLoad.state,activeEncounterId);
-  if(result.firstClear){
-   const saved=saveGachaSave(localStorage,result.state,CHARACTER_CATALOG,gachaStorageKey,latestGachaLoad.safeToWrite,initialGachaState);
-   if(saved.ok){
-    gachaSave=result.state;
+  let outcome;
+  const recordVictory=()=>{
+   const latest=loadGachaSave(localStorage,CHARACTER_CATALOG,gachaStorageKey,initialGachaState);
+   const result=applyEncounterVictory(latest.state,activeEncounterId);
+   const saved=result.firstClear?saveGachaSave(localStorage,result.state,CHARACTER_CATALOG,gachaStorageKey,latest.safeToWrite,initialGachaState):{ok:true,error:""};
+   return {result,saved};
+  };
+  try{outcome=navigator.locks?.request?await navigator.locks.request("astral-atelier-save-v1",{mode:"exclusive"},recordVictory):recordVictory();}
+  catch(error){console.error("Campaign reward transaction failed.",error);outcome=null;}
+  if(!outcome){
+   title="VICTORY · SAVE BLOCKED";copy="The encounter was won, but the result could not be saved safely. No reward was granted.";
+   rewardText="NO REWARD SAVED · RETURN TO SUMMONS AND CHECK SAVE STATUS";kicker="VICTORY / SAVE NOT WRITTEN";
+  }else{
+   const {result,saved}=outcome;gachaSave=result.state;
+   if(result.firstClear&&saved.ok){
     const nextAvailable=getUnlockedEncounterIds(result.state.campaignClears).some(id=>id!==activeEncounterId&&!(result.state.campaignClears??[]).includes(id));
     title=nextAvailable?"SIGNAL CONTAINED":"CAMPAIGN COMPLETE";
     copy=nextAvailable?"First clear recorded. The next campaign encounter is now available.":"All campaign encounters are cleared. Your first-clear rewards are yours.";
     rewardText="+"+result.rewardShards+" STAR SHARDS · FIRST-CLEAR REWARD";
-    log("<b>FIRST CLEAR</b> · "+activeEncounter.title+" · +"+result.rewardShards+" Star Shards.");
-    renderEncounterPicker();
+    log("<b>FIRST CLEAR</b> · "+activeEncounter.title+" · +"+result.rewardShards+" Star Shards.");renderEncounterPicker();
+   }else if(result.firstClear){
+    title="VICTORY · SAVE BLOCKED";copy="The encounter was won, but the result could not be saved safely. No reward was granted.";
+    rewardText="NO REWARD SAVED · RETURN TO SUMMONS AND CHECK SAVE STATUS";kicker="VICTORY / SAVE NOT WRITTEN";
    }else{
-    title="VICTORY · SAVE BLOCKED";
-    copy="The encounter was won, but the reward could not be saved safely. No reward was granted.";
-    rewardText="NO REWARD SAVED · RETURN TO SUMMONS AND CHECK SAVE STATUS";
-    kicker="VICTORY / SAVE NOT WRITTEN";
+    title="ENCOUNTER CLEARED";copy="This encounter was already completed. Your first-clear reward has already been claimed.";
+    rewardText="REPLAY · NO REPEAT REWARD";kicker="VICTORY / REPLAY";
    }
-  }else{
-   title="ENCOUNTER CLEARED";
-   copy="This encounter was already completed. Your first-clear reward has already been claimed.";
-   rewardText="REPLAY · NO REPEAT REWARD";
-   kicker="VICTORY / REPLAY";
   }
  }else{
-  title="SIGNAL LOST";
-  copy="Your team was defeated. No first-clear reward was granted. Adjust your party and try again.";
+  title="SIGNAL LOST";copy="Your team was defeated. No first-clear reward was granted. Adjust your party and try again.";
   rewardText="NO REWARD · RETRY WHEN READY";
  }
- $("encounterResultKicker").textContent=kicker;
- $("encounterResultTitle").textContent=title;
- $("encounterResultCopy").textContent=copy;
- $("encounterReward").textContent=rewardText;
+ $("encounterResultKicker").textContent=kicker;$("encounterResultTitle").textContent=title;
+ $("encounterResultCopy").textContent=copy;$("encounterReward").textContent=rewardText;
  const nextEncounter=ENCOUNTER_CATALOG.find(item=>item.id!==activeEncounterId&&getUnlockedEncounterIds(gachaSave.campaignClears).includes(item.id)&&!(gachaSave.campaignClears??[]).includes(item.id));
- if(!victory){
-  $("retryEncounterBtn").textContent="Retry encounter";
-  $("retryEncounterBtn").onclick=()=>window.location.reload();
- }else if(nextEncounter){
-  $("retryEncounterBtn").textContent="Continue campaign";
-  $("retryEncounterBtn").onclick=()=>{window.location.href="./combat.html?encounter="+encodeURIComponent(nextEncounter.id)};
- }else{
-  $("retryEncounterBtn").textContent="Replay encounter";
-  $("retryEncounterBtn").onclick=()=>{window.location.href="./combat.html?encounter="+encodeURIComponent(activeEncounterId)};
- }
- $("encounterResult").hidden=false;
- render();
- $("phaseTitle").textContent=victory?"VICTORY":"DEFEAT";
- $("phaseHint").textContent=copy;
+ if(!victory){$("retryEncounterBtn").textContent="Retry encounter";$("retryEncounterBtn").onclick=()=>window.location.reload();}
+ else if(nextEncounter&&title!=="VICTORY · SAVE BLOCKED"){$("retryEncounterBtn").textContent="Continue campaign";$("retryEncounterBtn").onclick=()=>{window.location.href="./combat.html?encounter="+encodeURIComponent(nextEncounter.id)};}
+ else{$("retryEncounterBtn").textContent="Replay encounter";$("retryEncounterBtn").onclick=()=>{window.location.href="./combat.html?encounter="+encodeURIComponent(activeEncounterId)};}
+ $("encounterResult").hidden=false;render();$("phaseTitle").textContent=victory?"VICTORY":"DEFEAT";$("phaseHint").textContent=copy;
+}
+function interruptEncounter(error){
+ console.error("Combat resolution interrupted.",error);phase="COMPLETE";
+ $("encounterResultKicker").textContent="PACKET COLLISION / SAFETY STOP";
+ $("encounterResultTitle").textContent="COMBAT INTERRUPTED";
+ $("encounterResultCopy").textContent="An action could not be resolved. No reward was granted. Restart the encounter to return to a clean battle state.";
+ $("encounterReward").textContent="NO REWARD · ENCOUNTER STATE RESET";
+ $("retryEncounterBtn").textContent="Restart encounter";$("retryEncounterBtn").onclick=()=>window.location.reload();
+ $("encounterResult").hidden=false;log("<b>COMBAT INTERRUPTED</b> · The battle stopped safely. No campaign reward was granted.");
+ render();$("phaseTitle").textContent="COMBAT ERROR";$("phaseHint").textContent="Restart the encounter to try again.";
 }
 async function commitTurn(){
  if(!isPlanningPhase(phase))return;
  if(!isPlanComplete()){log("Assign a THREAD and target to every active slot before committing.");render();return;}
  phase="RESOLVING";render();
- const order=[...plan,...enemyPlan.map(a=>Object.assign(a,{isEnemy:true}))]
-  .sort((a,b)=>(b.speed??unitById(b.unitId).speed)-(a.speed??unitById(a.unitId).speed)||unitById(a.unitId).deploymentOrder-unitById(b.unitId).deploymentOrder||(a.slotIndex??0)-(b.slotIndex??0));
- for(const action of order){
-  if(!alive(enemies).length||!alive(party).length)break;
-  if(action.resolved)continue;
-  await resolveAction(action);
-  render();await wait(180);
- }
- if(!alive(enemies).length||!alive(party).length){finishEncounter(!alive(enemies).length&&alive(party).length>0);return}
- for(const u of [...party,...enemies]){
-  for(const event of tickStatuses(u,"TURN_END"))log("<b>"+u.name+"</b> suffers "+(event.result?.damage??0)+" end-turn status damage.");
-  if(u.staggered){recoverStagger(u);if(!u.staggered)log(u.name+" recovers from STAGGER.");}
-  u.shield=0;u.pendingEvade=null;u.pendingCounter=null;
- }
- if(!alive(enemies).length||!alive(party).length){finishEncounter(!alive(enemies).length&&alive(party).length>0);return;}
- turn++;beginTurn();
+ try{
+  const order=[...plan,...enemyPlan.map(a=>Object.assign(a,{isEnemy:true}))]
+   .sort((a,b)=>(b.speed??unitById(b.unitId).speed)-(a.speed??unitById(a.unitId).speed)||unitById(a.unitId).deploymentOrder-unitById(b.unitId).deploymentOrder||(a.slotIndex??0)-(b.slotIndex??0));
+  for(const action of order){
+   if(!alive(enemies).length||!alive(party).length)break;
+   if(action.resolved)continue;
+   await resolveAction(action);render();await wait(180);
+  }
+  if(!alive(enemies).length||!alive(party).length){await finishEncounter(!alive(enemies).length&&alive(party).length>0);return;}
+  for(const u of [...party,...enemies]){
+   for(const event of tickStatuses(u,"TURN_END"))log("<b>"+u.name+"</b> suffers "+(event.result?.damage??0)+" end-turn status damage.");
+   if(u.staggered){recoverStagger(u);if(!u.staggered)log(u.name+" recovers from STAGGER.");}
+   u.shield=0;u.pendingEvade=null;u.pendingCounter=null;
+  }
+  if(!alive(enemies).length||!alive(party).length){await finishEncounter(!alive(enemies).length&&alive(party).length>0);return;}
+  turn++;beginTurn();
+ }catch(error){interruptEncounter(error);}
 }
 function renderPartyPicker(){
  const selected=new Set(selectedPartyIds);
@@ -941,6 +948,7 @@ function bind(){
   catch(error){$("partyHint").textContent=error.message;}
  };
  $("dashboard").addEventListener("click",e=>{
+  if(!isPlanningPhase(phase))return;
   const slot=e.target.closest("[data-slot]");
   if(slot){chooseSlot(slot.dataset.slot);return;}
   const skill=e.target.closest("[data-actor-thread]");
@@ -952,10 +960,10 @@ function bind(){
    chooseThread(skill.dataset.actorThread);
   }
  });
- $("skillList").addEventListener("click",e=>{const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
+ $("skillList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
  $("targetList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;renderTargets();assignThread()}});
- const selectAllyFieldUnit=f=>{if(!f)return;const u=party.find(x=>x.id===f.dataset.unit);if(u?.hp>0&&u.slots[0])chooseSlot(u.slots[0].id);};
- const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const action=enemyPlan.find(a=>a.unitId===f.dataset.unit&&!a.resolved);if(!action)return;selectedTarget=action.slotId;renderTargets();renderField();renderForecast();if(selectedSlot&&selectedThread)assignThread();};
+ const selectAllyFieldUnit=f=>{if(!isPlanningPhase(phase)||!f)return;const u=party.find(x=>x.id===f.dataset.unit);if(u?.hp>0&&u.slots[0])chooseSlot(u.slots[0].id);};
+ const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find(u=>u.id===f.dataset.unit&&u.hp>0);if(!unit)return;const action=enemyPlan.find(a=>a.unitId===unit.id&&!a.resolved);selectedTarget=action?.slotId??("unit:"+unit.id);renderTargets();renderField();renderForecast();if(selectedSlot&&selectedThread)assignThread();};
  const activateWithKeyboard=(e,fn)=>{if(e.key!=="Enter"&&e.key!==" ")return;const f=e.target.closest('[role="button"][data-unit]');if(!f)return;e.preventDefault();fn(f);};
  $("allyField").addEventListener("click",e=>selectAllyFieldUnit(e.target.closest("[data-unit]")));
  $("allyField").addEventListener("keydown",e=>activateWithKeyboard(e,selectAllyFieldUnit));

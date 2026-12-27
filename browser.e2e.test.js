@@ -232,6 +232,9 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
           };check();
         }));
         assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true,resultsVisible:true},"both combatants must be visible and animated while clash results are displayed");
+        const selectedDuringResolution=await page.locator("#dashboard .slot.active").count();
+        await page.evaluate(() => document.querySelector("#dashboard [data-slot]")?.dispatchEvent(new MouseEvent("click",{bubbles:true})));
+        assert.equal(await page.locator("#dashboard .slot.active").count(),selectedDuringResolution,"planning input must not change the selected slot while the turn is resolving");
         await page.waitForFunction(() => { const message=document.querySelector("#clashMessage")?.textContent??""; return !message.startsWith("Exchange "); });
         await page.waitForFunction(() => !document.querySelector("#clashView")?.classList.contains("open"),{timeout:5000});
         assert.equal(await page.locator("#clashView").getAttribute("aria-hidden"),"true","collision dialog must restore its hidden state");
@@ -288,7 +291,7 @@ test("campaign defeat grants no reward and does not unlock the next encounter", 
     await waitForServer(server);
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-    await page.route("**/combat.html", async route => {
+    await page.route("**/combat.html*", async route => {
       const response = await route.fetch();
       const source = await response.text();
       const fragileEnemy = source.replace("hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26", "hp:999,maxHp:999,maxSlots:2,speedRange:[9,9],corruzione:50,offense:999,defense:999");
@@ -377,6 +380,50 @@ test("summons from two open tabs preserve the latest currency, pity, free-wish a
     await first.waitForFunction(() => document.querySelector("#ownedCount")?.textContent === "2");
   } finally {
     await context?.close();
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
+
+test("a panicked enemy remains targetable and does not softlock the player turn", { timeout: 90000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: process.cwd(), stdio: "ignore" });
+  let browser;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    const errors = [];
+    let fixtureApplied = false;
+    page.on("pageerror", error => errors.push(error.message));
+    await page.route("**/combat.html*", async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const panickedEnemy = source.replace("hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26", "hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:100,offense:27,defense:26");
+      assert.notEqual(panickedEnemy, source, "fixture must force the enemy into Panic");
+      fixtureApplied = true;
+      await route.fulfill({ response, body: panickedEnemy });
+    });
+    await page.addInitScript(() => {
+      localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
+        schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
+        owned: { luna: 1 }, freeUsed: true, campaignClears: []
+      }));
+      localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna"]));
+      Math.random = () => 0.999;
+    });
+    await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    assert.equal(fixtureApplied, true, "enemy fixture route must intercept the combat page including its query string");
+    assert.match(await page.locator("#log").textContent(), /PANICS/);
+    assert.match(await page.locator("#targetList").textContent(), /NO ACTIVE THREAD · UNOPPOSED/);
+    await page.locator("#dashboard [data-slot]").first().click();
+    await page.locator("#dashboard [data-actor-thread]").first().click();
+    await page.locator("#targetList [data-target]").first().click();
+    assert.match(await page.locator("#forecastDetails").textContent(), /UNOPPOSED ATTACK/);
+    assert.equal(await page.locator("#commitBtn").isEnabled(), true);
+    await page.locator("#commitBtn").click();
+    await page.waitForFunction(() => document.querySelector("#turnLabel")?.textContent?.startsWith("TURN 02 · PLANNING") || !document.querySelector("#encounterResult")?.hidden, null, { timeout: 20000 });
+    assert.deepEqual(errors, []);
+  } finally {
     await browser?.close();
     if (server.exitCode === null) server.kill("SIGTERM");
   }

@@ -88,7 +88,7 @@ test("campaign combat UI exposes encounter selection and a persistent first-clea
   assert.ok(html.includes('id="retryEncounterBtn"'), "completed encounters must offer a retry");
   assert.ok(html.includes('"Continue campaign"'), "a first clear must offer a direct path to the next unlocked encounter");
   assert.ok(html.includes("function finishEncounter(victory)"), "victory and defeat must share a terminal result handler");
-  assert.ok(html.includes("applyEncounterVictory(latestGachaLoad.state,activeEncounterId)"), "first-clear rewards must use the tested progression contract");
+  assert.ok(html.includes("applyEncounterVictory(latest.state,activeEncounterId)"), "first-clear rewards must use the tested progression contract");
   assert.ok(html.includes("saveGachaSave(localStorage,result.state"), "campaign reward and clear state must be persisted through protected Gacha storage");
 });
 
@@ -167,4 +167,29 @@ test("Commit requires an explicit THREAD and target for every active ally slot",
   assert.ok(html.includes('plan.length+"/"+requiredSlots.length+" assigned."'));
   assert.ok(html.includes('BIT 1 "+bitOneChance(actor.corruzione)+"% · CORR "+actor.corruzione'));
   assert.ok(html.includes("thread.description"));
+});
+
+test("combat planning inputs are inert during turn resolution", () => {
+  const body = name => {
+    const start = html.indexOf(name);
+    const end = html.indexOf(String.fromCharCode(10)+"}", start);
+    return html.slice(start, end < 0 ? html.length : end);
+  };
+  for (const [name, guard] of [
+    ["function chooseSlot(id)", "if(!isPlanningPhase(phase))return;"],
+    ["function chooseThread(id)", "if(!isPlanningPhase(phase)||!selectedSlot)return;"],
+    ["function assignThread()", "if(!isPlanningPhase(phase)||!selectedSlot"],
+    ['function defenseAction(type="GUARD")', "if(!isPlanningPhase(phase)||!selectedSlot)return;"]
+  ]) assert.ok(body(name).includes(guard), name + " must reject input outside planning");
+  const dashboard = html.slice(html.indexOf('$("dashboard").addEventListener'), html.indexOf('$("skillList").addEventListener'));
+  const skills = html.slice(html.indexOf('$("skillList").addEventListener'), html.indexOf('$("targetList").addEventListener'));
+  assert.ok(dashboard.includes("if(!isPlanningPhase(phase))return;"), "dashboard clicks must be ignored outside planning");
+  assert.ok(skills.includes("if(!isPlanningPhase(phase))return;"), "THREAD clicks must be ignored outside planning");
+});
+
+test("living enemies without an active THREAD remain valid unopposed targets", () => {
+  assert.ok(html.includes('NO ACTIVE THREAD · UNOPPOSED'), "a panicked enemy must remain targetable");
+  assert.ok(html.includes('selectedTarget.startsWith("unit:")'), "unit-only target IDs must resolve without an enemy action slot");
+  assert.ok(html.includes('targetSlotId=targetAction?.slotId??null'), "unopposed attacks must not invent an opposing slot");
+  assert.ok(html.includes('const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find'), "enemy field selection must allow a living enemy with no planned action");
 });
