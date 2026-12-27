@@ -49,6 +49,7 @@ test("mobile portrait keeps the battlefield and command controls in a stable res
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
   assert.ok(style.includes("@media(max-width:680px)"), "narrow screens must have a dedicated responsive layout");
   assert.ok(style.includes(".side{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))"), "mobile teams must stack inside their own left/right battlefield lanes");
+  assert.ok(style.includes(".fighter{display:grid;width:100%;grid-template-columns:42px minmax(0,1fr)"), "mobile fighter cards must fill their team lane instead of inheriting the desktop card width");
   assert.ok(style.includes(".right{grid-template-columns:100px minmax(0,1fr);grid-template-areas:\"party dashboard\" \"log log\""), "party, command deck, and combat log must retain distinct mobile areas");
   assert.ok(style.includes(".defense-actions{flex-wrap:nowrap;overflow-x:auto"), "defense controls must remain reachable without compressing");
   assert.ok(style.includes(".actor-thread b{font-size:6px"), "THREAD labels must remain readable");
