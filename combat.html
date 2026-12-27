@@ -322,7 +322,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  </div>
 </div>
 <script type="module">
-import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset, isPlanningPhase } from "./combat-engine.js";
+import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, estimateThreadPower, bitOneChance, shouldOffset, isPlanningPhase } from "./combat-engine.js";
 import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
 import { getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
 import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
@@ -486,15 +486,32 @@ function renderResources(){
 function renderForecast(){
  const action=selectedAction();
  const thread=selectedThread??action?.thread;
+ const actor=action?unitById(action.unitId):selectedSlot?unitById(selectedSlot.unitId):null;
+ const slot=actor?.slots.find(item=>item.id===selectedSlot?.slotId);
  const targetAction=selectedTarget?enemyPlan.find(a=>a.slotId===selectedTarget):enemyPlan.find(a=>a.slotId===action?.targetSlotId);
  const targetId=targetAction?.unitId??action?.targetId;
  const target=targetId?unitById(targetId):null;
  const opponent=targetAction?.thread;
+ const projectedPlan=selectedSlot&&!action&&thread
+  ?[...plan.filter(item=>item.slotId!==selectedSlot.slotId),{slotId:selectedSlot.slotId,speed:actor?.speed??0,thread}]
+  :plan;
+ const resonanceBonus=actor&&!enemies.includes(actor)&&selectedSlot
+  ?calculateResonance(projectedPlan).bonuses[selectedSlot.slotId]??0:0;
  $("forecastTitle").textContent=thread?.name??"SELECT A THREAD";
- $("forecastDetails").textContent=thread?(target?"VS "+target.name+" · "+(opponent?opponent.name+" / "+opponent.basePower+" POWER / "+opponent.bits.length+" BIT":"UNOPPOSED ATTACK"):"SELECT AN ENEMY SLOT TO COMPLETE TARGETING"):"Choose a unit slot to inspect its available attacks.";
- $("forecastPower").textContent=thread?thread.basePower:"—";
- $("forecastBits").textContent=thread?thread.bits.length:"—";
  $("forecastTarget").textContent=target?.name??"—";
+ if(!thread||!actor){
+  $("forecastDetails").textContent="Choose a unit slot to inspect its available attacks.";
+  $("forecastPower").textContent="—";$("forecastBits").textContent="—";return;
+ }
+ const ownEstimate=estimateThreadPower(actor,thread,target,opponent,resonanceBonus);
+ const foeEstimate=target&&opponent?estimateThreadPower(target,opponent,actor,thread,0):null;
+ $("forecastPower").textContent=foeEstimate
+  ?"~"+ownEstimate.expectedPower.toFixed(1)+" / ~"+foeEstimate.expectedPower.toFixed(1)
+  :"~"+ownEstimate.expectedPower.toFixed(1);
+ $("forecastBits").textContent=ownEstimate.activeBitCount+" · "+ownEstimate.bitOneChance+"% BIT 1";
+ $("forecastDetails").textContent=foeEstimate
+  ?"ESTIMATE ONLY · YOU "+ownEstimate.minPower+"–"+ownEstimate.maxPower+" vs "+foeEstimate.minPower+"–"+foeEstimate.maxPower+" · BIT 1 "+ownEstimate.bitOneChance+"% / "+foeEstimate.bitOneChance+"%"
+  :"ESTIMATE ONLY · "+ownEstimate.minPower+"–"+ownEstimate.maxPower+" POWER · BIT 1 "+ownEstimate.bitOneChance+"% after Corruzione.";
 }
 function render(){
  $("turnLabel").textContent="TURN "+String(turn).padStart(2,"0")+" · "+phase;
