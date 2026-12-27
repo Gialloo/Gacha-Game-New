@@ -222,7 +222,7 @@ test("browser combat module initializes against a minimal DOM runtime",()=>{
     readGachaSave,getOwnedCharacterIds,readSelectedParty,saveSelectedParty,Math,Promise,console
   }));
   assert.match(element("turnLabel").textContent,/TURN 01/);
-  assert.match(element("dashboard").innerHTML,/LUNA/);
+  assert.match(element("dashboard").innerHTML,/Luna/);
   assert.match(element("enemyField").innerHTML,/NULL DRONE/);
 });
 
