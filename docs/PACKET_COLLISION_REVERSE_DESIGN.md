@@ -457,3 +457,23 @@ A first Overclock implementation is now connected to the planning UI.
 - No EGO cinematic, art or audio has been produced yet.
 
 Status: Overclock prototype connected; full EGO system parity remains incomplete.
+
+
+## 17. Interaction implementation update — 27 Dec 2026
+
+The planning interaction is implemented as a direct drag-to-intent flow:
+- Each living enemy action slot renders its own visible intent card, including THREAD name, rolled Speed, and declared target.
+- Each ally THREAD card is a draggable action. Dragging it onto a specific enemy intent assigns that ally slot to intercept that exact enemy action; the assigned opposing slot is stored as targetSlotId.
+- A living enemy without an active THREAD exposes an unopposed drop target.
+- Mouse, pen, and touch use the same Pointer Events path. The destination intent highlights while dragging; a floating card follows the pointer.
+- Keyboard users can focus and activate each enemy intent. The existing click/slot workflow remains available as an alternative.
+- After a drag assignment, the next drag defaults to the next unassigned ally slot. Explicitly selecting a filled slot still allows replacing its action.
+- Interrupted pointer gestures clean up their ghost and highlight state.
+
+Responsive presentation update:
+- Portrait mobile uses a naturally scrollable page with a sticky battlefield. Enemy intent cards remain visible while the player scrolls to the ally THREAD deck.
+- Short landscape viewports use a separate two-column battlefield/command layout.
+- Narrow viewports retain the original 2D character art and do not initialize the optional WebGL renderer; the renderer is desktop-only.
+- Desktop THREAD cards and slot controls have larger minimum dimensions and readable labels at laptop widths.
+
+Validation now includes a Playwright pointer-drag from an ally THREAD card to a specific enemy intent, checks that the exact opposing THREAD is reflected in the forecast and ally slot, and viewport checks at 390×844 portrait, 844×390 landscape, and 1280×800 desktop. This validates the planning interaction and layout geometry, not physical-device performance or full equivalence of every Limbus mechanic.
