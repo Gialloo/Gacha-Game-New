@@ -678,6 +678,20 @@ body{overflow-x:hidden}
 }
 @media(prefers-reduced-motion:reduce){.actor-thread,.fighter{transition:none!important}}
 
+
+.encounter-picker{display:grid;gap:4px;margin:8px 0 6px}
+.encounter-picker span{font-size:8px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.encounter-picker select{width:100%;min-width:0;min-height:30px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:#17151e;font:inherit;font-size:9px}
+.encounter-result{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:#08070beF;backdrop-filter:blur(12px)}
+.encounter-result[hidden]{display:none}
+.encounter-result-card{width:min(440px,100%);padding:26px;border:1px solid #c9b2ff55;border-radius:16px;background:linear-gradient(145deg,#292238,#15131d);box-shadow:0 20px 90px #000b;text-align:center}
+.encounter-result-card h2{margin:8px 0;font:700 clamp(24px,5vw,36px)/1.1 Georgia,serif;letter-spacing:.02em}
+.encounter-result-card p{color:#c5c1d7;font-size:13px;line-height:1.55}
+.encounter-reward{margin:16px 0;padding:12px;border:1px solid #ffd77d55;border-radius:10px;color:#ffe4a5;background:#ffd77d10;font-weight:700}
+.encounter-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:18px}
+.encounter-result-actions .btn,.encounter-result-actions a{min-height:40px;padding:10px 14px;text-decoration:none}
+@media(orientation:portrait) and (max-width:700px){.encounter-picker{margin:4px 0}.encounter-picker span{font-size:5px}.encounter-picker select{min-height:22px;padding:3px;font-size:6px}.encounter-result-card{padding:18px}.encounter-result-card p{font-size:11px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
@@ -685,7 +699,7 @@ body{overflow-x:hidden}
 <header class="top"><div class="brand-lockup"><span class="brand-mark">A</span><span>ASTRAL ATELIER<small>PACKET COLLISION · COMBAT OPERATIONS</small></span></div><div class="top-state"><span class="live-dot"></span><span id="turnLabel">TURN 01 · PLANNING</span><a href="./index.html">RETURN TO SUMMONS ↗</a></div></header>
 <div class="wrap">
  <main class="stage">
-  <div class="stage-head"><span><i class="stage-glyph">✦</i> ENCOUNTER 01 <b>/</b> NULL SIGNAL</span><span id="phaseTitle">PLANNING PHASE</span><span id="phaseCount" class="res">TURN 01</span></div>
+  <div class="stage-head"><span id="encounterTitle"><i class="stage-glyph">✦</i> ENCOUNTER 01 <b>/</b> NULL SIGNAL</span><span id="phaseTitle">PLANNING PHASE</span><span id="phaseCount" class="res">TURN 01</span></div>
   <section class="arena">
    <svg class="attack-links" id="attackLinks" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"></svg>
    <div class="side" id="allyField"></div>
@@ -704,7 +718,7 @@ body{overflow-x:hidden}
   <div class="resource-row" id="resources"></div>
  </section>
  <aside class="right">
-  <section class="box party-box"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div></section>
+  <section class="box party-box"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><label class="encounter-picker"><span>Campaign encounter</span><select id="encounterSelect" aria-label="Campaign encounter"></select></label><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div></section>
   <section class="box dashboard-box">
    <div class="box-head"><div class="eyebrow">Command deck / Speed order</div><span class="micro-label">THREAD ASSIGNMENT</span></div>
    <div id="dashboard" class="dashboard"></div>
@@ -737,6 +751,18 @@ body{overflow-x:hidden}
   </div>
   <div class="clash-msg" id="clashMessage">Preparing collision…</div><div class="progress"><i id="clashProgress"></i></div>
   <div class="modal-actions"><button class="btn primary" id="clashNext">Continue</button></div>
+ </div>
+</div>
+<div class="encounter-result" id="encounterResult" hidden aria-live="polite">
+ <div class="encounter-result-card">
+  <div class="eyebrow" id="encounterResultKicker">PACKET COLLISION / RESULT</div>
+  <h2 id="encounterResultTitle">ENCOUNTER CLEARED</h2>
+  <p id="encounterResultCopy">The hostile signal has been contained.</p>
+  <div class="encounter-reward" id="encounterReward"></div>
+  <div class="encounter-result-actions">
+   <button class="btn secondary" id="retryEncounterBtn">Retry encounter</button>
+   <a class="btn primary" href="./index.html">Return to Summons</a>
+  </div>
  </div>
 </div>
 <script type="module">
