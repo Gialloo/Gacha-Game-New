@@ -142,3 +142,14 @@ test("summon screen does not promise a non-existent featured banner or cross-ban
   assert.ok(!gachaIndex.includes("LIMITED · FEATURED"));
   assert.ok(!gachaIndex.includes("carry over between banners"));
 });
+
+test("combat forecast, battlefield keyboard controls, and COLLISION dialog accessibility are present", () => {
+  assert.match(html, /ESTIMATE ONLY/);
+  assert.match(html, /role="button" tabindex=/);
+  assert.match(html, /enableBattlefieldKeyboard/);
+  assert.match(html, /aria-labelledby="clashDialogTitle"/);
+  assert.match(html, /aria-describedby="clashMessage"/);
+  assert.match(html, /aria-live="polite"/);
+  assert.match(html, /setTimeout\(finish,prefersReducedMotion\?0:1100\)/);
+  assert.match(html, /prefersReducedMotion\?0:ms/);
+});
