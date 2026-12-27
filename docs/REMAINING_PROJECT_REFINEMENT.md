@@ -90,7 +90,7 @@ The current CI run proves these journeys; they are not open blockers:
 6. A panicked enemy remains targetable and does not softlock the player turn.
 7. Full campaign: all three ordered encounters are cleared in one browser session; each first-clear reward is granted once; all three clear IDs and the final 3,680-Star-Shard balance persist across full-page navigation.
 
-The verified CI run for code commit `c2400184b19c528256ebf16bb29d99d4f5d4f99a` passed 106 Node tests, 18 HTML/UI contract tests, 1 Pages deployment contract test, and all 6 Playwright E2E scenarios. The full-campaign test uses a test-only weak-enemy fixture to isolate progression/save behaviour, not balance. The preview Pages deployment after the CI runtime upgrade completed successfully.
+The verified CI run #52178696757 for code commit `615b01e86deb2e10fd08e6b95de6eafdbee1618e` passed 106 Node tests, 18 HTML/UI contract tests, 1 Pages deployment contract test, and all 6 Playwright E2E scenarios. The full-campaign test uses a test-only weak-enemy fixture to isolate progression/save behaviour, not balance. The latest preview Pages deployment #52178696721 completed successfully.
 
 ### Still required journeys
 

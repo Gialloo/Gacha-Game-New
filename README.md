@@ -43,13 +43,13 @@ Character identities and authored kits are original Astral Atelier content. Pack
 
 ## Validation status
 
-- The latest verified code CI run (#52178260484, commit `c240018`) passed **106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test, and 6 Playwright E2E scenarios**.
+- The latest verified code CI run (#52178696757, commit `615b01e`) passed **106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test, and 6 Playwright E2E scenarios**.
 - The mobile browser journey covers summon → ownership → party deployment → reload persistence → THREAD selection → enemy-intent targeting, including portrait/landscape viewport checks and keyboard selection.
 - Campaign E2E completes all three ordered encounters in one browser session, verifies each +160 Star Shards first-clear reward, and confirms all clear records and the final 3,680-Star-Shard balance persist across encounter navigation. A separate first-clear test still checks the initial unlock transition.
 - The full-campaign test uses a test-only weak-enemy fixture to isolate progression and save integrity; it is not evidence of encounter balance.
 - A separate deterministic defeat E2E proves defeat grants no reward and does not unlock the next encounter; a locked encounter URL falls back to the first unlocked stage.
 - Additional E2E checks cover two-tab summon-state preservation and targetability of a panicked enemy without a turn softlock.
-- The preview Pages deployment after the CI runtime upgrade (#52177706429) completed successfully; the full-campaign test change is test-only and does not alter deployed gameplay.
+- The preview Pages deployment after the CI runtime upgrade (#52178696721) completed successfully; the full-campaign test change is test-only and does not alter deployed gameplay.
 - Browser automation is not physical iPhone/Safari validation or device-performance QA; the campaign E2E deliberately disables WebGL, so it does not certify the desktop 3D renderer.
 
 ## Remaining release gaps
