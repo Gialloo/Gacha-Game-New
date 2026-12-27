@@ -198,7 +198,12 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
 
     for (let turn = 0; turn < 8; turn += 1) {
       if (await page.locator("#encounterResult").isVisible()) break;
-      for (const [unitId, threadId] of [["luna", "l1"], ["sol", "s1"], ["pippin", "p2"]]) {
+      const threadByUnit={luna:"l1",sol:"s1",pippin:"p2"};
+      const slotIds=await page.locator("#dashboard [data-slot]").evaluateAll(nodes=>nodes.map(node=>node.dataset.slot));
+      for (const slotId of slotIds) {
+        const unitId=slotId.split("-slot-")[0],threadId=threadByUnit[unitId];
+        if(!threadId)continue;
+        await page.locator('#dashboard [data-slot="' + slotId + '"]').click();
         const thread = page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadId + '"]');
         const hit = await thread.evaluate(el => {
           const r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, top=document.elementFromPoint(x,y);
@@ -207,7 +212,8 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
         });
         assert.ok(hit.isTarget, "THREAD tap target is covered: " + JSON.stringify(hit));
         await thread.click();
-        await page.locator('#enemyField [data-unit="drone"]').click();
+        await page.locator("#enemyField .fighter:not(.dead)").first().click();
+        if(slotId===slotIds[0]&&slotIds.length>1)assert.equal(await page.locator("#commitBtn").isEnabled(),false,"Commit must remain disabled until every slot has an explicit THREAD and target");
       }
       assert.equal(await page.locator("#commitBtn").isEnabled(), true);
       await page.locator("#commitBtn").click();

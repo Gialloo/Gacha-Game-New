@@ -156,3 +156,15 @@ test("combat targets are keyboard-operable and the collision dialog has accessib
   assert.ok(html.includes('if(e.key==="Tab")') && html.includes('if(e.key==="Escape"'), "collision dialog must trap focus and support Escape");
   assert.ok(html.includes('const prefersReducedMotion=typeof window!=="undefined"?(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false):false'));
 });
+
+
+test("Commit requires an explicit THREAD and target for every active ally slot", () => {
+  assert.ok(html.includes("function requiredPlanSlotIds()"));
+  assert.ok(html.includes("function isPlanComplete()"));
+  assert.ok(html.includes("plan.length===ids.length&&ids.every(id=>plan.some(a=>a.slotId===id))"));
+  assert.ok(html.includes("if(!isPlanComplete())"));
+  assert.ok(!html.includes("// Fill unassigned slots with the first THREAD"));
+  assert.ok(html.includes('plan.length+"/"+requiredSlots.length+" assigned."'));
+  assert.ok(html.includes('BIT 1 "+bitOneChance(actor.corruzione)+"% · CORR "+actor.corruzione'));
+  assert.ok(html.includes("thread.description"));
+});

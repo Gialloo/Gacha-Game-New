@@ -205,6 +205,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  .resource-row{grid-column:1/-1;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;margin:0;scrollbar-width:none}.resource-row::-webkit-scrollbar{display:none}.res{font-size:8px;padding:2px 5px}
  .right{display:flex;flex:1 1 0;flex-direction:column;min-height:0;height:auto;overflow:hidden}
  .dashboard-box{position:relative;inset:auto;flex:1 1 0;height:100%;min-height:0;z-index:5;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:3px;padding:5px;overflow:hidden}.dashboard-box>.box-head{min-height:20px;align-items:center}
+ #forecastDetails{font-size:9px;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .command-columns{display:block;min-height:0;overflow:hidden}
  .command-columns .command-panel:first-child{display:none}
  .command-columns .command-panel:last-child{display:block;min-height:0}
@@ -327,6 +328,7 @@ import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.j
 import { getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
 import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
 import { ENCOUNTER_CATALOG, getUnlockedEncounterIds, applyEncounterVictory } from "./encounter-progression.js";
+import { bitOneChance } from "./combat-engine.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const gachaStorageKey="astral-atelier-save-v1";
@@ -465,9 +467,11 @@ function fighterHTML(u,ally){
 function unitById(id){return [...party,...enemies].find(u=>u.id===id)}
 function slotsFor(u){return u.slots.length?u.slots:[{id:u.id+"-slot-1",index:0}]}
 function selectedAction(){return plan.find(a=>a.slotId===selectedSlot?.slotId)}
+function requiredPlanSlotIds(){return alive(party).filter(u=>!u.panicked&&!u.corroded).flatMap(u=>u.slots.map(s=>s.id))}
+function isPlanComplete(){const ids=requiredPlanSlotIds();return plan.length===ids.length&&ids.every(id=>plan.some(a=>a.slotId===id))}
 function renderDashboard(){
  const resonance=calculateResonance(plan).bonuses;
- const sorted=party.filter(u=>u.hp>0).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
+ const sorted=party.filter(u=>u.hp>0&&!u.panicked&&!u.corroded).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
  $("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))";
  $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+'" data-slot="'+s.id+'"><b>'+(a?a.thread.name:"EMPTY SLOT")+'</b><small>'+(a?a.thread.rank+" · "+a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):"Choose THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>'<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'"><b>'+t.name+'</b><small>'+t.rank+' · '+t.basePower+' POWER · '+t.bits.length+' BIT</small></button>').join("")+'</div></div>').join("");
 }
@@ -490,19 +494,30 @@ function renderForecast(){
  const targetId=targetAction?.unitId??action?.targetId;
  const target=targetId?unitById(targetId):null;
  const opponent=targetAction?.thread;
+ const actor=selectedSlot?unitById(selectedSlot.unitId):null;
+ const slot=actor?.slots.find(s=>s.id===selectedSlot.slotId);
+ const previewAction=actor&&thread?{unitId:actor.id,slotId:selectedSlot.slotId,slotIndex:slot?.index??0,speed:actor.speed+(slot?.speedModifier??0),deploymentOrder:actor.deploymentOrder,thread}:null;
+ const previewPlan=previewAction?[...plan.filter(a=>a.slotId!==selectedSlot.slotId),previewAction]:plan;
+ const resonance=previewAction?(calculateResonance(previewPlan).bonuses[selectedSlot.slotId]??0):0;
+ const details=[];
+ if(target)details.push("VS "+target.name+" · "+(opponent?opponent.name+" / "+opponent.basePower+" POWER / "+opponent.bits.length+" BIT":"UNOPPOSED ATTACK"));
+ if(actor)details.push("BIT 1 "+bitOneChance(actor.corruzione)+"% · CORR "+actor.corruzione);
+ if(resonance)details.push("RESONANCE +"+resonance);
+ if(thread?.description)details.push(thread.description);
  $("forecastTitle").textContent=thread?.name??"SELECT A THREAD";
- $("forecastDetails").textContent=thread?(target?"VS "+target.name+" · "+(opponent?opponent.name+" / "+opponent.basePower+" POWER / "+opponent.bits.length+" BIT":"UNOPPOSED ATTACK"):"SELECT AN ENEMY SLOT TO COMPLETE TARGETING"):"Choose a unit slot to inspect its available attacks.";
+ $("forecastDetails").textContent=thread?(details.join(" · ")||"Select an enemy slot to complete targeting."):"Choose a unit slot to inspect its available attacks.";
  $("forecastPower").textContent=thread?thread.basePower:"—";
  $("forecastBits").textContent=thread?thread.bits.length:"—";
  $("forecastTarget").textContent=target?.name??"—";
 }
 function render(){
+ const requiredSlots=requiredPlanSlotIds();
  $("turnLabel").textContent="TURN "+String(turn).padStart(2,"0")+" · "+phase;
  $("phaseTitle").textContent=phase==="PLANNING"?"PLANNING PHASE":phase==="RESOLVING"?"COLLISION IN PROGRESS":"ENCOUNTER COMPLETE";
  $("phaseCount").textContent="TURN "+String(turn).padStart(2,"0");
- $("phaseHint").textContent=phase==="PLANNING"?"Assign a THREAD to every available slot. Select a target, then commit.":"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
+ $("phaseHint").textContent=phase==="PLANNING"?(requiredSlots.length?"Assign a THREAD and target to every slot. "+plan.length+"/"+requiredSlots.length+" assigned.":"No ally actions available. Commit to resolve the enemy turn."):"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
  renderField();renderDashboard();renderSkills();renderTargets();renderResources();renderForecast();
- $("commitBtn").disabled=!isPlanningPhase(phase)||plan.length<party.filter(u=>u.hp>0&&!u.panicked&&!u.corroded).length;
+ $("commitBtn").disabled=!isPlanningPhase(phase)||!isPlanComplete();
  $("overclockBtn").disabled=!isPlanningPhase(phase)||!selectedSlot||!selectedThread?.ego;
  if(selectedThread?.ego){const overCost=Object.fromEntries(Object.entries(selectedThread.cost??{}).map(([a,n])=>[a,Math.ceil(n*1.5)]));$("overclockBtn").textContent=overclockSelected?(canPayEgoCost(resources,overCost)?"Stable Overclock · ON":"Unstable Overclock · ON"):(canPayEgoCost(resources,overCost)?"Overclock · 1.5×":"Unstable Overclock · 1.5×");}else $("overclockBtn").textContent="Overclock EGO (1.5×)";
  $("guardBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("powerGuardBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("evadeBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("counterBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("clashCounterBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;
@@ -876,14 +891,7 @@ function finishEncounter(victory){
 }
 async function commitTurn(){
  if(!isPlanningPhase(phase))return;
- // Fill unassigned slots with the first THREAD and the least-targeted available enemy slot.
- for(const u of alive(party).filter(u=>!u.panicked&&!u.corroded))for(const s of u.slots){
-  if(!plan.some(a=>a.slotId===s.id)){
-   const t=u.threads[0],target=chooseGeneralTarget(enemies,plan);
-   const targetAction=enemyPlan.find(a=>a.unitId===target?.id&&!a.resolved);
-   if(target)plan.push({unitId:u.id,slotId:s.id,slotIndex:s.index,speed:u.speed+(s.speedModifier??0),thread:t,targetId:target.id,targetSlotId:targetAction?.slotId??null,targetName:target.name,resolved:false});
-  }
- }
+ if(!isPlanComplete()){log("Assign a THREAD and target to every active slot before committing.");render();return;}
  phase="RESOLVING";render();
  const order=[...plan,...enemyPlan.map(a=>Object.assign(a,{isEnemy:true}))]
   .sort((a,b)=>(b.speed??unitById(b.unitId).speed)-(a.speed??unitById(a.unitId).speed)||unitById(a.unitId).deploymentOrder-unitById(b.unitId).deploymentOrder||(a.slotIndex??0)-(b.slotIndex??0));
