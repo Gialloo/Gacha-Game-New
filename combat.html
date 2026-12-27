@@ -530,6 +530,12 @@ const enemyPool=[
 const enemies=activeEncounter.enemyIds.map(id=>enemyPool.find(unit=>unit.id===id)).filter(Boolean);
 const resources=Object.fromEntries(affinities.map(a=>[a,0]));
 let turn=1,phase="PLANNING",selectedSlot=null,selectedThread=null,selectedTarget=null,overclockSelected=false,plan=[],enemyPlan=[],speedOrder=[],pending=null,logEntries=[];
+const slotDrafts=new Map();
+function saveCurrentDraft(){
+ if(!selectedSlot)return;
+ if(selectedThread||selectedTarget||overclockSelected)slotDrafts.set(selectedSlot.slotId,{thread:selectedThread,target:selectedTarget,overclock:overclockSelected});
+ else slotDrafts.delete(selectedSlot.slotId);
+}
 let pointerDrag=null,suppressDashboardClick=false;
 const $=id=>document.getElementById(id), alive=list=>list.filter(u=>u.hp>0);
 const random=()=>Math.random();
@@ -716,14 +722,15 @@ function render(){
 }
 function chooseSlot(id){
  if(!isPlanningPhase(phase))return;
+ saveCurrentDraft();
  const unit=party.find(u=>u.slots.some(s=>s.id===id))||party.find(u=>u.id===id.split("-slot-")[0]);
  if(!isUnitCommandable(unit))return;
  const slot=unit.slots.find(s=>s.id===id)||unit.slots[0];
- const committed=plan.find(a=>a.slotId===slot.id);
+ const committed=plan.find(a=>a.slotId===slot.id),draft=slotDrafts.get(slot.id);
  selectedSlot={unitId:unit.id,slotId:slot.id};
- selectedThread=committed?.thread??null;
- selectedTarget=committed?(committed.targetSlotId??("unit:"+committed.targetId)):null;
- overclockSelected=Boolean(committed?.thread?.overclock);
+ selectedThread=committed?.thread??draft?.thread??null;
+ selectedTarget=committed?(committed.targetSlotId??("unit:"+committed.targetId)):(draft?.target??null);
+ overclockSelected=committed?Boolean(committed.thread?.overclock):Boolean(draft?.overclock);
  render();
 }
 function chooseThread(id){
@@ -731,7 +738,7 @@ function chooseThread(id){
  const u=unitById(selectedSlot.unitId),thread=u.threads.find(t=>t.id===id);
  if(!thread)return;
  if(thread.ego&&!canPayEgoCost(resources,thread.cost)){log("<b>EGO unavailable:</b> insufficient resources or Corruzione.");return}
- selectedThread=thread;renderDashboard();renderSkills();renderTargets();renderForecast();
+ selectedThread=thread;saveCurrentDraft();renderDashboard();renderSkills();renderTargets();renderForecast();
  if(selectedTarget)assignThread();
 }
 function assignDraggedThread(unitId,slotId,threadId,targetId){
@@ -759,6 +766,7 @@ function assignThread(){
   if(!stable){const victim=pickIndiscriminateTarget();targetId=victim?.id??null;targetSlotId=null;targetName=victim?.name??"No target";}
  }
  plan.push({unitId:u.id,slotId:slot.id,slotIndex:slot.index,speed:u.speed+(slot.speedModifier??0),thread,targetId,targetSlotId,targetName,resolved:false});
+ slotDrafts.delete(slot.id);
  log("<b>"+u.name+"</b> assigned "+thread.name+" → "+targetName+(overclockSelected?" · 1.5× cost":"")+".");
  selectedThread=null;selectedTarget=null;overclockSelected=false;render();
 }
@@ -796,7 +804,7 @@ function beginTurn(){
  party.forEach(u=>{if(u.hp>0&&u.slots.length===0)u.slots.push({id:u.id+"-slot-1",index:0})});
  enemies.forEach(u=>{if(u.hp>0&&u.slots.length===0)u.slots.push({id:u.id+"-slot-1",index:0})});
  if(turn>1){growGeneralEncounterSlots(party,turn-1,{maxTotal:12,maxPerUnit:3});growEnemySlots(enemies,{maxPerUnit:2})}
- plan=[];selectedSlot=null;selectedThread=null;selectedTarget=null;
+ plan=[];slotDrafts.clear();selectedSlot=null;selectedThread=null;selectedTarget=null;
  for(const u of party.filter(u=>u.hp>0&&u.corroded))for(const slot of u.slots){
   const target=pickIndiscriminateTarget();
   plan.push({unitId:u.id,slotId:slot.id,slotIndex:slot.index,speed:u.speed+(slot.speedModifier??0),thread:u.forcedCorrosionThread,targetId:target?.id??null,targetName:target?.name??"",targetSlotId:null,resolved:false,forced:true});
@@ -817,8 +825,8 @@ function defenseAction(type="GUARD"){
  log("<b>"+u.name+"</b> prepared "+type+".");
  selectedThread=null;selectedTarget=null;overclockSelected=false;render();
 }
-function undo(){if(!isPlanningPhase(phase)||!selectedSlot)return;plan=plan.filter(a=>a.slotId!==selectedSlot.slotId);render()}
-function resetPlan(){if(!isPlanningPhase(phase))return;plan=[];render()}
+function undo(){if(!isPlanningPhase(phase)||!selectedSlot)return;plan=plan.filter(a=>a.slotId!==selectedSlot.slotId);slotDrafts.delete(selectedSlot.slotId);selectedThread=null;selectedTarget=null;overclockSelected=false;render()}
+function resetPlan(){if(!isPlanningPhase(phase))return;plan=[];slotDrafts.clear();selectedThread=null;selectedTarget=null;overclockSelected=false;render()}
 function setClashNames(a,d){$("clashLeftName").textContent=a.name;$("clashRightName").textContent=d.name}
 async function showCollision(a,d,result){
  const clashView=$("clashView"),clashNext=$("clashNext"),clashCard=clashView.querySelector(".clash-card"),previousFocus=document.activeElement;
@@ -1204,16 +1212,16 @@ function bind(){
   }
  });
  $("skillList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
- $("targetList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;renderTargets();assignThread()}});
+ $("targetList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;saveCurrentDraft();renderTargets();renderField();renderForecast();if(selectedThread)assignThread()}});
  const selectAllyFieldUnit=f=>{if(!isPlanningPhase(phase)||!f)return;const u=party.find(x=>x.id===f.dataset.unit);if(u?.hp>0&&u.slots[0])chooseSlot(u.slots[0].id);};
- const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find(u=>u.id===f.dataset.unit&&u.hp>0);if(!unit)return;selectedTarget="unit:"+unit.id;renderTargets();renderField();renderForecast();if(selectedSlot&&selectedThread)assignThread();};
+ const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find(u=>u.id===f.dataset.unit&&u.hp>0);if(!unit)return;selectedTarget="unit:"+unit.id;saveCurrentDraft();renderTargets();renderField();renderForecast();if(selectedSlot&&selectedThread)assignThread();};
  const activateWithKeyboard=(e,fn)=>{if(e.key!=="Enter"&&e.key!==" ")return;const f=e.target.closest('[role="button"][data-unit]');if(!f)return;e.preventDefault();fn(f);};
  $("allyField").addEventListener("click",e=>selectAllyFieldUnit(e.target.closest("[data-unit]")));
  $("allyField").addEventListener("keydown",e=>activateWithKeyboard(e,selectAllyFieldUnit));
  const selectEnemyIntent=drop=>{
   if(!drop||!isPlanningPhase(phase))return;
   selectedTarget=drop.dataset.enemySlot??("unit:"+drop.dataset.enemyUnit);
-  renderTargets();renderField();renderForecast();
+  saveCurrentDraft();renderTargets();renderField();renderForecast();
   if(selectedSlot&&selectedThread)assignThread();
  };
  $("enemyField").addEventListener("click",e=>{
@@ -1230,7 +1238,7 @@ function bind(){
   if(e.key==="Escape"&&!$("clashNext").disabled){e.preventDefault();$("clashNext").click();return;}
   if(e.key==="Tab"){e.preventDefault();const focusTarget=$("clashNext").disabled?$("clashView").querySelector(".clash-card"):$("clashNext");focusTarget.focus({preventScroll:true});}
  });
- $("overclockBtn").onclick=()=>{if(!isPlanningPhase(phase)||!selectedThread?.ego)return;overclockSelected=!overclockSelected;render();};$("guardBtn").onclick=()=>defenseAction("GUARD");$("powerGuardBtn").onclick=()=>defenseAction("POWER GUARD");$("evadeBtn").onclick=()=>defenseAction("EVADE");$("counterBtn").onclick=()=>defenseAction("COUNTER");$("clashCounterBtn").onclick=()=>defenseAction("CLASH COUNTER");$("commitBtn").onclick=commitTurn;$("undoBtn").onclick=undo;$("resetBtn").onclick=resetPlan;
+ $("overclockBtn").onclick=()=>{if(!isPlanningPhase(phase)||!selectedThread?.ego)return;overclockSelected=!overclockSelected;saveCurrentDraft();render();};$("guardBtn").onclick=()=>defenseAction("GUARD");$("powerGuardBtn").onclick=()=>defenseAction("POWER GUARD");$("evadeBtn").onclick=()=>defenseAction("EVADE");$("counterBtn").onclick=()=>defenseAction("COUNTER");$("clashCounterBtn").onclick=()=>defenseAction("CLASH COUNTER");$("commitBtn").onclick=commitTurn;$("undoBtn").onclick=undo;$("resetBtn").onclick=resetPlan;
  $("clashNext").onclick=null;
 }
 bind();renderEncounterPicker();renderPartyPicker();
