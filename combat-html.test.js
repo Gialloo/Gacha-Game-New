@@ -128,11 +128,22 @@ test("combat uses the approved DarkTales left-allies, right-enemies battlefield 
   assert.ok(html.indexOf('id="allyField"') < html.indexOf('id="arena-mid"') || html.includes('<div class="side" id="allyField"></div>'), "allies must occupy the left battlefield lane");
   assert.ok(html.includes('<div class="side" id="enemyField"></div>'), "enemies must occupy the right battlefield lane");
   assert.ok(style.includes("@media(max-width:680px)"), "the same left/right formation must adapt on narrow screens");
+  assert.ok(style.includes("height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto"), "portrait mobile must scroll naturally instead of compressing every control into one viewport");
+  assert.ok(style.includes("grid-template-columns:repeat(3,minmax(0,1fr))"), "mobile THREAD cards must remain visible as distinct draggable actions");
+  assert.ok(style.includes("@media(max-height:520px) and (orientation:landscape)"), "short landscape screens need a separate readable layout");
+  assert.ok(style.includes("min-height:46px"), "touch targets must remain comfortably tappable");
   assert.ok(!style.includes("rotate(90deg)"), "the page must not be rotated to simulate landscape");
   assert.ok(style.includes(".actor-threads{display:grid"), "each ally must own a visible THREAD row");
   assert.ok(html.includes('data-actor-thread="'), "THREAD cards must be attached to their unit");
   assert.ok(html.includes('$("enemyField").addEventListener("click"'), "enemy models must be direct target selectors");
   assert.ok(html.includes('targeted?"targeted ":""'), "selected enemy must receive a visible target state");
+  assert.ok(html.includes('data-enemy-slot="'+a.slotId+'"'), "every declared enemy action must be a direct interception target");
+  assert.ok(html.includes('class="intent-drop"'), "enemy intentions must render as visible drop targets");
+  assert.ok(html.includes('function assignDraggedThread(unitId,slotId,threadId,targetId)'), "a dropped THREAD must be assigned to its selected ally slot");
+  assert.ok(html.includes('document.addEventListener("pointermove"'), "drag planning must use pointer events for mouse, pen and touch");
+  assert.ok(html.includes('document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-enemy-slot],[data-enemy-unit]")'), "a dragged THREAD must resolve against the exact enemy intent under the pointer");
+  assert.ok(html.includes('class="thread-drag-ghost"'), "dragging must have visible feedback");
+  assert.ok(html.includes('.intent-drop.drag-over'), "enemy intent must visibly accept a dragged THREAD");
 });
 
 
@@ -146,6 +157,8 @@ test("summon screen does not promise a non-existent featured banner or cross-ban
  
 test("combat targets are keyboard-operable and the collision dialog has accessible focus semantics", () => {
   assert.ok(html.includes('role="button" tabindex="'), "fighter targets must expose keyboard button semantics");
+  assert.ok(html.includes('role="'+(ally?"button":"group")+'"'), "enemy formations must not contain nested interactive buttons");
+  assert.ok(html.includes('role="button" tabindex="0" aria-label="Drop a THREAD to intercept '), "enemy declared actions must be keyboard-accessible drop targets");
   assert.ok(html.includes('aria-labelledby="clashTitle" aria-describedby="clashMessage"'));
   assert.ok(html.includes('aria-hidden="true" aria-labelledby="clashTitle"'));
   assert.ok(html.includes('clashCard.focus({preventScroll:true})'));
