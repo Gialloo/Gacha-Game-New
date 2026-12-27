@@ -222,6 +222,25 @@ test("multiple ally slots can independently target the same enemy unit", () => {
   assert.ok(html.includes('return [unitChoice,...intentChoices]'), "unit target and intent clashes must coexist in target selection");
 });
 
+test("combat commands use a consistent icon language and distinguish focus from COLLISION", () => {
+  assert.ok(html.includes("function threadGlyph(t)"), "THREAD icons must be derived consistently from type and affinity");
+  assert.ok(html.includes("actor-thread-glyph"), "the compact mobile skill rail must show icons");
+  assert.ok(html.includes("slot-index"), "each action slot must have a visible index");
+  assert.ok(html.includes('class="target-glyph"'), "target choices must have an icon");
+  assert.ok(html.includes('class="focus-mark">FOCUS</em>'), "directly focused enemy units must be marked on the field");
+  const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
+  assert.ok(style.includes(".target.focus-target"), "direct focus targets need a distinct visual treatment");
+  assert.ok(style.includes(".target.clash-target"), "intent COLLISION targets need a distinct visual treatment");
+  assert.ok(style.includes(".actor-thread.has-assignment:after"), "already used THREADs must be visibly marked");
+});
+
+test("mobile skill rail keeps icon, name and POWER/BIT summary visible", () => {
+  const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
+  assert.ok(style.includes(".actor-thread-glyph{width:20px;height:20px;font-size:14px}"));
+  assert.ok(style.includes(".actor-thread small{display:block;font-size:7px;line-height:1.05;white-space:nowrap}"));
+  assert.ok(!style.includes(".actor-thread small{display:none;font-size:9px"), "mobile must not hide all skill metadata");
+});
+
 test("WebGL context loss restores the original SVG combatants", () => {
   assert.ok(renderer.includes('addEventListener("webglcontextlost"'), "renderer must detect GPU context loss");
   assert.ok(renderer.includes("dispose({restoreSprites:true})"), "context loss must stop rendering and dispose GPU resources");
