@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const html = readFileSync(new URL("./combat.html", import.meta.url), "utf8");
+const renderer = readFileSync(new URL("./combat-renderer.js", import.meta.url), "utf8");
 const gachaIndex = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 const previewWorkflow = readFileSync(new URL("./.github/workflows/preview-deploy.yml", import.meta.url), "utf8");
 
@@ -68,6 +69,12 @@ test("campaign combat UI exposes encounter selection and a persistent first-clea
   assert.ok(html.includes("function finishEncounter(victory)"), "victory and defeat must share a terminal result handler");
   assert.ok(html.includes("applyEncounterVictory(latestGachaLoad.state,activeEncounterId)"), "first-clear rewards must use the tested progression contract");
   assert.ok(html.includes("saveGachaSave(localStorage,result.state"), "campaign reward and clear state must be persisted through protected Gacha storage");
+});
+
+test("WebGL Fresnel shader references a declared view-space normal", () => {
+  assert.ok(renderer.includes("normalize(vNormal)"), "Fresnel lighting must use the declared vNormal varying");
+  assert.ok(!renderer.includes("normalize(normal)"), "do not reference normal before normal_fragment_begin declares it");
+  assert.ok(renderer.includes("packet-pbr-erosion-fresnel-v3"), "shader cache key must change with the corrected shader source");
 });
 
 test("isolated preview deploy copies all campaign runtime modules", () => {

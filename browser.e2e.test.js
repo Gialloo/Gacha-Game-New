@@ -130,3 +130,92 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     if (server.exitCode === null) server.kill("SIGTERM");
   }
 });
+
+test("campaign first victory persists reward and unlocks the next encounter", { timeout: 90000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
+    cwd: process.cwd(),
+    stdio: "ignore"
+  });
+  let browser;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    page.on("console", message => { if (message.type() === "error") pageErrors.push(message.text()); });
+    await page.addInitScript(() => {
+      const nativeGetContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        if (type === "webgl" || type === "webgl2" || type === "experimental-webgl") return null;
+        return nativeGetContext.call(this, type, ...args);
+      };
+      if (!localStorage.getItem("astral-atelier-e2e-seeded")) {
+        localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
+          schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
+          owned: { luna: 1, sol: 1, pippin: 1 }, freeUsed: true, campaignClears: []
+        }));
+        localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna", "sol", "pippin"]));
+        localStorage.setItem("astral-atelier-e2e-seeded", "1");
+      }
+      Math.random = () => 0;
+      const nativeTimeout = window.setTimeout.bind(window);
+      window.setTimeout = (callback, ms, ...args) => nativeTimeout(callback, Math.min(Number(ms) || 0, 10), ...args);
+      window.setInterval(() => {
+        const view = document.querySelector("#clashView");
+        const message = document.querySelector("#clashMessage")?.textContent ?? "";
+        if (view?.classList.contains("open") &&
+            (message.includes(" wins COLLISION.") || message.includes("COLLISION stalemate."))) {
+          document.querySelector("#clashNext")?.click();
+        }
+      }, 20);
+    });
+    await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+
+    for (let turn = 0; turn < 8; turn += 1) {
+      if (await page.locator("#encounterResult").isVisible()) break;
+      for (const [unitId, threadId] of [["luna", "l1"], ["sol", "s1"], ["pippin", "p2"]]) {
+        await page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadId + '"]').click();
+        await page.locator('#enemyField [data-unit="drone"]').click();
+      }
+      assert.equal(await page.locator("#commitBtn").isEnabled(), true);
+      await page.locator("#commitBtn").click();
+      const expectedTurn = String(turn + 2).padStart(2, "0");
+      await page.waitForFunction(expected => {
+        const result = document.querySelector("#encounterResult");
+        const label = document.querySelector("#turnLabel")?.textContent ?? "";
+        return (result && !result.hidden) || label.startsWith("TURN " + expected + " · PLANNING");
+      }, expectedTurn, { timeout: 20000 });
+    }
+
+    assert.equal(await page.locator("#encounterResult").isVisible(), true);
+    assert.equal((await page.locator("#encounterResultTitle").textContent()).trim(), "SIGNAL CONTAINED");
+    assert.equal(pageErrors.some(error => error.includes("'normal' : undeclared identifier")), false, pageErrors.join("\n"));
+    assert.match(await page.locator("#encounterReward").textContent(), /\+160 STAR SHARDS/);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
+    assert.equal(saved.gems, 3360);
+    assert.deepEqual(saved.campaignClears, ["null-signal"]);
+    assert.equal(await page.locator('#encounterSelect option[value="echoes-in-static"]').isDisabled(), false);
+
+    await page.locator("#retryEncounterBtn").click();
+    await page.waitForURL(
+      url => url.searchParams.get("encounter") === "echoes-in-static",
+      { waitUntil: "domcontentloaded" }
+    );
+    await page.waitForFunction(() =>
+      document.querySelector("#encounterTitle")?.textContent?.includes("ECHOES IN STATIC") &&
+      document.querySelectorAll('#enemyField [data-unit]').length === 2,
+      null, { timeout: 10000 }
+    );
+    const stageTwoState = await page.evaluate(() => ({
+      search: location.search,
+      title: document.querySelector("#encounterTitle")?.textContent ?? "",
+      enemies: [...document.querySelectorAll('#enemyField [data-unit]')].map(node => node.getAttribute("data-unit"))
+    }));
+    assert.deepEqual(stageTwoState.enemies, ["drone", "wisp"], JSON.stringify({ ...stageTwoState, pageErrors }));
+  } finally {
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
+
