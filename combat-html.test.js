@@ -211,8 +211,8 @@ test("every living enemy offers a unit target plus optional intent COLLISION tar
 test("revisiting an ally slot restores its assigned THREAD and target", () => {
   const chooseSlot=html.slice(html.indexOf("function chooseSlot(id)"),html.indexOf("function chooseThread(id)"));
   assert.ok(chooseSlot.includes('const committed=plan.find(a=>a.slotId===slot.id)'), "slot selection must recover its committed plan entry");
-  assert.ok(chooseSlot.includes('selectedThread=committed?.thread??null'), "assigned THREAD must be restored on slot switch");
-  assert.ok(chooseSlot.includes('selectedTarget=committed?(committed.targetSlotId??("unit:"+committed.targetId)):null'), "assigned target must be restored on slot switch");
+  assert.ok(chooseSlot.includes('selectedThread=committed?.thread??draft?.thread??null'), "assigned or unfinished THREAD must be restored on slot switch");
+  assert.ok(chooseSlot.includes('selectedTarget=committed?(committed.targetSlotId??("unit:"+committed.targetId)):(draft?.target??null)'), "assigned or unfinished target must be restored on slot switch");
   assert.ok(html.includes('.skill.assigned{'), "assigned THREADs need a persistent visual state");
   assert.ok(html.includes('class="assigned-mark"'), "assigned THREAD cards must show their saved state");
 });
