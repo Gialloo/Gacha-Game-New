@@ -1230,7 +1230,7 @@ function bind(){
   if(skill){
    const unit=unitById(skill.dataset.actorUnit);
    if(!unit)return;
-   const slot=unit.slots.find(s=>!plan.some(a=>a.slotId===s.id))??unit.slots[0];
+   const slot=(selectedSlot?.unitId===unit.id?unit.slots.find(s=>s.id===selectedSlot.slotId):null)??unit.slots.find(s=>!plan.some(a=>a.slotId===s.id))??unit.slots[0];
    if(slot)chooseSlot(slot.id);
    chooseThread(skill.dataset.actorThread);
   }
