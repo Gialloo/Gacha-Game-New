@@ -768,7 +768,7 @@ body{overflow-x:hidden}
 <script type="module">
 import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset, isPlanningPhase } from "./combat-engine.js";
 import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
-import { readGachaSave, getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
+import { getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
 import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
 import { ENCOUNTER_CATALOG, getUnlockedEncounterIds, applyEncounterVictory } from "./encounter-progression.js";
 
