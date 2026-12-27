@@ -1259,8 +1259,9 @@ function finishEncounter(victory){
    const saved=saveGachaSave(localStorage,result.state,CHARACTER_CATALOG,gachaStorageKey,latestGachaLoad.safeToWrite,initialGachaState);
    if(saved.ok){
     gachaSave=result.state;
-    title="SIGNAL CONTAINED";
-    copy="First clear recorded. The next campaign encounter is now available.";
+    const nextAvailable=getUnlockedEncounterIds(result.state.campaignClears).some(id=>id!==activeEncounterId&&!(result.state.campaignClears??[]).includes(id));
+    title=nextAvailable?"SIGNAL CONTAINED":"CAMPAIGN COMPLETE";
+    copy=nextAvailable?"First clear recorded. The next campaign encounter is now available.":"All campaign encounters are cleared. Your first-clear rewards are yours.";
     rewardText="+"+result.rewardShards+" STAR SHARDS · FIRST-CLEAR REWARD";
     log("<b>FIRST CLEAR</b> · "+activeEncounter.title+" · +"+result.rewardShards+" Star Shards.");
     renderEncounterPicker();
