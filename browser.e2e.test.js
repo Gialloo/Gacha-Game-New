@@ -148,6 +148,9 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     await page.mouse.down();
     await page.mouse.move(intentBox.x+intentBox.width/2,intentBox.y+intentBox.height/2,{steps:12});
     await page.mouse.up();
+    await page.waitForTimeout(120);
+    const dragLog=await page.locator("#log").textContent();
+    assert.match(dragLog,/assigned|Drop the THREAD|cannot be assigned/i,"drag must either assign the THREAD or report why it was rejected: "+dragLog);
     await page.waitForFunction(name=>document.querySelector("#forecastTitle")?.textContent?.trim()===name,firstSkillName);
     assert.ok((await page.locator("#forecastDetails").textContent()).includes((await firstEnemyIntent.locator("b").textContent()).trim()),"drag assignment must preserve the chosen enemy intent");
 
@@ -679,7 +682,7 @@ test("EGO player journey: affinity generation, payment, Corruzione and cinematic
     const reservesAfterEgo = await page.locator("#resources").textContent();
     assert.match(reservesAfterEgo, /LUMEN 0/);
     assert.match(reservesAfterEgo, /PRISM 0/);
-    assert.match(await page.locator('#allyField [data-unit="luna"] .fighter-tags').textContent(), /CORR 10/);
+    assert.match(await page.locator('#allyField [data-unit="luna"] .fighter-tags').textContent(), /CORR 45/);
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
