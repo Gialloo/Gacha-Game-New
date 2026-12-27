@@ -1134,6 +1134,7 @@ else{
  log("<b>NO PLAYABLE PARTY</b> · Open Summons and obtain at least one companion.");
 }
 
-import("./combat-renderer.js").then(({mountBattleRenderer})=>mountBattleRenderer()).catch(error=>{console.warn("3D renderer unavailable; retaining original character art.",error);document.querySelector(".realtime-arena")?.remove();document.querySelectorAll(".fighter.has-realtime-model").forEach(node=>node.classList.remove("has-realtime-model"));document.querySelectorAll(".fighter-art svg").forEach(svg=>svg.style.opacity="1");});
+
 </script>
+<script src="./combat-renderer-boot.js" defer></script>
 </body></html>
