@@ -59,7 +59,7 @@ test("mobile browser: summon, choose an owned party, and enter Packet Collision"
     await page.locator("#dashboard .slot").first().click();
     await page.locator("#skillList [data-thread]").first().click();
     await page.locator("#targetList [data-target]").first().click();
-    assert.match(await page.locator("#dashboard").innerText(), /Star Needle/);
+    assert.match(await page.locator("#dashboard").innerText(), /Parcel Dart/);
     assert.equal(await page.locator("#commitBtn").isEnabled(), true);
   } finally {
     await browser?.close();
