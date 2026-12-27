@@ -1,7 +1,7 @@
 # Full Playable Roster — Implementation Specification
 
-Status: IMPLEMENTED ON DRAFT PR / VALIDATION IN PROGRESS
-Branch: `feature/roster-10-playable`
+Status: IMPLEMENTED IN ISOLATED PREVIEW / PARTIAL VALIDATION
+Branch: `preview/combat-pages`
 Scope: make all ten summonable Astral Atelier companions playable in Packet Collision.
 
 ## Product decision
@@ -86,21 +86,23 @@ The current three kits (Luna, Mira, Pippin) are the compatibility baseline, not 
 - [ ] Existing save data remains readable; unknown save fields are preserved.
 - [ ] Summon rates, pity, free wish, starting currency, and duplicate Stardust conversion are unchanged.
 - [ ] No changes to `index.html` until the save/party integration is implemented and reviewed as a minimal, isolated change.
-- [ ] Automated tests pass; browser/device validation is reported separately and never inferred from unit tests.
+- [x] Automated unit/contract tests pass; a scoped Playwright browser smoke test passes. Full encounter and physical-device validation remain separate and outstanding.
 - [ ] No direct copying of Limbus Company characters, stories, artwork, names, or individual authored kits.
 
 ## Current implementation status
 
 - G1.1 catalog and validation: implemented; 74 automated tests pass in GitHub Actions run #102.
-- G1.2 save contract and party selection: implemented; reads existing ownership and persists party IDs separately. The Gacha page already exposes an Enter Combat link, and Combat links back to Summons.
-- G1.3 combat integration: implemented in the draft branch; the selected owned IDs are resolved into combat units. Browser-level confirmation is still required.
-- G1.4 verification: unit/contract tests and a minimal DOM smoke test pass. Real-browser end-to-end and mobile-device checks remain outstanding.
+- G1.2 save contract and party selection: implemented in `preview/combat-pages`; reads existing ownership and persists party IDs separately. The Gacha page exposes an Enter Combat link, and Combat links back to Summons.
+- G1.3 combat integration: implemented in `preview/combat-pages`; selected owned IDs resolve into combat units.
+- G1.4 automated verification: unit/contract tests pass. Playwright Chromium E2E passes at 390×844 portrait viewport for summon → ownership → party deployment → reload persistence → THREAD selection → enemy targeting/planning. The portrait layout now keeps the Deploy control visible.
+- Validation boundary: this E2E does not complete a full encounter or test victory/defeat/rewards/return. It is not physical iPhone/Safari or device-performance QA.
 - Not implemented: battle rewards/post-battle progression; distinct mechanical payoffs for every role are not yet proven.
 
 ## Risk register
 
 - BLOCKER: no battle reward or post-battle progression loop is connected; the encounter is a fixed prototype and refresh restarts it.
 - IMPROVE: Luna's precision-finisher payoff, Vesper's risk/reward loop, Bloom's Resonance-support identity, and the Luna/Fern Rupture overlap need mechanical proof.
-- TEST REQUIRED: real-browser summon → roster → party → combat → victory/defeat → return flow, responsive layout, and balance across representative encounters. Do not represent unsupported effects as implemented.
+- TEST REQUIRED: full browser encounter → victory/defeat → reward/no-reward → return flow, physical mobile Safari behavior, responsive layout across devices, and balance across representative encounters. Do not represent unsupported effects as implemented.
+- KEEP: the passing portrait-mobile smoke test now covers the summon → party → combat-planning integration path; do not downgrade it to a desktop-only check.
 - POSSIBLE DOWNGRADE: reducing COLLISION to a one-roll winner check, flattening BITs into generic damage, or making all ten kits stat-only variants.
 - KEEP: deterministic combat kernel, repeated COLLISION resolution, BIT breakage/Unbreakable/Excision, speed order, defenses, EGO, Resonance, Stagger, and Corruzione.
