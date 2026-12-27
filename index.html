@@ -231,7 +231,8 @@
   </main>
   <footer class="shell">A cozy little universe · Pulls are simulated locally and saved in this browser.</footer>
 
-  <script>
+  <script type="module">
+    import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
     (() => {
       const characters = [
         { id: "luna", name: "Luna", title: "Moonlit Wayfarer", rarity: "Legendary", emoji: "🦊" },
@@ -247,33 +248,21 @@
       ];
       const initial = { gems: 3200, dust: 0, legendPity: 0, epicPity: 0, owned: {}, freeUsed: false };
       const storageKey = "astral-atelier-save-v1";
-      let state = initial;
-      try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-        if (saved && typeof saved === "object") {
-          state = {
-            ...initial,
-            ...saved,
-            gems: Number.isFinite(saved.gems) ? Math.max(0, saved.gems) : initial.gems,
-            dust: Number.isFinite(saved.dust) ? Math.max(0, saved.dust) : 0,
-            legendPity: Number.isFinite(saved.legendPity) ? Math.max(0, Math.min(59, saved.legendPity)) : 0,
-            epicPity: Number.isFinite(saved.epicPity) ? Math.max(0, Math.min(9, saved.epicPity)) : 0,
-            owned: saved.owned && typeof saved.owned === "object"
-              ? Object.fromEntries(characters
-                .filter(c => Number.isSafeInteger(saved.owned[c.id]) && saved.owned[c.id] > 0)
-                .map(c => [c.id, saved.owned[c.id]]))
-              : {},
-            freeUsed: saved.freeUsed === true
-          };
-        }
-      } catch (error) {
-        console.warn("Could not load saved game; starting a new game.", error);
-      }
+      const loadedSave = loadGachaSave(localStorage, characters, storageKey, initial);
+      let state = loadedSave.state;
+      let saveSafe = loadedSave.safeToWrite;
+      let saveWarning = loadedSave.warning;
 
       const $ = (id) => document.getElementById(id);
       const safeSave = () => {
-        try { localStorage.setItem(storageKey, JSON.stringify(state)); }
-        catch (error) { console.warn("Could not save game progress.", error); }
+        const result = saveGachaSave(localStorage, state, characters, storageKey, saveSafe, initial);
+        if (!result.ok) {
+          saveWarning = result.error;
+          return false;
+        }
+        saveSafe = true;
+        saveWarning = "";
+        return true;
       };
       const update = () => {
         $("gems").textContent = state.gems.toLocaleString();
@@ -328,6 +317,11 @@
         $("results").scrollIntoView({ behavior: "smooth", block: "nearest" });
       };
       const pull = (count, free = false) => {
+        if (!saveSafe) {
+          $("toast").textContent = saveWarning || "Saving is disabled to protect your existing progress.";
+          return;
+        }
+        const previousState = JSON.parse(JSON.stringify(state));
         if (free) {
           if (state.freeUsed) return;
           state.freeUsed = true;
@@ -340,7 +334,12 @@
           state.gems -= cost;
         }
         const pulls = Array.from({ length: count }, summonOne);
-        safeSave();
+        if (!safeSave()) {
+          state = previousState;
+          update();
+          $("toast").textContent = saveWarning;
+          return;
+        }
         update();
         $("toast").textContent = "";
         renderResults(pulls);
@@ -365,6 +364,7 @@
         $("collectionTab").setAttribute("aria-selected", "false");
       });
       update();
+      if (saveWarning) $("toast").textContent = saveWarning;
     })();
   </script>
 </body>

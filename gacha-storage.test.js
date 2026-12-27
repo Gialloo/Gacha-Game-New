@@ -1,0 +1,73 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
+
+const KEY = "astral-atelier-save-v1";
+const INITIAL = { gems: 3200, dust: 0, legendPity: 0, epicPity: 0, owned: {}, freeUsed: false };
+const CATALOG = [{ id: "luna" }, { id: "sol" }, { id: "mira" }];
+
+function memoryStorage(seed = {}) {
+  const values = new Map(Object.entries(seed));
+  return {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    snapshot() { return Object.fromEntries(values); }
+  };
+}
+
+test("existing unversioned gacha saves load without losing valid progress", () => {
+  const old = { gems: 480, dust: 12, legendPity: 23, epicPity: 4, owned: { luna: 2, unknown: 9 }, freeUsed: true };
+  const loaded = loadGachaSave(memoryStorage({ [KEY]: JSON.stringify(old) }), CATALOG, KEY, INITIAL);
+  assert.equal(loaded.source, "primary");
+  assert.equal(loaded.safeToWrite, true);
+  assert.deepEqual(loaded.state, { ...old, owned: { luna: 2 } });
+});
+
+test("corrupt primary recovers the valid backup and preserves it on next write", () => {
+  const backup = JSON.stringify({ gems: 640, dust: 8, legendPity: 12, epicPity: 3, owned: { sol: 1 }, freeUsed: false });
+  const storage = memoryStorage({ [KEY]: "{broken", [KEY + ":backup"]: backup });
+  const loaded = loadGachaSave(storage, CATALOG, KEY, INITIAL);
+  assert.equal(loaded.source, "backup");
+  assert.equal(loaded.recovered, true);
+  assert.equal(loaded.state.gems, 640);
+  const result = saveGachaSave(storage, { ...loaded.state, gems: 480 }, CATALOG, KEY, loaded.safeToWrite, INITIAL);
+  assert.equal(result.ok, true);
+  assert.equal(storage.getItem(KEY + ":backup"), backup);
+  assert.equal(JSON.parse(storage.getItem(KEY)).gems, 480);
+});
+
+test("two unreadable save copies block writes instead of overwriting recoverable data", () => {
+  const storage = memoryStorage({ [KEY]: "{broken", [KEY + ":backup"]: "not-json" });
+  const before = storage.snapshot();
+  const loaded = loadGachaSave(storage, CATALOG, KEY, INITIAL);
+  assert.equal(loaded.safeToWrite, false);
+  assert.equal(loaded.source, "unreadable");
+  assert.equal(saveGachaSave(storage, INITIAL, CATALOG, KEY, loaded.safeToWrite, INITIAL).ok, false);
+  assert.deepEqual(storage.snapshot(), before);
+});
+
+test("a future save schema is never overwritten by an older client", () => {
+  const storage = memoryStorage({ [KEY]: JSON.stringify({ schemaVersion: 99, gems: 1 }) });
+  const loaded = loadGachaSave(storage, CATALOG, KEY, INITIAL);
+  assert.equal(loaded.safeToWrite, false);
+  assert.equal(loaded.source, "newer-version");
+  assert.equal(saveGachaSave(storage, INITIAL, CATALOG, KEY, loaded.safeToWrite, INITIAL).ok, false);
+});
+
+test("valid save writes the old primary to backup before replacing it", () => {
+  const old = JSON.stringify({ gems: 1000, owned: { luna: 1 } });
+  const storage = memoryStorage({ [KEY]: old });
+  const loaded = loadGachaSave(storage, CATALOG, KEY, INITIAL);
+  const result = saveGachaSave(storage, { ...loaded.state, gems: 840 }, CATALOG, KEY, true, INITIAL);
+  assert.equal(result.ok, true);
+  assert.equal(storage.getItem(KEY + ":backup"), old);
+  assert.equal(JSON.parse(storage.getItem(KEY)).schemaVersion, 1);
+  assert.equal(JSON.parse(storage.getItem(KEY)).gems, 840);
+});
+
+test("missing saves create a fresh writable state", () => {
+  const loaded = loadGachaSave(memoryStorage(), CATALOG, KEY, INITIAL);
+  assert.equal(loaded.source, "new");
+  assert.equal(loaded.safeToWrite, true);
+  assert.deepEqual(loaded.state, INITIAL);
+});
