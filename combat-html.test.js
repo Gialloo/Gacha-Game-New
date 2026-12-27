@@ -156,3 +156,12 @@ test("combat targets are keyboard-operable and the collision dialog has accessib
   assert.ok(html.includes('if(e.key==="Tab")') && html.includes('if(e.key==="Escape"'), "collision dialog must trap focus and support Escape");
   assert.ok(html.includes('const prefersReducedMotion=typeof window!=="undefined"?(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false):false'));
 });
+
+test("planning forecast exposes estimated power ranges and current BIT odds", () => {
+  assert.match(html, /ESTIMATE ONLY/);
+  assert.match(html, /estimateThreadPower/);
+  assert.match(html, /BIT 1/);
+  assert.match(html, /expectedSlotIds/);
+  assert.match(html, /activateWithKeyboard/);
+  assert.match(html, /aria-labelledby="clashTitle"/);
+});
