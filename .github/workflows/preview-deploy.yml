@@ -19,7 +19,7 @@ jobs:
   deploy-preview:
     runs-on: ubuntu-24.04
     environment:
-      name: github-pages
+      name: combat-preview
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Confirm preview runner
