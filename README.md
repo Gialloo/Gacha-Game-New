@@ -34,6 +34,7 @@ The GitHub Pages preview entry opens the isolated campaign build:
 - When opposing THREADs target one another, they enter COLLISION. Their current Clash Power is compared repeatedly; the lower side loses a BIT. The surviving THREAD resolves its remaining BITs as attacks.
 - Speed is rolled each turn and determines resolution order. Enemy intentions are visible before actions are committed.
 - The current prototype implements STAGGER, Corruzione, Burn, Rupture and Sinking. MEMORY and Tremor are not implemented yet.
+- The combat presentation uses a responsive left-allies / central-lane / right-enemies layout. Portrait phones keep the same spatial arrangement without rotating the page.
 - THREADs generate affinity reserves. EGO actions consume specified reserves and have stronger effects.
 
 Character identities and authored kits are original Astral Atelier content. Packet Collision retains its own established combat grammar and does not copy Limbus Company character expression or individual kits.
@@ -42,7 +43,8 @@ Character identities and authored kits are original Astral Atelier content. Pack
 
 - Automated unit/contract tests pass, including campaign unlock order, first-clear rewards, repeat-clear idempotency, and save migration.
 - A Playwright Chromium smoke test passes at a 390×844 portrait-mobile viewport for summon → ownership → party deployment → reload persistence → THREAD selection → enemy targeting/planning.
-- A dedicated real-browser first-victory/reward/next-encounter test is in progress on PR #15. Until it passes, do not claim the full browser campaign loop is verified.
+- A Playwright Chromium campaign test passes: it completes the first encounter, verifies the +160 Star Shards first-clear reward and persisted clear record, and continues into the unlocked second encounter.
+- The Pages preview deploy completed successfully after the protected Gacha entry point and campaign verification were integrated.
 - Browser automation is not physical iPhone/Safari validation or device-performance QA.
 
 ## Remaining release gaps
@@ -50,4 +52,4 @@ Character identities and authored kits are original Astral Atelier content. Pack
 - Full encounter balance and campaign content beyond the three-encounter vertical slice.
 - MEMORY and Tremor are not implemented.
 - Several roster roles still need distinct, mechanically proven payoffs; Luna, Vesper, and Bloom are the clearest gaps.
-- Full browser victory/defeat QA, physical mobile QA, accessibility review, and production art/audio remain outstanding.
+- Full defeat-path and long-session QA, physical mobile QA, accessibility review, and production art/audio remain outstanding.
