@@ -1,11 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  bitOneChance, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
+  bitOneChance, isPlanningPhase, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
   addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion, calculateCoinDamage, resistanceModifier, calculateLevelPower, payEgoCostUnstable
 } from "./combat-engine.js";
 
+test("planning mutations are permitted only during the PLANNING phase",()=>{
+  assert.equal(isPlanningPhase("PLANNING"),true);
+  assert.equal(isPlanningPhase("RESOLVING"),false);
+  assert.equal(isPlanningPhase("COMPLETE"),false);
+});
 test("CORRUZIONE is the inverse Sanity scale and clamps BIT=1 odds",()=>{
   assert.equal(bitOneChance(0),95); assert.equal(bitOneChance(50),50); assert.equal(bitOneChance(100),5);
 });
