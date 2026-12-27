@@ -67,6 +67,8 @@ No new currency, monetization, banner rotation, character kits, status effects, 
 ### KEEP / FIXED
 - **KEEP:** first-clear-only campaign rewards, sequential encounter unlocks, verified Gacha save writes, and no reward on defeat.
 - **FIXED:** party selection now verifies the value written to browser storage and attempts to restore the previous selection when a write is rejected or silently fails.
+
+- **FIXED:** Gacha pulls re-read the latest save before mutating it, synchronize open tabs through storage events, and serialize same-origin summon transactions with the Web Locks API where available. A browser E2E test opens two tabs, deliberately suppresses the second tab's storage listener, and verifies that the second summon preserves the first tab's free wish, ownership, and balance.
 - **FIXED:** turn-plan validation now counts only required player slots. Forced actions from CORRUZIONE actors are retained in the turn order but no longer make a complete player plan appear incomplete.
 
 - **FIXED:** staggered allies are now excluded from manual THREAD planning and command controls. The resolver already skips their actions; the planner must not demand actions that cannot execute.
