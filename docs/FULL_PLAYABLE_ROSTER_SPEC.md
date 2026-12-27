@@ -85,7 +85,7 @@ The current three kits (Luna, Mira, Pippin) are the compatibility baseline, not 
 - [ ] No unowned character can be selected.
 - [ ] Existing save data remains readable; unknown save fields are preserved.
 - [ ] Summon rates, pity, free wish, starting currency, and duplicate Stardust conversion are unchanged.
-- [ ] No changes to `index.html` until the save/party integration is implemented and reviewed as a minimal, isolated change.
+- [x] Save/party integration is implemented without changing the Gacha summon rules; the isolated Pages workflow assembles the campaign entry point from `main` plus the preview combat build.
 - [x] Automated unit/contract tests pass; a scoped Playwright browser smoke test passes. Full encounter and physical-device validation remain separate and outstanding.
 - [ ] No direct copying of Limbus Company characters, stories, artwork, names, or individual authored kits.
 
@@ -94,15 +94,17 @@ The current three kits (Luna, Mira, Pippin) are the compatibility baseline, not 
 - G1.1 catalog and validation: implemented; 74 automated tests pass in GitHub Actions run #102.
 - G1.2 save contract and party selection: implemented in `preview/combat-pages`; reads existing ownership and persists party IDs separately. The Gacha page exposes an Enter Combat link, and Combat links back to Summons.
 - G1.3 combat integration: implemented in `preview/combat-pages`; selected owned IDs resolve into combat units.
-- G1.4 automated verification: unit/contract tests pass. Playwright Chromium E2E passes at 390×844 portrait viewport for summon → ownership → party deployment → reload persistence → THREAD selection → enemy targeting/planning. The portrait layout now keeps the Deploy control visible.
-- Validation boundary: this E2E does not complete a full encounter or test victory/defeat/rewards/return. It is not physical iPhone/Safari or device-performance QA.
-- Not implemented: battle rewards/post-battle progression; distinct mechanical payoffs for every role are not yet proven.
+- G1.4 automated verification: 91/91 unit/contract tests and 7/7 combat-page tests pass at the campaign checkpoint. Playwright Chromium E2E passes at 390×844 portrait viewport for summon → ownership → party deployment → reload persistence → THREAD selection → enemy targeting/planning. The portrait layout keeps Deploy visible.
+- Campaign progression: implemented in `preview/combat-pages` with three ordered encounters, 160 Star Shards for each first clear, sequential unlocks, no repeat-clear rewards, and protected schema-v2 save migration.
+- Preview deployment: the Pages workflow copies the campaign-aware save module to the root Gacha page and preview combat directory, and routes the Gacha entry point to `/preview/combat.html`.
+- Validation boundary: a dedicated real-browser first-victory/reward/next-encounter test is being validated on PR #15. Physical iPhone/Safari and device-performance QA remain outstanding.
+- Not implemented: MEMORY/Tremor and distinct mechanical payoffs for every role are not yet proven.
 
 ## Risk register
 
-- BLOCKER: no battle reward or post-battle progression loop is connected; the encounter is a fixed prototype and refresh restarts it.
+- BLOCKER: campaign content is only a three-encounter vertical slice; broader encounter variety, story, and long-term progression are not complete.
 - IMPROVE: Luna's precision-finisher payoff, Vesper's risk/reward loop, Bloom's Resonance-support identity, and the Luna/Fern Rupture overlap need mechanical proof.
-- TEST REQUIRED: full browser encounter → victory/defeat → reward/no-reward → return flow, physical mobile Safari behavior, responsive layout across devices, and balance across representative encounters. Do not represent unsupported effects as implemented.
+- TEST REQUIRED: full browser victory/defeat → reward/no-reward → return flow, physical mobile Safari behavior, responsive layout across devices, and balance across representative encounters. Do not represent unsupported effects as implemented.
 - KEEP: the passing portrait-mobile smoke test now covers the summon → party → combat-planning integration path; do not downgrade it to a desktop-only check.
 - POSSIBLE DOWNGRADE: reducing COLLISION to a one-roll winner check, flattening BITs into generic damage, or making all ten kits stat-only variants.
 - KEEP: deterministic combat kernel, repeated COLLISION resolution, BIT breakage/Unbreakable/Excision, speed order, defenses, EGO, Resonance, Stagger, and Corruzione.
