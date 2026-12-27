@@ -461,6 +461,20 @@ body{background:#09080b;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
+
+/* Combat motion language: short, readable impacts rather than constant motion */
+.fighter.battle-lunge{z-index:4;animation:fighter-lunge .34s cubic-bezier(.2,.8,.2,1)}
+.fighter.battle-hit{animation:fighter-hit .34s ease-out}
+.fighter.battle-clash-target{animation:fighter-clash .38s ease-in-out}
+.stage.battle-shake{animation:stage-impact .32s ease-out}
+.coin{animation:bit-flip .42s cubic-bezier(.2,.7,.2,1) both}
+.coin:nth-child(2){animation-delay:.04s}.coin:nth-child(3){animation-delay:.08s}.coin:nth-child(4){animation-delay:.12s}
+@keyframes fighter-lunge{0%{translate:0 0}45%{translate:0 -9px;filter:brightness(1.35)}100%{translate:0 0}}
+@keyframes fighter-hit{0%{translate:0 0;filter:brightness(1)}25%{translate:10px 0;filter:brightness(2)}100%{translate:0 0;filter:brightness(1)}}
+@keyframes fighter-clash{0%,100%{translate:0 0}35%{translate:-5px 0;filter:brightness(1.8)}65%{translate:5px 0;filter:brightness(1.5)}}
+@keyframes stage-impact{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-1px)}}
+@keyframes bit-flip{0%{transform:rotate(45deg) scale(.5) rotateY(90deg);opacity:0}65%{transform:rotate(45deg) scale(1.12) rotateY(-8deg);opacity:1}100%{transform:rotate(45deg) scale(1) rotateY(0)}}
+
 </style>
 </head>
 <body>
@@ -546,12 +560,38 @@ const $=id=>document.getElementById(id), alive=list=>list.filter(u=>u.hp>0);
 const random=()=>Math.random();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function log(message){logEntries.unshift(message);$("log").innerHTML=logEntries.slice(0,60).map(x=>"<p>"+x+"</p>").join("")}
+async function playBattleBeat(attacker,target,mode="strike"){
+ const source=document.querySelector('[data-unit="'+attacker.id+'"]');
+ const victim=target?document.querySelector('[data-unit="'+target.id+'"]'):null;
+ const stage=document.querySelector(".stage");
+ if(!source)return;
+ source.classList.add("battle-lunge");
+ if(victim)victim.classList.add(mode==="clash"?"battle-clash-target":"battle-hit");
+ if(mode==="clash")stage?.classList.add("battle-shake");
+ await wait(mode==="clash"?420:360);
+ source.classList.remove("battle-lunge");
+ victim?.classList.remove("battle-clash-target","battle-hit");
+ stage?.classList.remove("battle-shake");
+}
 function portrait(u){
- const enemy=u===undefined?false:enemies.includes(u);
+ const enemy=enemies.includes(u);
  const palettes=enemy?{skin:"#665c68",cloth:"#39313f",accent:"#c27c70"}:({luna:{skin:"#e7d2c4",cloth:"#655064",accent:"#d6b27a"},sol:{skin:"#f0c99b",cloth:"#8b4b36",accent:"#f0a94d"},mira:{skin:"#e2d4d0",cloth:"#526f78",accent:"#9ac8c0"},orin:{skin:"#d8c6a8",cloth:"#667c8d",accent:"#b6d5dc"},vesper:{skin:"#d6c3d6",cloth:"#46344e",accent:"#c18ab7"},pippin:{skin:"#8eb09a",cloth:"#526b5c",accent:"#d6c6a5"},fern:{skin:"#c5cfa5",cloth:"#4d6549",accent:"#a8bb76"},kip:{skin:"#e4cba8",cloth:"#4c6685",accent:"#e2bd62"},bloom:{skin:"#e9c5d2",cloth:"#78546d",accent:"#e9a5c2"},nix:{skin:"#b8d5d9",cloth:"#456c78",accent:"#8ac4d0"}}[u.id]??{skin:"#d8c9bc",cloth:"#62566a",accent:"#c9b17a"});
- const face=enemy?'<path d="M37 73L63 47 89 73 83 111 63 126 43 111Z" fill="'+palettes.skin+'"/><path d="M45 87L57 87M69 87L81 87" stroke="'+palettes.accent+'" stroke-width="5"/>':'<path d="M38 74Q40 35 63 35Q88 35 89 74L82 111Q63 128 45 111Z" fill="'+palettes.skin+'"/><path d="M46 81Q55 74 60 82M68 82Q75 74 81 81" stroke="#382d37" stroke-width="3" fill="none"/>';
- const head= u.id==="luna"?'<path d="M38 68Q5 4 38 12L60 42 88 11Q120 9 87 70" fill="#9b7894" stroke="'+palettes.accent+'" stroke-width="3"/>':u.id==="mira"?'<path d="M42 63Q4 28 17 10Q50 20 62 47Q80 17 110 12Q118 40 85 68" fill="#91b9b2" stroke="'+palettes.accent+'" stroke-width="3"/>':u.id==="pippin"?'<path d="M42 55Q18 7 42 9L62 38 83 9Q109 13 83 57" fill="#73947c" stroke="'+palettes.accent+'" stroke-width="3"/>':'<path d="M25 67L34 16 63 32 91 13 101 68" fill="#4a414f" stroke="'+palettes.accent+'" stroke-width="4"/>';
- return '<svg viewBox="0 0 126 220" aria-label="'+u.name+'"><ellipse cx="63" cy="210" rx="38" ry="6" fill="#000" opacity=".6"/>'+head+face+'<path d="M42 119L84 119 103 199 23 199Z" fill="'+palettes.cloth+'" stroke="#2b252d" stroke-width="4"/><path d="M44 124L63 153 82 124 78 191 48 191Z" fill="'+palettes.accent+'" opacity=".65"/><path d="M31 158L13 200M95 158L113 200" stroke="'+palettes.cloth+'" stroke-width="13" stroke-linecap="round"/></svg>';
+ const hair={
+  luna:'<path d="M37 70Q5 7 37 10L60 42 89 9Q121 8 88 73L79 59 63 77 47 59Z" fill="#9b7894" stroke="'+palettes.accent+'" stroke-width="3"/>',
+  sol:'<path d="M37 67L27 25 46 36 56 10 69 37 96 17 87 70 76 58 63 70 49 58Z" fill="#b95e37" stroke="'+palettes.accent+'" stroke-width="3"/>',
+  mira:'<path d="M42 63Q4 28 17 10Q50 20 62 47Q80 17 110 12Q118 40 85 68" fill="#91b9b2" stroke="'+palettes.accent+'" stroke-width="3"/>',
+  orin:'<path d="M34 65L27 17 51 35 65 8 75 37 99 19 88 68 75 56 61 67 48 56Z" fill="#718a9a" stroke="'+palettes.accent+'" stroke-width="3"/>',
+  vesper:'<path d="M36 69Q18 19 45 12L62 40 79 9Q106 20 88 71L79 54 63 72 48 55Z" fill="#4d3a58" stroke="'+palettes.accent+'" stroke-width="3"/>',
+  pippin:'<path d="M42 55Q18 7 42 9L62 38 83 9Q109 13 83 57" fill="#73947c" stroke="'+palettes.accent+'" stroke-width="3"/>',
+  fern:'<path d="M35 69L30 20 48 31 62 5 76 33 96 18 89 70 76 57 62 69 48 57Z" fill="#71884d" stroke="'+palettes.accent+'" stroke-width="3"/>',
+  kip:'<path d="M34 69Q25 23 48 15L62 39 76 14Q103 25 91 70L77 57 62 72 47 57Z" fill="#536f93" stroke="'+palettes.accent+'" stroke-width="3"/>',
+  bloom:'<path d="M37 68Q11 18 42 11Q54 11 62 42Q75 8 94 13Q112 32 86 71L77 57 62 72 47 57Z" fill="#986b88" stroke="'+palettes.accent+'" stroke-width="3"/>',
+  nix:'<path d="M36 69L28 21 49 33 63 7 75 34 97 19 88 70 75 57 62 71 48 57Z" fill="#4f8790" stroke="'+palettes.accent+'" stroke-width="3"/>'
+ }[u.id]??'<path d="M25 67L34 16 63 32 91 13 101 68" fill="#4a414f" stroke="'+palettes.accent+'" stroke-width="4"/>';
+ const face=enemy?'<path d="M37 73L63 47 89 73 83 111 63 126 43 111Z" fill="'+palettes.skin+'"/><path d="M45 87L57 87M69 87L81 87" stroke="'+palettes.accent+'" stroke-width="5"/>':'<path d="M38 74Q40 35 63 35Q88 35 89 74L82 111Q63 128 45 111Z" fill="'+palettes.skin+'"/><path d="M46 81Q55 74 60 82M68 82Q75 74 81 81" stroke="#382d37" stroke-width="3" fill="none"/><path d="M57 99Q63 103 69 99" stroke="#8c5558" stroke-width="2" fill="none"/>';
+ const ornament=enemy?'<path d="M38 116L63 137 88 116 82 158 63 174 44 158Z" fill="#201a24" stroke="'+palettes.accent+'" stroke-width="3"/>':'<path d="M56 126L63 143 70 126 67 166 63 171 59 166Z" fill="#e2c48a" opacity=".9"/><circle cx="63" cy="147" r="4" fill="'+palettes.accent+'"/>';
+ const weapon=u.id==="sol"||u.id==="orin"||u.id==="kip"?'<path d="M101 142L118 29" stroke="#c6b7a0" stroke-width="4"/><path d="M111 42L125 18" stroke="'+palettes.accent+'" stroke-width="4"/>':u.id==="mira"||u.id==="nix"?'<path d="M103 86Q132 111 105 145Q92 127 103 86Z" fill="none" stroke="'+palettes.accent+'" stroke-width="4"/>':u.id==="vesper"||u.id==="luna"?'<path d="M104 70L122 42M111 58L119 67M105 69L97 62" stroke="'+palettes.accent+'" stroke-width="4" stroke-linecap="round"/>':'<path d="M105 104L120 80M111 95L121 98" stroke="'+palettes.accent+'" stroke-width="4" stroke-linecap="round"/>';
+ return '<svg viewBox="0 0 140 240" aria-label="'+u.name+'" role="img"><defs><linearGradient id="coat-'+u.id+'" x1="0" x2="1" y1="0" y2="1"><stop stop-color="'+palettes.cloth+'"/><stop offset="1" stop-color="#17131b"/></linearGradient><linearGradient id="trim-'+u.id+'" x1="0" x2="1"><stop stop-color="'+palettes.accent+'"/><stop offset="1" stop-color="#382b35"/></linearGradient></defs><ellipse cx="70" cy="229" rx="43" ry="7" fill="#000" opacity=".7"/><path d="M43 119L97 119 111 210 91 224 70 207 49 224 28 210Z" fill="url(#coat-'+u.id+')" stroke="#17131b" stroke-width="4"/><path d="M45 124L70 153 94 124 86 211 70 220 54 211Z" fill="url(#trim-'+u.id+')" opacity=".85"/><path d="M46 127L70 153 94 127" fill="none" stroke="'+palettes.accent+'" stroke-width="3"/><path d="M31 143L13 211M108 143L128 208" stroke="'+palettes.cloth+'" stroke-width="15" stroke-linecap="round"/><path d="M31 145L17 193M108 145L124 190" stroke="'+palettes.accent+'" stroke-width="3"/><path d="M48 211L45 231 63 231 66 215M74 215L78 231 96 231 91 211" fill="#17131b" stroke="'+palettes.accent+'" stroke-width="2"/><path d="M42 117L70 136 98 117 88 108 52 108Z" fill="#2a222b" stroke="'+palettes.accent+'" stroke-width="2"/>'+ornament+'<path d="M52 112L48 128M88 112L92 128" stroke="#e1c38a" stroke-width="2"/>'+hair+face+weapon+'</svg>';
 }
 function renderField(){
  $("enemyField").innerHTML=enemies.map(u=>fighterHTML(u,false)).join("");
@@ -817,7 +857,7 @@ async function resolveAction(action){
      if(!original.overclock)activateEgoCorrosion(defender,original,defenderThread,opposingAction);
     }
    }});
-  await showCollision(actor,defender,result);
+  await showCollision(actor,defender,result);\n  const collisionWinner=result.winner===actor.name?actor:defender;\n  const collisionLoser=collisionWinner===actor?defender:actor;\n  await playBattleBeat(collisionWinner,collisionLoser,"clash");
   opposingAction.resolved=true;
   for(const extra of plan.filter(a=>a!==opposingAction&&a!==action&&a.targetSlotId===opposingAction.slotId&&a.thread.defense))extra.resolved=true;
   const lastExchange=result.exchanges[result.exchanges.length-1];
@@ -860,7 +900,7 @@ async function resolveAction(action){
   }
   if(target&&target.hp>0){
    const levelBonus=calculateLevelPower(actor,target,action.thread,enemies.includes(actor)?0:(calculateResonance(plan).bonuses[action.slotId]??0),target.pendingEvade?.thread.defenseLevel??0);
-   const attack=resolveOneSidedAttack(actor,action.thread,random);
+   await playBattleBeat(actor,target,"strike");\n   const attack=resolveOneSidedAttack(actor,action.thread,random);
    let total=0,evade=target.pendingEvade;
    for(const coin of attack.hits){
     if(evade&&!evade.failed&&!target.staggered){
