@@ -43,19 +43,22 @@ Character identities and authored kits are original Astral Atelier content. Pack
 
 ## Validation status
 
-- The latest verified code CI run (#52178696757, commit `615b01e`) passed **106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test, and 6 Playwright E2E scenarios**.
+- The latest verified code CI run (#52179939408, commit `24cdeb2) passed **106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test, and 9 Playwright E2E scenarios**.
 - The mobile browser journey covers summon → ownership → party deployment → reload persistence → THREAD selection → enemy-intent targeting, including portrait/landscape viewport checks and keyboard selection.
 - Campaign E2E completes all three ordered encounters in one browser session, verifies each +160 Star Shards first-clear reward, and confirms all clear records and the final 3,680-Star-Shard balance persist across encounter navigation. A separate first-clear test still checks the initial unlock transition.
 - The full-campaign test uses a test-only weak-enemy fixture to isolate progression and save integrity; it is not evidence of encounter balance.
 - A separate deterministic defeat E2E proves defeat grants no reward and does not unlock the next encounter; a locked encounter URL falls back to the first unlocked stage.
 - Additional E2E checks cover two-tab summon-state preservation and targetability of a panicked enemy without a turn softlock.
-- The preview Pages deployment after the CI runtime upgrade (#52178696721) completed successfully; the full-campaign test change is test-only and does not alter deployed gameplay.
+- EGO E2E generates LUMEN/PRISM reserves through normal THREADs, pays Astral Overwrite's cost, verifies the Corruzione change and EGO cinematic, and returns to planning.
+- Replay E2E proves an already-cleared encounter grants no second first-clear reward.
+- Save-failure E2E simulates rejected writes and proves victory is reported as SAVE BLOCKED without granting or persisting the reward.
+- The preview Pages deployment after the E2E expansion (#52179939419) completed successfully. Test fixtures do not alter deployed gameplay.
 - Browser automation is not physical iPhone/Safari validation or device-performance QA; the campaign E2E deliberately disables WebGL, so it does not certify the desktop 3D renderer.
 
 ## Remaining release gaps
 
-- End-to-end EGO use across a complete encounter, including resource generation, payment, Corruzione and forced/rolled Corrosion. EGO domain rules have unit coverage.
-- UI-level repeat-clear idempotency, corrupt-save recovery/rejected-write handling, and a cross-tab race between a campaign reward and a summon.
+- Advanced EGO coverage: forced/rolled Corrosion and overclock remain to be tested end-to-end; the normal EGO resource/payment/Corruzione/cinematic path now passes.
+- UI-level corrupt-save recovery from backup and a cross-tab race between a campaign reward and a summon remain unverified; rejected-write protection and repeat-clear idempotency now have E2E coverage.
 - Full encounter balance and campaign content beyond the three-encounter vertical slice.
 - MEMORY and Tremor are not implemented.
 - Several roster roles still need distinct, mechanically proven payoffs; Luna, Vesper, and Bloom are the clearest gaps.

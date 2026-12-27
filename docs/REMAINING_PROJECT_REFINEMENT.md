@@ -89,16 +89,18 @@ The current CI run proves these journeys; they are not open blockers:
 5. Two open tabs summoning concurrently preserve the latest currency, pity, free-wish and ownership state.
 6. A panicked enemy remains targetable and does not softlock the player turn.
 7. Full campaign: all three ordered encounters are cleared in one browser session; each first-clear reward is granted once; all three clear IDs and the final 3,680-Star-Shard balance persist across full-page navigation.
+8. EGO: normal THREADs generate LUMEN/PRISM; Astral Overwrite consumes its cost, applies Corruzione, plays its cinematic and returns to the next planning phase.
+9. Replay: a previously cleared encounter produces no duplicate first-clear reward.
+10. Save failure: rejected storage writes produce a visible SAVE BLOCKED result and grant no reward.
 
-The verified CI run #52178696757 for code commit `615b01e86deb2e10fd08e6b95de6eafdbee1618e` passed 106 Node tests, 18 HTML/UI contract tests, 1 Pages deployment contract test, and all 6 Playwright E2E scenarios. The full-campaign test uses a test-only weak-enemy fixture to isolate progression/save behaviour, not balance. The latest preview Pages deployment #52178696721 completed successfully.
+The verified CI run #52179939408 for code commit `24cdeb2a1dc2aa4cda21c9abb6c509deb6f0fda6` passed 106 Node tests, 18 HTML/UI contract tests, 1 Pages deployment contract test, and all 9 Playwright E2E scenarios. The full-campaign and EGO tests use test-only fixtures to isolate progression/save and EGO flow, not balance. The latest preview Pages deployment #52179939419 completed successfully.
 
 ### Still required journeys
 
-1. Use EGO in a real encounter from resource generation through payment, Corruzione and resolution; include forced/rolled Corrosion and overclock where the intended player flow permits.
-2. Exercise corrupt-save recovery and rejected storage writes through the actual UI, not only storage unit tests.
-3. Verify repeat-clear idempotency through the page, not only the pure progression function.
-4. Verify campaign reward and summon transactions cannot overwrite one another across tabs; current multi-tab E2E covers summons, not a simultaneous campaign claim.
-5. Continue physical-device, assistive-technology and long-session QA.
+1. Extend EGO E2E to forced/rolled Corrosion and overclock; normal EGO resource/payment/cinematic use is now verified.
+2. Exercise recovery from a corrupt primary save using a valid backup through the actual UI; rejected-write protection is now verified.
+3. Verify campaign reward and summon transactions cannot overwrite one another across tabs; current multi-tab E2E covers summons, not a simultaneous campaign claim.
+4. Continue physical-device, assistive-technology and long-session QA.
 
 ### Acceptance criteria
 

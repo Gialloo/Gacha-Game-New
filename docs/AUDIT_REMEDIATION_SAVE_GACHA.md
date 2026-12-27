@@ -84,3 +84,10 @@ These changes do not alter summon rates, pity, currency values, character owners
 **PASS / VERIFIED:** Playwright now completes NULL SIGNAL, ECHOES IN STATIC and BROKEN KERNEL in sequence in one browser session. The test confirms each 160-Star-Shard first-clear reward, the ordered clear IDs, and the final 3,680-Star-Shard balance persist across full-page encounter transitions. It uses a test-only enemy fixture to isolate campaign progression and save integrity; it does not claim encounter balance.
 
 CI run #52178696757 passed all 106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test and 6 Playwright E2E scenarios. The EGO end-to-end journey, UI-level save-recovery path, and simultaneous campaign-reward/summon cross-tab race remain open.
+
+
+### Follow-up verification — EGO, replay and storage failure (27 Dec 2026)
+
+**PASS / VERIFIED:** Playwright now covers the normal EGO player journey (affinity generation, payment, Corruzione, cinematic and return to planning), replaying an already-cleared encounter without duplicate rewards, and a victory where browser storage rejects the save write. The latter must display SAVE BLOCKED and grant no reward.
+
+CI run #52179939408 passed 106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test and 9 Playwright E2E scenarios. Remaining save/combat journey gaps are backup recovery from a corrupt primary save, forced/rolled Corrosion and overclock EGO paths, and a simultaneous campaign-reward/summon cross-tab transaction.
