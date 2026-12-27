@@ -4,6 +4,8 @@ on:
     branches: [main, preview/combat-pages]
     paths:
       - "index.html"
+      - "gacha-mechanics.js"
+      - "gacha-mechanics.test.js"
       - "gacha-storage.js"
       - "gacha-storage.test.js"
       - "combat.html"
@@ -26,6 +28,8 @@ on:
   pull_request:
     paths:
       - "index.html"
+      - "gacha-mechanics.js"
+      - "gacha-mechanics.test.js"
       - "gacha-storage.js"
       - "gacha-storage.test.js"
       - "combat.html"
