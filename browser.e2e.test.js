@@ -95,14 +95,25 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     const mobileHud = await page.evaluate(() => {
       const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { bottom:r.bottom, height:r.height }; };
       const style = selector => { const c=getComputedStyle(document.querySelector(selector)); return {display:c.display,position:c.position,height:c.height,flex:c.flex,gridRows:c.gridTemplateRows}; };
-      return { viewportHeight:window.innerHeight, documentHeight:document.documentElement.scrollHeight, wrap:rect(".wrap"),stage:rect(".stage"),tactical:rect(".tactical-bar"),right:rect(".right"),dashboard:rect(".dashboard"),commandBox:rect(".dashboard-box"),commit:rect("#commitBtn"),
+      const buttons=[...document.querySelectorAll("#dashboard [data-actor-thread],#dashboard [data-slot]")];
+      return { viewportHeight:window.innerHeight, documentHeight:document.documentElement.scrollHeight, wrap:rect(".wrap"),stage:rect(".stage"),tactical:rect(".tactical-bar"),right:rect(".right"),dashboard:rect(".dashboard"),commandBox:rect(".dashboard-box"),commandColumns:rect(".command-columns"),defense:rect(".defense-actions"),commit:rect("#commitBtn"),partyDisplay:getComputedStyle(document.querySelector("#partyPanel")).display,logDisplay:getComputedStyle(document.querySelector("#logPanel")).display,
         styles:{wrap:style(".wrap"),stage:style(".stage"),tactical:style(".tactical-bar"),right:style(".right")},
-        threadButtons:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(node=>{const r=node.getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,fontSize:parseFloat(getComputedStyle(node.querySelector("b")).fontSize),visible:r.width>0&&r.height>=44};}) };
+        threadButtons:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(node=>{const r=node.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,fontSize:parseFloat(getComputedStyle(node.querySelector("b")).fontSize),hit:!!el&&node.contains(el),visible:r.width>0&&r.height>=44};}),
+        slotButtons:[...document.querySelectorAll("#dashboard [data-slot]")].map(node=>{const r=node.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,hit:!!el&&node.contains(el),visible:r.width>0&&r.height>=44};}),
+        actorRows:[...document.querySelectorAll("#dashboard .actor-row")].map(node=>{const r=node.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height}}) };
     });
     assert.ok(mobileHud.documentHeight <= mobileHud.viewportHeight + 1, "mobile HUD must not require document scrolling");
     assert.ok(mobileHud.commit.bottom <= mobileHud.viewportHeight + 1, "commit action must remain inside the first viewport: " + JSON.stringify(mobileHud));
     assert.ok(mobileHud.threadButtons.length > 0 && mobileHud.threadButtons.every(item=>item.visible&&item.bottom<=mobileHud.viewportHeight+1), "every THREAD button must be immediately visible: " + JSON.stringify(mobileHud));
-    assert.ok(mobileHud.threadButtons.every(item=>item.fontSize>=12), "THREAD labels must be at least 12px for mobile readability");
+    assert.ok(mobileHud.threadButtons.every(item=>item.fontSize>=12&&item.hit), "THREAD labels must remain readable and receive pointer input: "+JSON.stringify(mobileHud));
+    assert.ok(mobileHud.slotButtons.length>0&&mobileHud.slotButtons.every(item=>item.visible&&item.bottom<=mobileHud.viewportHeight+1&&item.hit), "every slot control must be visible and tappable: "+JSON.stringify(mobileHud));
+    assert.equal(mobileHud.partyDisplay,"none","roster panel must not occupy combat HUD space until opened");
+    assert.equal(mobileHud.logDisplay,"none","log panel must not occupy combat HUD space until opened");
+    assert.ok(mobileHud.actorRows.every((row,i,rows)=>i===0||rows[i-1].bottom<=row.top+1),"ally command rows must not overlap");
+    await page.setViewportSize({ width: 390, height: 667 });
+    const shortHud = await page.evaluate(() => ({height:window.innerHeight,scroll:document.documentElement.scrollHeight,threads:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}}),commit:(()=>{const r=document.querySelector("#commitBtn").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}})()}));
+    assert.ok(shortHud.scroll<=shortHud.height+1&&shortHud.threads.every(x=>x.height>=44&&x.bottom<=shortHud.height+1)&&shortHud.commit.bottom<=shortHud.height+1,"three-character HUD must fit a shorter 390x667 viewport: "+JSON.stringify(shortHud));
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.setViewportSize({ width: 1280, height: 800 });
     const desktopGeometry = await page.evaluate(() => {
       const rect = selector => {
@@ -187,7 +198,14 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
     for (let turn = 0; turn < 8; turn += 1) {
       if (await page.locator("#encounterResult").isVisible()) break;
       for (const [unitId, threadId] of [["luna", "l1"], ["sol", "s1"], ["pippin", "p2"]]) {
-        await page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadId + '"]').click();
+        const thread = page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadId + '"]');
+        const hit = await thread.evaluate(el => {
+          const r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, top=document.elementFromPoint(x,y);
+          const box=selector=>{const n=document.querySelector(selector);if(!n)return null;const b=n.getBoundingClientRect();return {top:b.top,bottom:b.bottom,height:b.height};};
+          return {button:{top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height},hit:top?.outerHTML?.slice(0,180),isTarget:top===el||el.contains(top),scrollY:window.scrollY,viewport:window.innerHeight,deck:box(".dashboard-box"),dashboard:box(".dashboard"),defense:box(".defense-actions"),footer:box(".command-footer")};
+        });
+        assert.ok(hit.isTarget, "THREAD tap target is covered: " + JSON.stringify(hit));
+        await thread.click();
         await page.locator('#enemyField [data-unit="drone"]').click();
       }
       assert.equal(await page.locator("#commitBtn").isEnabled(), true);
@@ -197,13 +215,17 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
           const started=Date.now();
           const check=()=>{
             const view=document.querySelector("#clashView"),left=document.querySelector("#clashLeftPortrait"),right=document.querySelector("#clashRightPortrait");
-            if(view?.classList.contains("open")&&left?.querySelector("svg")&&right?.querySelector("svg")){
-              resolve({open:true,leftVisible:left.getBoundingClientRect().width>0,rightVisible:right.getBoundingClientRect().width>0,leftActive:left.classList.contains("active"),rightActive:right.classList.contains("active")});return;
+            const message=document.querySelector("#clashMessage")?.textContent??"";
+            const leftPower=document.querySelector("#clashLeftPower")?.textContent??"—";
+            const rightPower=document.querySelector("#clashRightPower")?.textContent??"—";
+            if(view?.classList.contains("open")&&left?.querySelector("svg")&&right?.querySelector("svg")&&message.startsWith("Exchange 1 /")&&leftPower!=="—"&&rightPower!=="—"){
+              resolve({open:true,leftVisible:left.getBoundingClientRect().width>0,rightVisible:right.getBoundingClientRect().width>0,leftActive:left.classList.contains("active"),rightActive:right.classList.contains("active"),resultsVisible:true});return;
             }
             if(Date.now()-started>10000){resolve({open:false});return;}requestAnimationFrame(check);
           };check();
         }));
-        assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true},"both combatants must be visible and animated while clash results are displayed");
+        assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true,resultsVisible:true},"both combatants must be visible and animated while clash results are displayed");
+        await page.waitForFunction(() => { const message=document.querySelector("#clashMessage")?.textContent??""; return !message.startsWith("Exchange "); });
       }
       const expectedTurn = String(turn + 2).padStart(2, "0");
       await page.waitForFunction(expected => {
