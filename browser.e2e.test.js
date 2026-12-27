@@ -156,11 +156,16 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
 
     await page.locator("#retryEncounterBtn").click();
     await page.waitForURL(url => url.searchParams.get("encounter") === "echoes-in-static");
-    await page.waitForFunction(() => {
-      return document.querySelector("#encounterTitle")?.textContent?.includes("ECHOES IN STATIC") &&
-        document.querySelectorAll('#enemyField [data-unit]').length === 2;
-    }, null, { timeout: 15000 });
-    assert.equal(await page.locator('#enemyField [data-unit]').count(), 2);
+    await page.waitForFunction(() =>
+      document.querySelector("#encounterTitle")?.textContent?.includes("ECHOES IN STATIC"),
+      null, { timeout: 15000 }
+    );
+    const stageTwoState = await page.evaluate(() => ({
+      search: location.search,
+      title: document.querySelector("#encounterTitle")?.textContent ?? "",
+      enemies: [...document.querySelectorAll('#enemyField [data-unit]')].map(node => node.getAttribute("data-unit"))
+    }));
+    assert.deepEqual(stageTwoState.enemies, ["drone", "wisp"], JSON.stringify(stageTwoState));
   } finally {
     await browser?.close();
     if (server.exitCode === null) server.kill("SIGTERM");
