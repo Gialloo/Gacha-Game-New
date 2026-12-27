@@ -17,6 +17,8 @@ const sequence = (...values) => {
 };
 
 test("published summon thresholds preserve the 1.2% / 7.8% / 91% distribution", () => {
+  assert.equal(SUMMON_RULES.costPerSummon, 160);
+  assert.equal(SUMMON_RULES.tenSummonCount, 10);
   assert.equal(SUMMON_RULES.legendaryChance, 0.012);
   assert.equal(SUMMON_RULES.epicCumulativeChance - SUMMON_RULES.legendaryChance, 0.078);
   assert.equal(1 - SUMMON_RULES.epicCumulativeChance, 0.91);
