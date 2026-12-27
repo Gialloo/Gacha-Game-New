@@ -173,7 +173,7 @@ export function mountBattleRenderer(){
    g.rotation.x=reducedMotion?0:p==="guard"?-.12:0;g.userData.core.material.emissiveIntensity=reducedMotion?2:2+Math.sin(phase*1.7)*.8;g.userData.halo.rotation.z=reducedMotion?0:t*.22;
   }
   motionBlur.uniforms.damp.value=activeMotion&&!reducedMotion?0.84:0.0;
-  haze.children.forEach((p,i)=>{if(!reducedMotion)p.position.x+=Math.sin(t*.16+i)*.0018;p.material.opacity=reducedMotion?.04:.035+Math.sin(t*.5+i)*.02;});
+  haze.children.forEach((p,i)=>{if(!reducedMotion)p.position.x+=Math.sin(t*.16+i)*.0018;p.material.opacity=reducedMotion ? 0.04 : 0.035+Math.sin(t*.5+i)*.02;});
   composer.render();
  }
  const atmosphere=scene.children.find(o=>o.material?.fragmentShader?.includes("float horizon"));if(atmosphere)atmosphere.renderOrder=-100;
