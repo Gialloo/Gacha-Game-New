@@ -679,11 +679,13 @@ function renderSkills(){
 function renderTargets(){
  const choices=enemies.filter(unit=>unit.hp>0).flatMap(unit=>{
   const actions=enemyPlan.filter(action=>action.unitId===unit.id&&!action.resolved);
-  const unitChoice={id:"unit:"+unit.id,label:"TARGET UNIT · "+unit.name+" · UNOPPOSED"};
+  const unitChoice={id:"unit:"+unit.id,label:(actions.length?"FOCUS · "+unit.name+" · UNOPPOSED":unit.name+" · NO ACTIVE THREAD · UNOPPOSED")};
   const intentChoices=actions.map(action=>({id:action.slotId,label:"CLASH · "+unit.name+" · "+action.thread.name+" · SPD "+action.speed}));
-  return [unitChoice,...intentChoices];
+  // Keep the natural Limbus-like default: intercept a declared intent first.
+  // Direct FOCUS remains available as a separate choice for multi-ally focus fire.
+  return [...intentChoices,unitChoice];
  });
- $("targetList").innerHTML=choices.map(choice=>{const clash=!choice.id.startsWith("unit:");return '<button class="target '+(selectedTarget===choice.id?"selected ":"")+(clash?"clash-target":"focus-target")+'" data-target="'+choice.id+'"><span class="target-glyph" aria-hidden="true">'+(clash?"⚔":"◎")+'</span><span class="target-copy"><b>'+(clash?"COLLISION":"FOCUS")+'</b><small>'+choice.label.replace(/^TARGET UNIT · |^CLASH · /,"")+'</small></span></button>'}).join("")||'<div class="empty-command">NO HOSTILE TARGETS</div>';
+ $("targetList").innerHTML=choices.map(choice=>{const clash=!choice.id.startsWith("unit:");return '<button class="target '+(selectedTarget===choice.id?"selected ":"")+(clash?"clash-target":"focus-target")+'" data-target="'+choice.id+'"><span class="target-glyph" aria-hidden="true">'+(clash?"⚔":"◎")+'</span><span class="target-copy"><b>'+(clash?"COLLISION":"FOCUS")+'</b><small>'+choice.label.replace(/^TARGET UNIT · |^CLASH · |^FOCUS · /,"")+'</small></span></button>'}).join("")||'<div class="empty-command">NO HOSTILE TARGETS</div>';
 }
 function renderResources(){
  $("resources").innerHTML=affinities.map(a=>'<span class="res">'+a+' '+resources[a]+'</span>').join("");
