@@ -92,3 +92,71 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     if (server.exitCode === null) server.kill("SIGTERM");
   }
 });
+
+test("campaign first victory persists reward and unlocks the next encounter", { timeout: 90000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
+    cwd: process.cwd(),
+    stdio: "ignore"
+  });
+  let browser;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    await page.addInitScript(() => {
+      localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
+        schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
+        owned: { luna: 1, sol: 1, pippin: 1 }, freeUsed: true, campaignClears: []
+      }));
+      localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna", "sol", "pippin"]));
+      Math.random = () => 0;
+      document.addEventListener("DOMContentLoaded", () => {
+        const observer = new MutationObserver(() => {
+          const view = document.querySelector("#clashView");
+          const message = document.querySelector("#clashMessage")?.textContent ?? "";
+          if (view?.classList.contains("open") &&
+              (message.includes(" wins COLLISION.") || message.includes("COLLISION stalemate."))) {
+            document.querySelector("#clashNext")?.click();
+          }
+        });
+        observer.observe(document.body, {
+          subtree: true, childList: true, characterData: true,
+          attributes: true, attributeFilter: ["class"]
+        });
+      }, { once: true });
+    });
+    await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+
+    for (let turn = 0; turn < 8; turn += 1) {
+      if (await page.locator("#encounterResult").isVisible()) break;
+      for (const [unitId, threadId] of [["luna", "l1"], ["sol", "s1"], ["pippin", "p2"]]) {
+        await page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadId + '"]').click();
+        await page.locator('#enemyField [data-unit="drone"]').click();
+      }
+      assert.equal(await page.locator("#commitBtn").isEnabled(), true);
+      await page.locator("#commitBtn").click();
+      const expectedTurn = String(turn + 2).padStart(2, "0");
+      await page.waitForFunction(expected => {
+        const result = document.querySelector("#encounterResult");
+        const label = document.querySelector("#turnLabel")?.textContent ?? "";
+        return (result && !result.hidden) || label.startsWith("TURN " + expected + " · PLANNING");
+      }, expectedTurn, { timeout: 20000 });
+    }
+
+    assert.equal(await page.locator("#encounterResult").isVisible(), true);
+    assert.equal((await page.locator("#encounterResultTitle").textContent()).trim(), "SIGNAL CONTAINED");
+    assert.match(await page.locator("#encounterReward").textContent(), /\+160 STAR SHARDS/);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
+    assert.equal(saved.gems, 3360);
+    assert.deepEqual(saved.campaignClears, ["null-signal"]);
+    assert.equal(await page.locator('#encounterSelect option[value="echoes-in-static"]').isDisabled(), false);
+
+    await page.locator("#retryEncounterBtn").click();
+    await page.waitForURL("**/combat.html?encounter=echoes-in-static");
+    assert.equal(await page.locator('#enemyField [data-unit]').count(), 2);
+  } finally {
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
+
