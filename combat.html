@@ -501,7 +501,9 @@ function render(){
  $("phaseCount").textContent="TURN "+String(turn).padStart(2,"0");
  $("phaseHint").textContent=phase==="PLANNING"?"Assign a THREAD to every available slot. Select a target, then commit.":"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
  renderField();renderDashboard();renderSkills();renderTargets();renderResources();renderForecast();
- $("commitBtn").disabled=!isPlanningPhase(phase)||plan.length<party.filter(u=>u.hp>0&&!u.panicked&&!u.corroded).length;
+ const requiredPartySlotIds=party.filter(u=>u.hp>0&&!u.panicked).flatMap(u=>u.slots.map(slot=>slot.id));
+ const plannedSlotIds=new Set(plan.map(action=>action.slotId));
+ $("commitBtn").disabled=!isPlanningPhase(phase)||plannedSlotIds.size!==requiredPartySlotIds.length||requiredPartySlotIds.some(id=>!plannedSlotIds.has(id));
  $("overclockBtn").disabled=!isPlanningPhase(phase)||!selectedSlot||!selectedThread?.ego;
  if(selectedThread?.ego){const overCost=Object.fromEntries(Object.entries(selectedThread.cost??{}).map(([a,n])=>[a,Math.ceil(n*1.5)]));$("overclockBtn").textContent=overclockSelected?(canPayEgoCost(resources,overCost)?"Stable Overclock · ON":"Unstable Overclock · ON"):(canPayEgoCost(resources,overCost)?"Overclock · 1.5×":"Unstable Overclock · 1.5×");}else $("overclockBtn").textContent="Overclock EGO (1.5×)";
  $("guardBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("powerGuardBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("evadeBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("counterBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("clashCounterBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;
@@ -509,6 +511,7 @@ function render(){
  $("resetBtn").disabled=!isPlanningPhase(phase);
 }
 function chooseSlot(id){
+ if(!isPlanningPhase(phase))return;
  const unit=party.find(u=>u.slots.some(s=>s.id===id))||party.find(u=>u.id===id.split("-slot-")[0]);
  if(!unit||unit.hp<=0||unit.panicked||unit.corroded)return;
  const slot=unit.slots.find(s=>s.id===id)||unit.slots[0];
@@ -516,6 +519,7 @@ function chooseSlot(id){
  render();
 }
 function chooseThread(id){
+ if(!isPlanningPhase(phase)||!selectedSlot)return;
  const u=unitById(selectedSlot.unitId),thread=u.threads.find(t=>t.id===id);
  if(!thread)return;
  if(thread.ego&&!canPayEgoCost(resources,thread.cost)){log("<b>EGO unavailable:</b> insufficient resources or Corruzione.");return}
@@ -523,7 +527,7 @@ function chooseThread(id){
  if(selectedTarget)assignThread();
 }
 function assignThread(){
- if(!selectedSlot||!selectedThread||!selectedTarget)return;
+ if(!isPlanningPhase(phase)||!selectedSlot||!selectedThread||!selectedTarget)return;
  const targetAction=enemyPlan.find(a=>a.slotId===selectedTarget&&!a.resolved);
  if(!targetAction)return;
  const target=unitById(targetAction.unitId);
@@ -583,7 +587,7 @@ function beginTurn(){
  render();
 }
 function defenseAction(type="GUARD"){
- if(!selectedSlot)return;
+ if(!isPlanningPhase(phase)||!selectedSlot)return;
  const u=unitById(selectedSlot.unitId);
  const s=u.slots.find(s=>s.id===selectedSlot.slotId);
  const idx=plan.findIndex(a=>a.slotId===s.id);if(idx>=0)plan.splice(idx,1);
@@ -866,13 +870,12 @@ function finishEncounter(victory){
 }
 async function commitTurn(){
  if(!isPlanningPhase(phase))return;
- // Fill unassigned slots with the first THREAD and the least-targeted available enemy slot.
- for(const u of alive(party).filter(u=>!u.panicked&&!u.corroded))for(const s of u.slots){
-  if(!plan.some(a=>a.slotId===s.id)){
-   const t=u.threads[0],target=chooseGeneralTarget(enemies,plan);
-   const targetAction=enemyPlan.find(a=>a.unitId===target?.id&&!a.resolved);
-   if(target)plan.push({unitId:u.id,slotId:s.id,slotIndex:s.index,speed:u.speed+(s.speedModifier??0),thread:t,targetId:target.id,targetSlotId:targetAction?.slotId??null,targetName:target.name,resolved:false});
-  }
+ const expectedSlotIds=party.filter(u=>u.hp>0&&!u.panicked).flatMap(u=>u.slots.map(slot=>slot.id));
+ const plannedSlots=new Set(plan.map(action=>action.slotId));
+ if(plan.length!==expectedSlotIds.length||plannedSlots.size!==expectedSlotIds.length||expectedSlotIds.some(id=>!plannedSlots.has(id))){
+  log("Assign a THREAD or defense to every available slot before committing.");
+  render();
+  return;
  }
  phase="RESOLVING";render();
  const order=[...plan,...enemyPlan.map(a=>Object.assign(a,{isEnemy:true}))]
