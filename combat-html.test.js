@@ -43,15 +43,16 @@ test("combat HUD keeps every required interaction hook unique", () => {
   ]) assert.ok(ids.includes(id), "missing combat HUD hook: " + id);
 });
 
-test("mobile landscape HUD keeps readable controls inside explicit layout rows", () => {
-  const mobile = html.slice(html.indexOf("@media(orientation:portrait) and (max-width:700px){"));
-  assert.ok(mobile.includes("grid-template-rows:minmax(0,1.12fr) auto minmax(0,.95fr)"), "mobile viewport must allocate stage, tactical bar, and command deck rows");
-  assert.ok(mobile.includes(".party-box .party-controls{display:flex"), "party deployment must remain available in the rotated portrait-phone layout");
-  assert.ok(mobile.includes(".party-box .party-controls button{width:100%;min-height:24px"), "party deployment button must remain touch-accessible in the narrow mobile roster panel");
-  assert.ok(mobile.includes(".defense-actions .btn{flex:0 0 auto"), "defense controls must remain usable in a horizontal scroll row");
-  assert.ok(mobile.includes(".actor-thread b{font-size:6px"), "THREAD labels must not collapse to unreadable microtext");
-  assert.ok(mobile.includes(".fighter-name{font-size:7px"), "fighter names must remain legible on phone landscape");
-  assert.ok(!mobile.includes("font-size:3px"), "mobile layout must not use 3px text");
+test("mobile portrait keeps the battlefield and command controls in a stable responsive layout", () => {
+  const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
+  assert.ok(style.includes("@media(max-width:680px)"), "narrow screens must have a dedicated responsive layout");
+  assert.ok(style.includes(".side{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))"), "mobile teams must stack inside their own left/right battlefield lanes");
+  assert.ok(style.includes(".right{grid-template-columns:100px minmax(0,1fr);grid-template-areas:\"party dashboard\" \"log log\""), "party, command deck, and combat log must retain distinct mobile areas");
+  assert.ok(style.includes(".defense-actions{flex-wrap:nowrap;overflow-x:auto"), "defense controls must remain reachable without compressing");
+  assert.ok(style.includes(".actor-thread b{font-size:6px"), "THREAD labels must remain readable");
+  assert.ok(style.includes(".fighter-name{font-size:7px"), "fighter names must remain readable");
+  assert.ok(!style.includes("rotate(90deg)"), "portrait layout must never rotate the entire page");
+  assert.ok(!style.includes("position:fixed;inset:0 auto auto 0;width:100vh"), "mobile layout must not fake a landscape viewport");
 });
 
 test("campaign combat UI exposes encounter selection and a persistent first-clear result", () => {
@@ -81,10 +82,14 @@ test("assembled Gacha entry point opens the isolated campaign preview", () => {
   assert.ok(previewWorkflow.includes('s|href="./combat.html"|href="./preview/combat.html"|'), "Gacha campaign CTA must open the deployed preview, not the legacy main combat page");
 });
 
-test("combat presentation is landscape-first with per-unit THREAD placement", () => {
-  assert.ok(html.includes("@media(orientation:portrait) and (max-width:700px)"), "portrait phones must rotate into landscape combat");
-  assert.ok(html.includes("transform:rotate(90deg) translateY(-100%)"), "portrait layout must use a horizontal battle viewport");
-  assert.ok(html.includes(".actor-threads{display:grid"), "each ally must own a visible THREAD row");
+test("combat uses the approved DarkTales left-allies, right-enemies battlefield placement", () => {
+  const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
+  assert.ok(style.includes(".arena{") && style.includes("grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr)"), "battlefield must reserve a clear central lane between both teams");
+  assert.ok(html.indexOf('id="allyField"') < html.indexOf('id="arena-mid"') || html.includes('<div class="side" id="allyField"></div>'), "allies must occupy the left battlefield lane");
+  assert.ok(html.includes('<div class="side" id="enemyField"></div>'), "enemies must occupy the right battlefield lane");
+  assert.ok(style.includes("@media(max-width:680px)"), "the same left/right formation must adapt on narrow screens");
+  assert.ok(!style.includes("rotate(90deg)"), "the page must not be rotated to simulate landscape");
+  assert.ok(style.includes(".actor-threads{display:grid"), "each ally must own a visible THREAD row");
   assert.ok(html.includes('data-actor-thread="'), "THREAD cards must be attached to their unit");
   assert.ok(html.includes('$("enemyField").addEventListener("click"'), "enemy models must be direct target selectors");
   assert.ok(html.includes('targeted?"targeted ":""'), "selected enemy must receive a visible target state");
