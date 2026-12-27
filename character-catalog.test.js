@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CHARACTER_CATALOG, getCharacterDefinition, validateCharacterCatalog } from "./character-catalog.js";
-import { createUnitState, resolveOneSidedAttack, normalizeThread, useEgo, rollEgoCorrosion } from "./combat-engine.js";
+import { createUnitState, resolveOneSidedAttack, normalizeThread, useEgo, rollEgoCorrosion, resolveGuard, resolveEvade, resolveCollision, calculateLevelPower } from "./combat-engine.js";
 
 test("the playable catalog covers all ten existing summon IDs", () => {
   assert.deepEqual(CHARACTER_CATALOG.map(c => c.id), [
@@ -57,6 +57,40 @@ test("specialist roles use combat mechanics already supported by the engine", ()
   assert.equal(nix.threads[1].defense, "EVADE");
   assert.equal(kip.threads[2].bits[0].excision, true);
   assert.ok(getCharacterDefinition("orin").threads[0].offenseLevel > 0);
+});
+
+
+test("Pippin Guard and Nix Evade THREADs resolve through existing defense rules", () => {
+  const pippin = createUnitState({ ...getCharacterDefinition("pippin") });
+  const guard = resolveGuard(pippin, pippin.threads[0], () => 0);
+  assert.equal(guard.type, "GUARD");
+  assert.ok(guard.shieldGained > 0);
+
+  const nix = createUnitState({ ...getCharacterDefinition("nix") });
+  const evade = resolveEvade(nix, nix.threads[1], 5, () => 0);
+  assert.equal(evade.type, "EVADE");
+  assert.equal(evade.success, true);
+});
+
+test("Kip Excision BIT can remove an opposing Unbreakable BIT", () => {
+  const kip = createUnitState({ ...getCharacterDefinition("kip") });
+  const target = createUnitState({
+    id: "test-target", name: "TEST TARGET", hp: 100, offense: 1, defense: 1, corruzione: 50,
+    threads: [{ id: "unbreakable", name: "Unbreakable", basePower: 1, bits: [{ coinPower: 1, unbreakable: true }] }]
+  });
+  const result = resolveCollision({
+    attacker: kip, defender: target, attackerThread: kip.threads[2],
+    defenderThread: target.threads[0], random: () => 0
+  });
+  assert.equal(result.winner, "ATTACKER");
+  assert.equal(result.exchanges[0].cracked.type, "EXCISED");
+  assert.equal(result.exchanges[0].defenderBitsRemaining, 0);
+});
+
+test("Orin's tempo THREAD contributes its declared offense-level advantage", () => {
+  const orin = createUnitState({ ...getCharacterDefinition("orin") });
+  const target = createUnitState({ id: "target", hp: 100, offense: 10, defense: 10 });
+  assert.ok(calculateLevelPower(orin, target, orin.threads[0]) > calculateLevelPower(orin, target, orin.threads[1]));
 });
 
 test("all character and THREAD identifiers are unique", () => {
