@@ -46,6 +46,7 @@ jobs:
           cp preview-source/combat-engine.js site/preview/combat-engine.js
           cp preview-source/character-catalog.js site/preview/character-catalog.js
           cp preview-source/party-storage.js site/preview/party-storage.js
+          cp preview-source/combat-renderer.js site/preview/combat-renderer.js
           sed -i 's|./index.html|../index.html|g' site/preview/combat.html
           test -s site/preview/combat.html
           test -s site/preview/combat-engine.js
