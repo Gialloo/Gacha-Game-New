@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  bitOneChance, isPlanningPhase, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
+  bitOneChance, isPlanningPhase, isActionPlanComplete, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
   addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion, calculateCoinDamage, resistanceModifier, calculateLevelPower, payEgoCostUnstable
 } from "./combat-engine.js";
@@ -412,4 +412,27 @@ test("combat page exposes the Overclock selection control and stable/unstable pa
   assert.match(html,/unstableOverclock/);
   assert.match(html,/payEgoCostUnstable/);
   assert.match(html,/targetMode:stable\?"CONTROLLED":"INDISCRIMINATE"/);
+});
+
+test("complete planning ignores forced actions from Corroded actors", () => {
+  const required = ["luna-slot-1", "sol-slot-1"];
+  const actions = [
+    { slotId: "luna-slot-1", thread: { id: "l1" } },
+    { slotId: "sol-slot-1", thread: { id: "s1" } },
+    { slotId: "vesper-slot-1", forced: true, thread: { id: "v-corrosion" } }
+  ];
+  assert.equal(isActionPlanComplete(required, actions), true);
+});
+
+test("plan validation rejects missing or duplicate required slot actions", () => {
+  assert.equal(isActionPlanComplete(["luna-slot-1", "sol-slot-1"], [
+    { slotId: "luna-slot-1" }, { slotId: "vesper-slot-1", forced: true }
+  ]), false);
+  assert.equal(isActionPlanComplete(["luna-slot-1"], [
+    { slotId: "luna-slot-1" }, { slotId: "luna-slot-1" }
+  ]), false);
+});
+
+test("a turn with only forced Corruzione actions is complete", () => {
+  assert.equal(isActionPlanComplete([], [{ slotId: "vesper-slot-1", forced: true }]), true);
 });
