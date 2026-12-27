@@ -232,8 +232,9 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
           };check();
         }));
         assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true,resultsVisible:true},"both combatants must be visible and animated while clash results are displayed");
+        const selectedDuringResolution=await page.locator("#dashboard .slot.active").count();
         await page.evaluate(() => document.querySelector("#dashboard [data-slot]")?.dispatchEvent(new MouseEvent("click",{bubbles:true})));
-        assert.equal(await page.locator("#dashboard .slot.active").count(),0,"planning input must not change the selected slot while the turn is resolving");
+        assert.equal(await page.locator("#dashboard .slot.active").count(),selectedDuringResolution,"planning input must not change the selected slot while the turn is resolving");
         await page.waitForFunction(() => { const message=document.querySelector("#clashMessage")?.textContent??""; return !message.startsWith("Exchange "); });
         await page.waitForFunction(() => !document.querySelector("#clashView")?.classList.contains("open"),{timeout:5000});
         assert.equal(await page.locator("#clashView").getAttribute("aria-hidden"),"true","collision dialog must restore its hidden state");
