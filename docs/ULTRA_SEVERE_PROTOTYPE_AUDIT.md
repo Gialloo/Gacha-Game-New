@@ -15,12 +15,12 @@ This addendum updates the historical audit below after the preview fixes merged 
 | P1.15 Reduced-motion delays | **IMPROVED** | PR #38 merged; combat timing and procedural motion respect reduced-motion preference. Device testing remains. |
 | P1.17 E2E timing shortcuts | **IMPROVED** | PR #38 removed global timeout compression and auto-clicking of Continue. WebGL is still disabled in campaign E2E, so renderer validation remains separate. |
 
-## Newly corrected / awaiting integration
+## Newly corrected / merged
 
-- Save normalization now preserves unknown top-level fields, and writes are read back and verified. Silent storage failures return an error and attempt to restore the previous primary.
-- Excision now requires an intact, uncracked BIT to destroy Unbreakable.
-- Summon rules are being extracted into a deterministic, injectable module with automated tests for published rates, pity and duplicate conversion.
-- These save/gacha/Excision changes are under review in PR #44; do not mark them complete until its CI passes and it is merged.
+- Save normalization preserves unknown top-level fields; writes are read back and verified. Silent storage failures return an error and attempt to restore the previous primary.
+- Excision requires an intact, uncracked BIT to destroy Unbreakable.
+- Summon rules are extracted into a deterministic, injectable module with automated tests for published rates, pity and duplicate conversion.
+- PR #44 merged into `preview/combat-pages` as `ae42a2d`. Its full pre-merge CI passed; the post-merge verification is running. The isolated Pages deployment #33 completed successfully.
 
 ## Still open
 
