@@ -674,7 +674,8 @@ function assignDraggedThread(unitId,slotId,threadId,targetId){
  if(!unit||!slot||!thread||!isUnitCommandable(unit))return false;
  selectedSlot={unitId:unit.id,slotId:slot.id};selectedThread=thread;selectedTarget=targetId;overclockSelected=false;
  assignThread();
- selectedSlot=null;render();
+ const nextSlot=unit.slots.find(s=>!plan.some(a=>a.slotId===s.id));
+ selectedSlot={unitId:unit.id,slotId:(nextSlot??slot).id};render();
  return true;
 }
 function assignThread(){
