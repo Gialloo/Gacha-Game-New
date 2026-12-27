@@ -151,6 +151,9 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
       return title===name&&target&&target!=="—";
     },threadName);
     assert.equal((await page.locator("#forecastTitle").textContent()).trim(),threadName);
+    const enemyThreadName=(await enemyIntent.locator("b").textContent()).trim();
+    assert.ok((await page.locator("#forecastDetails").textContent()).includes(enemyThreadName),"the dragged THREAD must target the exact declared enemy action, not merely its owner");
+    assert.ok((await page.locator("#dashboard .slot small").first().textContent()).includes("NULL DRONE"),"the assigned ally slot must visibly record its target");
     assert.equal(await page.locator("#commitBtn").isEnabled(), true);
     assert.equal(await page.locator("#dashboard .slot").count(), 1);
     const landscapeIntent=await page.locator("#enemyField .intent-drop").first().boundingBox();
