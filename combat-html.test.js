@@ -203,6 +203,7 @@ test("combat planning inputs are inert during turn resolution", () => {
 test("every living enemy offers a unit target plus optional intent COLLISION targets", () => {
   assert.ok(html.includes('FOCUS · "+unit.name+" · UNOPPOSED'), "every living enemy must be targetable without selecting an intent");
   assert.ok(html.includes('const intentChoices=actions.map(action=>({id:action.slotId,label:"CLASH · "+unit.name'), "enemy intents must remain separately selectable for COLLISION");
+  assert.ok(html.includes("return [...intentChoices,unitChoice]"), "declared enemy intents remain the default before optional direct FOCUS");
   assert.ok(html.includes('selectedTarget.startsWith("unit:")'), "unit-only target IDs must resolve without an enemy action slot");
   assert.ok(html.includes('targetSlotId=targetAction?.slotId??null'), "unopposed attacks must not invent an opposing slot");
   assert.ok(html.includes('selectedTarget="unit:"+unit.id'), "selecting an enemy portrait must target its unit, not lock the first intent");
