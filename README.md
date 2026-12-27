@@ -41,15 +41,19 @@ Character identities and authored kits are original Astral Atelier content. Pack
 
 ## Validation status
 
-- Automated unit/contract tests pass, including campaign unlock order, first-clear rewards, repeat-clear idempotency, and save migration.
-- A Playwright Chromium smoke test passes at a 390×844 portrait-mobile viewport for summon → ownership → party deployment → reload persistence → THREAD selection → enemy targeting/planning.
-- A Playwright Chromium campaign test passes: it completes the first encounter, verifies the +160 Star Shards first-clear reward and persisted clear record, and continues into the unlocked second encounter.
-- The Pages preview deploy completed successfully after the protected Gacha entry point and campaign verification were integrated.
-- Browser automation is not physical iPhone/Safari validation or device-performance QA.
+- The latest verified code CI run (#52124234212, commit `72a695f`) passed **106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test, and 5 Playwright E2E scenarios**.
+- The mobile browser journey covers summon → ownership → party deployment → reload persistence → THREAD selection → enemy-intent targeting, including portrait/landscape viewport checks and keyboard selection.
+- Campaign E2E covers first victory, the +160 Star Shards first-clear reward, persisted clear state, and unlocking/entering encounter two.
+- A separate deterministic defeat E2E proves defeat grants no reward and does not unlock the next encounter; a locked encounter URL falls back to the first unlocked stage.
+- Additional E2E checks cover two-tab summon-state preservation and targetability of a panicked enemy without a turn softlock.
+- The latest Pages preview deployment (#52171660422) completed successfully.
+- Browser automation is not physical iPhone/Safari validation or device-performance QA; the campaign E2E deliberately disables WebGL, so it does not certify the desktop 3D renderer.
 
 ## Remaining release gaps
 
+- Full campaign completion E2E: current browser journey verifies the first victory and enters encounter two, but does not yet clear all three encounters in one persisted run.
+- End-to-end EGO use across a complete encounter, including resource generation, payment, Corruzione and forced/rolled Corrosion. EGO domain rules have unit coverage.
 - Full encounter balance and campaign content beyond the three-encounter vertical slice.
 - MEMORY and Tremor are not implemented.
 - Several roster roles still need distinct, mechanically proven payoffs; Luna, Vesper, and Bloom are the clearest gaps.
-- Full defeat-path and long-session QA, physical mobile QA, accessibility review, and production art/audio remain outstanding.
+- Physical mobile QA, assistive-technology review, renderer profiling, and production art/audio remain outstanding.
