@@ -1,0 +1,84 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "playwright";
+
+const PORT = 4173;
+const BASE_URL = "http://127.0.0.1:" + PORT;
+
+async function waitForServer(server) {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    if (server.exitCode !== null) throw new Error("Local test server exited before becoming ready.");
+    try {
+      const response = await fetch(BASE_URL);
+      if (response.ok) return;
+    } catch {
+      // The server is still starting.
+    }
+    await delay(100);
+  }
+  throw new Error("Local test server did not become ready.");
+}
+
+test("mobile portrait browser: summon, deploy a party, and plan a THREAD target", { timeout: 90000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
+    cwd: process.cwd(),
+    stdio: "ignore"
+  });
+  let browser;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    // First roll guarantees Rare; the second chooses Kip (index 2 of 5 Rare entries).
+    await page.addInitScript(() => {
+      let calls = 0;
+      Math.random = () => calls++ === 0 ? 0.999 : 0.4;
+    });
+    await page.goto(BASE_URL, { waitUntil: "networkidle" });
+    await page.locator("#freeBtn").click();
+    await page.waitForFunction(() => {
+      const save = JSON.parse(localStorage.getItem("astral-atelier-save-v1") || "{}");
+      return Number(save.owned?.kip || 0) === 1;
+    });
+    assert.equal(await page.locator("#ownedCount").textContent(), "1");
+
+    await page.locator('a[href="./combat.html"]').click();
+    await page.waitForURL("**/combat.html");
+    const kipChoice = page.locator('#partyRoster [data-party-id="kip"]');
+    await kipChoice.waitFor({ state: "visible" });
+    assert.equal(await kipChoice.isChecked(), true);
+    assert.equal(await page.locator("#applyPartyBtn").isEnabled(), true);
+    assert.equal(await page.locator("#applyPartyBtn").isVisible(), true, "portrait-rotated layout must expose party deployment");
+
+    await page.locator("#applyPartyBtn").click();
+    await page.waitForFunction(() => {
+      return JSON.stringify(JSON.parse(localStorage.getItem("astral-atelier-party-v1") || "[]")) === JSON.stringify(["kip"]);
+    });
+    // The app may reload immediately after saving; an explicit reload also verifies persistence
+    // without making the test depend on catching the exact navigation event.
+    await page.reload({ waitUntil: "load" });
+    assert.equal(await page.locator('#allyField [data-unit="kip"]').count(), 1);
+    assert.equal(await page.locator("#dashboard [data-slot]").count(), 1);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-party-v1") || "[]")), ["kip"]);
+
+    await page.locator("#dashboard [data-slot]").first().click();
+    const thread = page.locator("#dashboard [data-actor-thread]").first();
+    const threadName = (await thread.locator("b").textContent()).trim();
+    await thread.click();
+    assert.equal((await page.locator("#forecastTitle").textContent()).trim(), threadName);
+
+    await page.locator("#enemyField [data-unit]").first().click();
+    await page.waitForFunction(() => {
+      const title = document.querySelector("#forecastTitle")?.textContent?.trim();
+      const target = document.querySelector("#forecastTarget")?.textContent?.trim();
+      return Boolean(title && title !== "SELECT A THREAD" && target && target !== "—");
+    });
+    assert.equal(await page.locator("#commitBtn").isEnabled(), true);
+    assert.equal(await page.locator("#dashboard .slot").count(), 1);
+  } finally {
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
