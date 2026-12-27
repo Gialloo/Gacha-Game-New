@@ -217,6 +217,20 @@ test("revisiting an ally slot restores its assigned THREAD and target", () => {
   assert.ok(html.includes('class="assigned-mark"'), "assigned THREAD cards must show their saved state");
 });
 
+test("unfinished THREAD and target selections persist independently per ally slot", () => {
+  const chooseSlot=html.slice(html.indexOf("function chooseSlot(id)"),html.indexOf("function chooseThread(id)"));
+  assert.ok(html.includes("const slotDrafts=new Map()"), "planning drafts must be stored per slot");
+  assert.ok(html.includes("function saveCurrentDraft()"), "current unfinished selection must be saved before switching");
+  assert.ok(chooseSlot.includes("saveCurrentDraft();"), "switching slots must save the previous slot draft");
+  assert.ok(chooseSlot.includes("draft=slotDrafts.get(slot.id)"), "switching back must restore that slot's draft");
+  assert.ok(chooseSlot.includes("selectedThread=committed?.thread??draft?.thread??null"), "uncommitted THREAD selection must be restored");
+  assert.ok(chooseSlot.includes("(draft?.target??null)"), "uncommitted target selection must be restored");
+  assert.ok(html.includes('slotDrafts.delete(slot.id)'), "completed assignments must clear the temporary draft");
+  assert.ok(html.includes("slotDrafts.clear()"), "reset and new turns must clear stale drafts");
+  assert.ok(html.includes(".slot.drafted{"), "unfinished slot choices must be visibly distinguished");
+  assert.ok(html.includes(".actor-thread.has-draft{"), "pending THREAD choices must be visibly distinguished");
+});
+
 test("multiple ally slots can independently target the same enemy unit", () => {
   assert.ok(html.includes('const unitChoice={id:"unit:"+unit.id'), "unit-level target must be available even when enemy intents exist");
   assert.ok(html.includes('return [unitChoice,...intentChoices]'), "unit target and intent clashes must coexist in target selection");
