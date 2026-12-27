@@ -1,7 +1,7 @@
 # Ultra-severe prototype audit — Gacha-Game-New
 
 **Date:** 27 December 2026  
-**Baseline:** `preview/combat-pages` at `17226c8714d851cf5d05ca3aa63b8a53e4453996`  
+**Baseline:** `preview/combat-pages` after HUD and summon-copy fixes (`fbda6836` + `e6c823fa`)  
 **Scope:** summon loop, persistence, roster, combat rules, campaign, mobile HUD, COLLISION, renderer, accessibility, CI and release readiness.
 
 The benchmark is the *quality discipline* of a premium turn-based gacha RPG such as Honkai: Star Rail: readable combat, distinct characters, meaningful team decisions, reliable feedback, strong production art/audio and robust device support. This does not mean copying its mechanics or identity.
@@ -34,11 +34,11 @@ A green unit-test suite is not proof of a good game. The latest mobile PR demons
 - **Evidence:** PR #31's three-character browser run failed at `#dashboard [data-actor-unit="luna"][data-actor-thread="l1"]`. Playwright reported that Guard, the command header and another THREAD card intercepted pointer input.
 - **Impact:** a control that is visible but cannot receive a tap is not usable. The one-character smoke test passed; the three-character campaign test exposed the failure.
 - **Required:** all ally rows, slots, four THREAD choices, target/interception selection and Commit must fit and receive pointer input at 390×844 and a shorter mobile viewport. Test hit targets, not only bounding boxes. Add 360px width and safe-area checks.
-- **Status:** **BLOCKER / FIX IN PROGRESS.** PR #31 is open; do not merge until browser tests pass. Its changes are not yet deployed.
+- **Status:** **BLOCKER / FIX IN PROGRESS.** PR #31 is merged into `preview/combat-pages`. The updated Playwright run passed, including three-character hit-target checks at 390×844 and 390×667. Physical iPhone Safari remains untested.
 
 ### P0.2 — Published preview and working branch are different builds
 
-- **Evidence:** PR #31 is open against `preview/combat-pages`; PR #33 is also open. The live preview is still built from the base branch until accepted changes are merged and deployed.
+- **Evidence:** PR #31 and PR #33 have been merged into `preview/combat-pages`. The Pages deployment is triggered from that branch; verify its final job and test the published URL before claiming the public preview is updated.
 - **Impact:** a fix visible in a PR branch is not necessarily present at the public URL.
 - **Required:** after every accepted PR, verify the Pages deployment run and test the exact published URL. Keep `main` isolated until deliberate release integration.
 - **Status:** **TEST REQUIRED.**
@@ -107,7 +107,7 @@ A green unit-test suite is not proof of a good game. The latest mobile PR demons
 - **Evidence:** the entry screen called the only pool “LIMITED · FEATURED” and said pity carried between banners, while there is no featured unit/rate-up or second banner.
 - **Impact:** even a prototype must not promise systems that do not exist.
 - **Required:** use truthful single-pool wording until featured banners exist.
-- **Status:** **FIX IN PR #33; NOT YET MERGED/DEPLOYED.**
+- **Status:** **FIXED IN PR #33 AND MERGED INTO PREVIEW.**
 
 ### P1.10 — Content volume is far below a complete game
 
@@ -204,7 +204,7 @@ A green unit-test suite is not proof of a good game. The latest mobile PR demons
 |---|---|---|
 | Core logic and storage are tested | 91 Node tests in current suite | **PARTIAL PASS** |
 | HTML/CSS contract is tested | 10 source/contract tests | **PARTIAL PASS** |
-| Full-party mobile HUD works | Three-character E2E failed on pointer interception | **FAIL / FIX IN PROGRESS** |
+| Full-party mobile HUD works | Updated Playwright checks all THREAD/slot hit targets at 390×844 and 390×667 | **PASS IN CHROMIUM; PHYSICAL DEVICE NOT TESTED** |
 | Clash portraits and BIT results can appear together | Source contract and browser assertion check simultaneous visible/active state | **PARTIAL; not visual proof** |
 | WebGL renderer works on mobile | Campaign E2E disables WebGL; no device profiling | **NOT TESTED** |
 | iPhone Safari works | No physical device run | **NOT TESTED** |
