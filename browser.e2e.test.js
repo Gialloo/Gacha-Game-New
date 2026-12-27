@@ -186,7 +186,14 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
     for (let turn = 0; turn < 8; turn += 1) {
       if (await page.locator("#encounterResult").isVisible()) break;
       for (const [unitId, threadId] of [["luna", "l1"], ["sol", "s1"], ["pippin", "p2"]]) {
-        await page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadId + '"]').click();
+        const thread = page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadId + '"]');
+        const hit = await thread.evaluate(el => {
+          const r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, top=document.elementFromPoint(x,y);
+          const box=selector=>{const n=document.querySelector(selector);if(!n)return null;const b=n.getBoundingClientRect();return {top:b.top,bottom:b.bottom,height:b.height};};
+          return {button:{top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height},hit:top?.outerHTML?.slice(0,180),isTarget:top===el||el.contains(top),scrollY:window.scrollY,viewport:window.innerHeight,deck:box(".dashboard-box"),dashboard:box(".dashboard"),defense:box(".defense-actions"),footer:box(".command-footer")};
+        });
+        assert.ok(hit.isTarget, "THREAD tap target is covered: " + JSON.stringify(hit));
+        await thread.click();
         await page.locator('#enemyField [data-unit="drone"]').click();
       }
       assert.equal(await page.locator("#commitBtn").isEnabled(), true);
