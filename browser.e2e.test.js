@@ -384,3 +384,44 @@ test("summons from two open tabs preserve the latest currency, pity, free-wish a
     if (server.exitCode === null) server.kill("SIGTERM");
   }
 });
+
+test("a panicked enemy remains targetable and does not softlock the player turn", { timeout: 90000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: process.cwd(), stdio: "ignore" });
+  let browser;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.route("**/combat.html", async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const panickedEnemy = source.replace("hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26", "hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:100,offense:27,defense:26");
+      assert.notEqual(panickedEnemy, source, "fixture must force the enemy into Panic");
+      await route.fulfill({ response, body: panickedEnemy });
+    });
+    await page.addInitScript(() => {
+      localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
+        schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
+        owned: { luna: 1 }, freeUsed: true, campaignClears: []
+      }));
+      localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna"]));
+      Math.random = () => 0.999;
+    });
+    await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    assert.match(await page.locator("#log").textContent(), /PANICS/);
+    assert.match(await page.locator("#targetList").textContent(), /NO ACTIVE THREAD · UNOPPOSED/);
+    await page.locator("#dashboard [data-slot]").first().click();
+    await page.locator("#dashboard [data-actor-thread]").first().click();
+    await page.locator("#targetList [data-target]").first().click();
+    assert.match(await page.locator("#forecastDetails").textContent(), /UNOPPOSED ATTACK/);
+    assert.equal(await page.locator("#commitBtn").isEnabled(), true);
+    await page.locator("#commitBtn").click();
+    await page.waitForFunction(() => document.querySelector("#turnLabel")?.textContent?.startsWith("TURN 02 · PLANNING") || !document.querySelector("#encounterResult")?.hidden, null, { timeout: 20000 });
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
