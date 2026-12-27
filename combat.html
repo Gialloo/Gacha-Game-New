@@ -653,10 +653,12 @@ function renderResources(){
 function renderForecast(){
  const action=selectedAction();
  const thread=selectedThread??action?.thread;
- const targetId=selectedTarget?unitById(enemyPlan.find(a=>a.slotId===selectedTarget)?.unitId)?.id:action?.targetId;
+ const targetAction=selectedTarget?enemyPlan.find(a=>a.slotId===selectedTarget):enemyPlan.find(a=>a.slotId===action?.targetSlotId);
+ const targetId=targetAction?.unitId??action?.targetId;
  const target=targetId?unitById(targetId):null;
+ const opponent=targetAction?.thread;
  $("forecastTitle").textContent=thread?.name??"SELECT A THREAD";
- $("forecastDetails").textContent=thread?(target?"TARGET LOCKED · "+target.name:"SELECT AN ENEMY SLOT TO COMPLETE TARGETING"):"Choose a unit slot to inspect its available attacks.";
+ $("forecastDetails").textContent=thread?(target?"VS "+target.name+" · "+(opponent?opponent.name+" / "+opponent.basePower+" POWER / "+opponent.bits.length+" BIT":"UNOPPOSED ATTACK"):"SELECT AN ENEMY SLOT TO COMPLETE TARGETING"):"Choose a unit slot to inspect its available attacks.";
  $("forecastPower").textContent=thread?thread.basePower:"—";
  $("forecastBits").textContent=thread?thread.bits.length:"—";
  $("forecastTarget").textContent=target?.name??"—";
