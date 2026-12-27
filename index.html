@@ -233,7 +233,7 @@
 
   <script type="module">
     import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
-    import { summonOne } from "./gacha-mechanics.js";
+    import { summonOne, SUMMON_RULES } from "./gacha-mechanics.js";
     (() => {
       const characters = [
         { id: "luna", name: "Luna", title: "Moonlit Wayfarer", rarity: "Legendary", emoji: "🦊" },
@@ -279,8 +279,8 @@
           .sort((a, b) => ["Legendary", "Epic", "Rare"].indexOf(a.character.rarity) - ["Legendary", "Epic", "Rare"].indexOf(b.character.rarity) || a.character.name.localeCompare(b.character.name))
           .map(({ character: c, count }) => `<div class="roster-entry"><div class="roster-icon">${c.emoji}</div><div class="roster-name">${c.name}<small>${c.title}</small></div><span class="dupe">${count > 1 ? `×${count}` : ""}</span></div>`).join("")
           : '<div class="empty-roster">Your next friend is out there ✦</div>';
-        $("singleBtn").disabled = state.gems < 160;
-        $("tenBtn").disabled = state.gems < 1600;
+        $("singleBtn").disabled = state.gems < SUMMON_RULES.costPerSummon;
+        $("tenBtn").disabled = state.gems < SUMMON_RULES.costPerSummon * SUMMON_RULES.tenSummonCount;
         $("freeBtn").disabled = state.freeUsed;
         $("freeBtn").innerHTML = state.freeUsed ? "Free wish <span>· Used</span>" : "Free wish <span>· Free</span>";
       };
@@ -304,7 +304,7 @@
           if (state.freeUsed) return;
           state.freeUsed = true;
         } else {
-          const cost = count * 160;
+          const cost = count * SUMMON_RULES.costPerSummon;
           if (state.gems < cost) {
             $("toast").textContent = "Not quite enough Star Shards for that summon.";
             return;
