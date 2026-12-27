@@ -265,9 +265,9 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  body{min-height:100dvh;height:auto}
  .top{position:sticky;top:0;z-index:30;height:calc(48px + env(safe-area-inset-top));min-height:calc(48px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0}
  .wrap{width:100%;height:auto;min-height:0;overflow:visible;display:flex;flex-direction:column;padding:8px 8px calc(18px + env(safe-area-inset-bottom));gap:10px}
- .stage{flex:none;overflow:visible}
+ .stage{position:sticky;top:calc(48px + env(safe-area-inset-top));z-index:20;flex:none;overflow:visible}
  .stage-head{height:auto;min-height:42px;padding:8px 10px;font-size:9px;letter-spacing:.08em;flex-wrap:wrap}
- .arena{height:auto;min-height:310px;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:5px;padding:14px 7px 28px}
+ .arena{height:auto;min-height:250px;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:5px;padding:14px 7px 28px}
  .side{display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;gap:10px;min-width:0}
  .fighter{width:100%;max-width:none;display:flex;flex-direction:column;align-items:stretch;text-align:left}
  .fighter-art{height:clamp(86px,15vh,128px);align-items:end}
