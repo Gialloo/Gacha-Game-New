@@ -48,7 +48,7 @@ test("combat HUD keeps every required interaction hook unique", () => {
 test("mobile portrait keeps the battlefield and command controls in a stable responsive layout", () => {
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
   assert.ok(style.includes("@media(max-width:680px)"), "narrow screens must have a dedicated responsive layout");
-  assert.ok(style.includes(".side{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))"), "mobile teams must stack inside their own left/right battlefield lanes");
+  assert.ok(style.includes(".side{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))"), "mobile teams must stack inside their own left/right battlefield lanes");
   assert.ok(style.includes(".right{grid-template-columns:100px minmax(0,1fr);grid-template-areas:\"party dashboard\" \"log log\""), "party, command deck, and combat log must retain distinct mobile areas");
   assert.ok(style.includes(".defense-actions{flex-wrap:nowrap;overflow-x:auto"), "defense controls must remain reachable without compressing");
   assert.ok(style.includes(".actor-thread b{font-size:6px"), "THREAD labels must remain readable");
@@ -87,6 +87,7 @@ test("assembled Gacha entry point opens the isolated campaign preview", () => {
 test("combat uses the approved DarkTales left-allies, right-enemies battlefield placement", () => {
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
   assert.ok(style.includes(".arena{") && style.includes("grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr)"), "battlefield must reserve a clear central lane between both teams");
+  assert.ok(style.includes(".arena .arena-caption,.arena .attack-links{position:absolute"), "battlefield decoration and attack links must not participate in grid placement");
   assert.ok(html.indexOf('id="allyField"') < html.indexOf('id="arena-mid"') || html.includes('<div class="side" id="allyField"></div>'), "allies must occupy the left battlefield lane");
   assert.ok(html.includes('<div class="side" id="enemyField"></div>'), "enemies must occupy the right battlefield lane");
   assert.ok(style.includes("@media(max-width:680px)"), "the same left/right formation must adapt on narrow screens");
