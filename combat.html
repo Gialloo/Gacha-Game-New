@@ -532,7 +532,16 @@ body{background:#09080b;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 @media(max-width:620px){.ego-cine-content{grid-template-columns:1fr;grid-template-rows:minmax(180px,40vh) auto;gap:4px;text-align:center;padding:18px}.ego-cine-art{height:38vh}.ego-cine-copy{border-left:0;border-top:2px solid var(--ego-accent);padding:15px 0 0}.ego-cine-copy p{margin:8px auto}.ego-cine-bottom{font-size:7px;bottom:10px}}
 @media(prefers-reduced-motion:reduce){.fighter-art svg,.ego-cine-noise,.ego-cine-art svg{animation:none!important}.ego-cinematic *{transition:none!important}}
 
+
+/* REALTIME 2.5D RENDERER */
+.arena{position:relative;isolation:isolate;overflow:hidden;background:#09080d!important}
+.realtime-arena{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
+.arena .side,.arena .arena-mid,.arena .arena-caption,.arena .attack-links{position:relative;z-index:1}
+.fighter.has-realtime-model .fighter-art svg{opacity:0}
+.fighter-art{background:transparent!important;filter:none!important}
+.fighter.has-realtime-model .fighter-art{filter:drop-shadow(0 0 12px #9b728755)}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
 <header class="top"><div class="brand-lockup"><span class="brand-mark">A</span><span>ASTRAL ATELIER<small>PACKET COLLISION · COMBAT OPERATIONS</small></span></div><div class="top-state"><span class="live-dot"></span><span id="turnLabel">TURN 01 · PLANNING</span><a href="./index.html">RETURN TO SUMMONS ↗</a></div></header>
@@ -1124,5 +1133,8 @@ else{
  $("phaseHint").textContent="Summon a companion, then return here to build your party.";
  log("<b>NO PLAYABLE PARTY</b> · Open Summons and obtain at least one companion.");
 }
+
+
 </script>
+<script src="./combat-renderer-boot.js" defer></script>
 </body></html>
