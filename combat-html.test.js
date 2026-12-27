@@ -157,7 +157,7 @@ test("summon screen does not promise a non-existent featured banner or cross-ban
  
 test("combat targets are keyboard-operable and the collision dialog has accessible focus semantics", () => {
   assert.ok(html.includes('role="button" tabindex="'), "fighter targets must expose keyboard button semantics");
-  assert.ok(html.includes('role="'+(ally?"button":"group")+'"'), "enemy formations must not contain nested interactive buttons");
+  assert.ok(html.includes(`role="'+(ally?"button":"group")+'"`), "enemy formations must not contain nested interactive buttons");
   assert.ok(html.includes('role="button" tabindex="0" aria-label="Drop a THREAD to intercept '), "enemy declared actions must be keyboard-accessible drop targets");
   assert.ok(html.includes('aria-labelledby="clashTitle" aria-describedby="clashMessage"'));
   assert.ok(html.includes('aria-hidden="true" aria-labelledby="clashTitle"'));
