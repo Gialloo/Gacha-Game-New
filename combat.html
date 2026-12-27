@@ -674,6 +674,7 @@ function assignDraggedThread(unitId,slotId,threadId,targetId){
  if(!unit||!slot||!thread||!isUnitCommandable(unit))return false;
  selectedSlot={unitId:unit.id,slotId:slot.id};selectedThread=thread;selectedTarget=targetId;overclockSelected=false;
  assignThread();
+ selectedSlot=null;render();
  return true;
 }
 function assignThread(){
@@ -1085,8 +1086,7 @@ function bind(){
   if(!isPlanningPhase(phase))return;
   const card=e.target.closest("[data-actor-thread]");if(!card)return;
   const unit=unitById(card.dataset.actorUnit);if(!unit)return;
-  const selected=selectedSlot?.unitId===unit.id?unit.slots.find(s=>s.id===selectedSlot.slotId):null;
-  const slot=(selected&&!plan.some(a=>a.slotId===selected.id)?selected:null)??unit.slots.find(s=>!plan.some(a=>a.slotId===s.id))??selected??unit.slots[0];
+  const slot=(selectedSlot?.unitId===unit.id?unit.slots.find(s=>s.id===selectedSlot.slotId):null)??unit.slots.find(s=>!plan.some(a=>a.slotId===s.id))??unit.slots[0];
   if(!slot)return;
   pointerDrag={pointerId:e.pointerId,unitId:unit.id,slotId:slot.id,threadId:card.dataset.actorThread,startX:e.clientX,startY:e.clientY,moved:false,ghost:null};
  });
