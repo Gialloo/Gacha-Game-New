@@ -69,6 +69,7 @@ test("campaign combat UI exposes encounter selection and a persistent first-clea
 test("WebGL Fresnel shader references a declared view-space normal", () => {
   assert.ok(renderer.includes("normalize(vNormal)"), "Fresnel lighting must use the declared vNormal varying");
   assert.ok(!renderer.includes("normalize(normal)"), "do not reference normal before normal_fragment_begin declares it");
+  assert.ok(renderer.includes("packet-pbr-erosion-fresnel-v3"), "shader cache key must change with the corrected shader source");
 });
 
 test("isolated preview deploy copies all campaign runtime modules", () => {
