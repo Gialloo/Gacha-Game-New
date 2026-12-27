@@ -170,18 +170,16 @@ test("Commit requires an explicit THREAD and target for every active ally slot",
 });
 
 test("combat planning inputs are inert during turn resolution", () => {
-  for (const guard of [
-    "if(!isPlanningPhase(phase))return;\\n const unit=",
-    "if(!isPlanningPhase(phase)||!selectedSlot)return;\\n const u=",
-    "if(!isPlanningPhase(phase)||!selectedSlot||!selectedThread||!selectedTarget)return;",
-    "if(!isPlanningPhase(phase)||!selectedSlot)return;"
-  ]) assert.ok(html.includes(guard), "missing phase guard: " + guard);
+  assert.match(html,/function chooseSlot\\(id\\)\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\)return;/);
+  assert.match(html,/function chooseThread\\(id\\)\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\|\\|!selectedSlot\\)return;/);
+  assert.match(html,/function assignThread\\(\\)\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\|\\|!selectedSlot/);
+  assert.match(html,/function defenseAction\\(type="GUARD"\\)\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\|\\|!selectedSlot\\)return;/);
   assert.ok(html.includes('if(!isPlanningPhase(phase))return;\\n  const slot='), "dashboard clicks must be ignored outside planning");
   assert.ok(html.includes('if(!isPlanningPhase(phase))return;const b='), "THREAD clicks must be ignored outside planning");
 });
 
 test("campaign rewards share the summon transaction lock and combat errors fail safely", () => {
-  assert.ok(html.includes('navigator.locks?.request("astral-atelier-save-v1"'), "campaign reward writes must serialize with summon writes");
+  assert.ok(html.includes('navigator.locks.request("astral-atelier-save-v1"'), "campaign reward writes must serialize with summon writes");
   assert.ok(html.includes("await navigator.locks.request"), "campaign reward must wait for the shared save lock");
   assert.ok(html.includes("function interruptEncounter(error)"), "unexpected combat errors need a terminal recovery path");
   assert.ok(html.includes("COMBAT INTERRUPTED"), "the player must receive a clear recovery message");
