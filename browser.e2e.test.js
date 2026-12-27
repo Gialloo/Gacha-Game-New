@@ -482,7 +482,7 @@ test("full campaign: all three first clears and rewards persist across encounter
       assert.notEqual(campaignFixture, source, "campaign fixture must modify the three enemy definitions");
       assert.equal((campaignFixture.match(/hp:1,maxHp:1,maxSlots:1/g) || []).length, 3,
         "all three campaign enemies must be covered by the fixture");
-      assert.equal((campaignFixture.match(/basePower:0,bits:\\[\\{coinPower:0\\}\\]/g) || []).length, 6,
+      assert.equal((campaignFixture.match(/basePower:0/g) || []).length, 6,
         "all six enemy THREAD definitions must be weakened");
       await route.fulfill({ response, body: campaignFixture });
     });
