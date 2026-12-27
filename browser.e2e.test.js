@@ -97,11 +97,12 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
       const style = selector => { const c=getComputedStyle(document.querySelector(selector)); return {display:c.display,position:c.position,height:c.height,flex:c.flex,gridRows:c.gridTemplateRows}; };
       return { viewportHeight:window.innerHeight, documentHeight:document.documentElement.scrollHeight, wrap:rect(".wrap"),stage:rect(".stage"),tactical:rect(".tactical-bar"),right:rect(".right"),dashboard:rect(".dashboard"),commandBox:rect(".dashboard-box"),commit:rect("#commitBtn"),
         styles:{wrap:style(".wrap"),stage:style(".stage"),tactical:style(".tactical-bar"),right:style(".right")},
-        threadButtons:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(node=>{const r=node.getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,visible:r.width>0&&r.height>=44};}) };
+        threadButtons:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(node=>{const r=node.getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,fontSize:parseFloat(getComputedStyle(node.querySelector("b")).fontSize),visible:r.width>0&&r.height>=44};}) };
     });
     assert.ok(mobileHud.documentHeight <= mobileHud.viewportHeight + 1, "mobile HUD must not require document scrolling");
     assert.ok(mobileHud.commit.bottom <= mobileHud.viewportHeight + 1, "commit action must remain inside the first viewport: " + JSON.stringify(mobileHud));
     assert.ok(mobileHud.threadButtons.length > 0 && mobileHud.threadButtons.every(item=>item.visible&&item.bottom<=mobileHud.viewportHeight+1), "every THREAD button must be immediately visible: " + JSON.stringify(mobileHud));
+    assert.ok(mobileHud.threadButtons.every(item=>item.fontSize>=12), "THREAD labels must be at least 12px for mobile readability");
     await page.setViewportSize({ width: 1280, height: 800 });
     const desktopGeometry = await page.evaluate(() => {
       const rect = selector => {
