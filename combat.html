@@ -34,7 +34,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .arena:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 49.8%,#d7b77c18 50%,transparent 50.2%),linear-gradient(0deg,#0007,transparent 30%,transparent 80%,#0004)}
 .realtime-arena{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
 .arena .side,.arena .arena-mid{position:relative;z-index:2}.arena .arena-caption,.arena .attack-links{position:absolute;z-index:2}
-.side{display:flex;justify-content:space-evenly;align-items:flex-end;gap:clamp(4px,1vw,14px);min-width:0}.fighter{width:30%}
+.side{display:flex;justify-content:space-evenly;align-items:flex-end;gap:clamp(4px,1vw,14px);min-width:0}.fighter:focus-visible{outline:2px solid var(--gold);outline-offset:3px;z-index:5}.fighter{width:30%}
 .fighter{width:100%;max-width:230px;min-width:0;position:relative;text-align:center;cursor:pointer;transition:filter .18s,opacity .18s}
 .fighter.selected{filter:drop-shadow(0 0 10px #e6c27a)}
 .fighter.dead{opacity:.22;filter:grayscale(1)}
@@ -297,16 +297,16 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  </div>
  <div class="ego-cine-bottom"><span>PACKET COLLISION / EGO PROTOCOL</span><span id="egoCinePhase">MANIFESTATION</span></div>
 </div>
-<div class="clash" id="clashView" role="dialog" aria-modal="true">
- <div class="clash-card">
-  <div class="clash-kicker">THREAD INTERFERENCE</div><div class="clash-title">COLLISION</div>
+<div class="clash" id="clashView" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="clashTitle" aria-describedby="clashMessage">
+ <div class="clash-card" tabindex="-1">
+  <div class="clash-kicker">THREAD INTERFERENCE</div><div class="clash-title" id="clashTitle">COLLISION</div>
   <div class="duel">
    <div class="clash-side"><div class="duel-name" id="clashLeftName">ALLY</div><div class="clash-portrait left" id="clashLeftPortrait"></div><div class="duel-power" id="clashLeftPower">—</div><div class="coinline" id="clashLeftCoins"></div></div>
    <div class="vs">VS</div>
    <div class="clash-side"><div class="duel-name" id="clashRightName">ENEMY</div><div class="clash-portrait right" id="clashRightPortrait"></div><div class="duel-power" id="clashRightPower">—</div><div class="coinline" id="clashRightCoins"></div></div>
   </div>
   <div class="clash-msg" id="clashMessage">Preparing collision…</div><div class="progress"><i id="clashProgress"></i></div>
-  <div class="modal-actions"><button class="btn primary" id="clashNext">Continue</button></div>
+  <div class="modal-actions"><button class="btn primary" id="clashNext" aria-label="Continue after collision results">Continue</button></div>
  </div>
 </div>
 <div class="encounter-result" id="encounterResult" hidden aria-live="polite">
@@ -363,7 +363,8 @@ const resources=Object.fromEntries(affinities.map(a=>[a,0]));
 let turn=1,phase="PLANNING",selectedSlot=null,selectedThread=null,selectedTarget=null,overclockSelected=false,plan=[],enemyPlan=[],speedOrder=[],pending=null,logEntries=[];
 const $=id=>document.getElementById(id), alive=list=>list.filter(u=>u.hp>0);
 const random=()=>Math.random();
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const prefersReducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
+const wait=ms=>new Promise(r=>setTimeout(r,prefersReducedMotion?Math.min(ms,120):ms));
 function log(message){logEntries.unshift(message);$("log").innerHTML=logEntries.slice(0,60).map(x=>"<p>"+x+"</p>").join("")}
 async function playBattleBeat(attacker,target,mode="strike"){
  const source=document.querySelector('[data-unit="'+attacker.id+'"]');
@@ -459,7 +460,7 @@ function fighterHTML(u,ally){
  const pct=Math.max(0,u.hp/u.maxHp*100),tags=[u.staggered?"STAGGER "+u.staggerLevel:"",u.panicked?"PANIC":u.corroded?"CORRODED":u.lowMorale?"LOW MORALE":"", "CORR "+u.corruzione,...Object.entries(u.statuses??{}).map(([id,s])=>id+" "+s.potency+"/"+s.count)].filter(Boolean).join(" · ");
  const thresholdMarks=(u.staggerThresholds??[]).map(v=>'<i style="left:'+Math.max(0,Math.min(100,v/u.maxHp*100))+'%"></i>').join("");
  const intents=(ally?plan:enemyPlan).filter(a=>a.unitId===u.id);
- return '<div class="fighter '+(ally?"ally ":"")+(dead?"dead pose-defeat ":u.staggered?"pose-stagger ":phase==="COMPLETE"&&ally?"pose-victory ":"")+(selected?"selected ":"")+(targeted?"targeted ":"")+'" data-unit="'+u.id+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name">'+u.name+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold">'+thresholdMarks+'</div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent">'+(intents.length?intents.map(a=>a.thread.name+(a.targetId?" → "+(unitById(a.targetId)?.name??"—"):"")).join(" / "):"")+'</div><div class="fighter-tags">'+tags+'</div></div></div>';
+ return '<div class="fighter '+(ally?"ally ":"")+(dead?"dead pose-defeat ":u.staggered?"pose-stagger ":phase==="COMPLETE"&&ally?"pose-victory ":"")+(selected?"selected ":"")+(targeted?"targeted ":"")+'" data-unit="'+u.id+'" role="button" tabindex="'+(dead?-1:0)+'" aria-label="'+(ally?"Select ally ":"Target enemy ")+u.name+", "+u.hp+" of "+u.maxHp+" HP"+'" aria-pressed="'+(selected||targeted?"true":"false")+'" aria-disabled="'+(dead?"true":"false")+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name">'+u.name+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold">'+thresholdMarks+'</div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent">'+(intents.length?intents.map(a=>a.thread.name+(a.targetId?" → "+(unitById(a.targetId)?.name??"—"):"")).join(" / "):"")+'</div><div class="fighter-tags">'+tags+'</div></div></div>';
 }
 function unitById(id){return [...party,...enemies].find(u=>u.id===id)}
 function slotsFor(u){return u.slots.length?u.slots:[{id:u.id+"-slot-1",index:0}]}
@@ -599,13 +600,14 @@ function undo(){if(!isPlanningPhase(phase)||!selectedSlot)return;plan=plan.filte
 function resetPlan(){if(!isPlanningPhase(phase))return;plan=[];render()}
 function setClashNames(a,d){$("clashLeftName").textContent=a.name;$("clashRightName").textContent=d.name}
 async function showCollision(a,d,result){
+ const clashView=$("clashView"),clashNext=$("clashNext"),clashCard=clashView.querySelector(".clash-card"),previousFocus=document.activeElement;
  $("clashMessage").textContent="Preparing collision…";
  const leftPortrait=document.querySelector('[data-unit="'+a.id+'"] .fighter-art');
  const rightPortrait=document.querySelector('[data-unit="'+d.id+'"] .fighter-art');
  $("clashLeftPortrait").innerHTML=leftPortrait?.innerHTML??"";
  $("clashRightPortrait").innerHTML=rightPortrait?.innerHTML??"";
  $("clashLeftPortrait").classList.add("active");$("clashRightPortrait").classList.add("active");
- $("clashView").classList.add("open");setClashNames(a,d);
+ $("clashView").setAttribute("aria-hidden","false");$("clashView").classList.add("open");clashNext.disabled=true;clashCard.focus({preventScroll:true});setClashNames(a,d);
  $("clashLeftCoins").innerHTML="";$("clashRightCoins").innerHTML="";
  $("clashLeftPower").textContent="—";$("clashRightPower").textContent="—";
  const rounds=result.exchanges;
@@ -620,9 +622,17 @@ async function showCollision(a,d,result){
   await Promise.all([wait(750),characterBeat]);
  }
  $("clashMessage").textContent=result.winner?result.winner+" wins COLLISION. Remaining BITs proceed to attack.":"COLLISION stalemate.";
- $("clashNext").textContent="Continue";await new Promise(resolve=>$("clashNext").onclick=resolve);
+ clashNext.disabled=false;clashNext.textContent="Continue · tap to skip";clashNext.focus({preventScroll:true});
+ await new Promise(resolve=>{
+  let settled=false;
+  const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);clashNext.removeEventListener("click",finish);resolve();};
+  const timer=setTimeout(finish,prefersReducedMotion?900:1800);
+  clashNext.addEventListener("click",finish);
+ });
+ clashNext.disabled=true;clashNext.textContent="Continue";
  $("clashLeftPortrait").classList.remove("active");$("clashRightPortrait").classList.remove("active");
- $("clashView").classList.remove("open");
+ clashView.classList.remove("open");clashView.setAttribute("aria-hidden","true");
+ if(previousFocus?.isConnected&&typeof previousFocus.focus==="function")previousFocus.focus({preventScroll:true});
 }
 function attackDamage(attacker,target,thread,attack){
  const levelDifference=attack.levelBonus??calculateLevelPower(attacker,target,thread,0,attack.defenseLevelBonus??target.pendingEvade?.thread.defenseLevel??0);
@@ -936,16 +946,19 @@ function bind(){
  });
  $("skillList").addEventListener("click",e=>{const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
  $("targetList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;renderTargets();assignThread()}});
- $("allyField").addEventListener("click",e=>{const f=e.target.closest("[data-unit]");if(f){const u=party.find(x=>x.id===f.dataset.unit);if(u?.slots[0])chooseSlot(u.slots[0].id)}});
- $("enemyField").addEventListener("click",e=>{
-  const f=e.target.closest("[data-unit]");if(!f||!isPlanningPhase(phase))return;
-  const action=enemyPlan.find(a=>a.unitId===f.dataset.unit&&!a.resolved);
-  if(!action)return;
-  selectedTarget=action.slotId;renderTargets();renderField();renderForecast();
-  if(selectedSlot&&selectedThread)assignThread();
+ const selectAllyFieldUnit=f=>{if(!f)return;const u=party.find(x=>x.id===f.dataset.unit);if(u?.hp>0&&u.slots[0])chooseSlot(u.slots[0].id);};
+ const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const action=enemyPlan.find(a=>a.unitId===f.dataset.unit&&!a.resolved);if(!action)return;selectedTarget=action.slotId;renderTargets();renderField();renderForecast();if(selectedSlot&&selectedThread)assignThread();};
+ const activateWithKeyboard=(e,fn)=>{if(e.key!=="Enter"&&e.key!==" ")return;const f=e.target.closest('[role="button"][data-unit]');if(!f)return;e.preventDefault();fn(f);};
+ $("allyField").addEventListener("click",e=>selectAllyFieldUnit(e.target.closest("[data-unit]")));
+ $("allyField").addEventListener("keydown",e=>activateWithKeyboard(e,selectAllyFieldUnit));
+ $("enemyField").addEventListener("click",e=>selectEnemyFieldUnit(e.target.closest("[data-unit]")));
+ $("enemyField").addEventListener("keydown",e=>activateWithKeyboard(e,selectEnemyFieldUnit));
+ $("clashView").addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!$("clashNext").disabled){e.preventDefault();$("clashNext").click();return;}
+  if(e.key==="Tab"){e.preventDefault();const focusTarget=$("clashNext").disabled?$("clashView").querySelector(".clash-card"):$("clashNext");focusTarget.focus({preventScroll:true});}
  });
  $("overclockBtn").onclick=()=>{if(!isPlanningPhase(phase)||!selectedThread?.ego)return;overclockSelected=!overclockSelected;render();};$("guardBtn").onclick=()=>defenseAction("GUARD");$("powerGuardBtn").onclick=()=>defenseAction("POWER GUARD");$("evadeBtn").onclick=()=>defenseAction("EVADE");$("counterBtn").onclick=()=>defenseAction("COUNTER");$("clashCounterBtn").onclick=()=>defenseAction("CLASH COUNTER");$("commitBtn").onclick=commitTurn;$("undoBtn").onclick=undo;$("resetBtn").onclick=resetPlan;
- $("clashNext").onclick=()=>{$("clashView").classList.remove("open")};
+ $("clashNext").onclick=null;
 }
 bind();renderEncounterPicker();renderPartyPicker();
 if(party.length){beginTurn();log("Encounter loaded. Select a dashboard slot to plan your first THREAD.");}
