@@ -42,6 +42,15 @@ test("combat HUD keeps every required interaction hook unique", () => {
   ]) assert.ok(ids.includes(id), "missing combat HUD hook: " + id);
 });
 
+test("mobile landscape HUD keeps readable controls inside explicit layout rows", () => {
+  const mobile = html.slice(html.indexOf("@media(orientation:portrait) and (max-width:700px){"));
+  assert.ok(mobile.includes("grid-template-rows:minmax(0,1.12fr) auto minmax(0,.95fr)"), "mobile viewport must allocate stage, tactical bar, and command deck rows");
+  assert.ok(mobile.includes(".defense-actions .btn{flex:0 0 auto"), "defense controls must remain usable in a horizontal scroll row");
+  assert.ok(mobile.includes(".actor-thread b{font-size:6px"), "THREAD labels must not collapse to unreadable microtext");
+  assert.ok(mobile.includes(".fighter-name{font-size:7px"), "fighter names must remain legible on phone landscape");
+  assert.ok(!mobile.includes("font-size:3px"), "mobile layout must not use 3px text");
+});
+
 test("combat presentation is landscape-first with per-unit THREAD placement", () => {
   assert.ok(html.includes("@media(orientation:portrait) and (max-width:700px)"), "portrait phones must rotate into landscape combat");
   assert.ok(html.includes("transform:rotate(90deg) translateY(-100%)"), "portrait layout must use a horizontal battle viewport");
