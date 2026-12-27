@@ -152,7 +152,7 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     const dragLog=await page.locator("#log").textContent();
     assert.match(dragLog,/assigned|Drop the THREAD|cannot be assigned/i,"drag must either assign the THREAD or report why it was rejected: "+dragLog);
     await page.waitForFunction(name=>document.querySelector("#forecastTitle")?.textContent?.trim()===name,firstSkillName);
-    assert.ok((await page.locator("#forecastDetails").textContent()).includes((await firstEnemyIntent.locator("b").textContent()).trim()),"drag assignment must preserve the chosen enemy intent");
+    const draggedIntentName=(await firstEnemyIntent.locator("b").textContent()).trim();const draggedForecast=(await page.locator("#forecastDetails").textContent()).trim();assert.ok(draggedForecast.includes(draggedIntentName),"drag assignment must preserve the chosen enemy intent; expected="+draggedIntentName+" forecast="+draggedForecast+" log="+dragLog);
 
     // A second ally can focus the same enemy unit directly.
     await secondSlot.click();
