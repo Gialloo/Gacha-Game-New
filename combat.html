@@ -1285,6 +1285,17 @@ function finishEncounter(victory){
  $("encounterResultTitle").textContent=title;
  $("encounterResultCopy").textContent=copy;
  $("encounterReward").textContent=rewardText;
+ const nextEncounter=ENCOUNTER_CATALOG.find(item=>item.id!==activeEncounterId&&getUnlockedEncounterIds(gachaSave.campaignClears).includes(item.id)&&!(gachaSave.campaignClears??[]).includes(item.id));
+ if(!victory){
+  $("retryEncounterBtn").textContent="Retry encounter";
+  $("retryEncounterBtn").onclick=()=>window.location.reload();
+ }else if(nextEncounter){
+  $("retryEncounterBtn").textContent="Continue campaign";
+  $("retryEncounterBtn").onclick=()=>{window.location.href="./combat.html?encounter="+encodeURIComponent(nextEncounter.id)};
+ }else{
+  $("retryEncounterBtn").textContent="Replay encounter";
+  $("retryEncounterBtn").onclick=()=>{window.location.href="./combat.html?encounter="+encodeURIComponent(activeEncounterId)};
+ }
  $("encounterResult").hidden=false;
  render();
  $("phaseTitle").textContent=victory?"VICTORY":"DEFEAT";
