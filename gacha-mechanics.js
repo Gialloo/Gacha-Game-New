@@ -24,6 +24,8 @@ export function summonOne(state, characters, random = Math.random) {
   } else {
     rarity = "Rare";
   }
+  const pool = characters.filter(character => character.rarity === rarity);
+  if (!pool.length) throw new Error("The character catalog has no " + rarity + " entries.");
   if (rarity === "Legendary") {
     state.legendPity = 0;
     state.epicPity = 0;
@@ -32,8 +34,6 @@ export function summonOne(state, characters, random = Math.random) {
     if (rarity === "Epic") state.epicPity = 0;
     else state.epicPity += 1;
   }
-  const pool = characters.filter(character => character.rarity === rarity);
-  if (!pool.length) throw new Error("The character catalog has no " + rarity + " entries.");
   const index = Math.max(0, Math.min(pool.length - 1, Math.floor(random() * pool.length)));
   const character = pool[index];
   const previous = Number.isSafeInteger(state.owned[character.id]) ? state.owned[character.id] : 0;
