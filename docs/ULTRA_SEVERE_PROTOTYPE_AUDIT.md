@@ -320,3 +320,10 @@ The CI workflows now have a separate maintenance correction in the review branch
 The full three-encounter campaign journey is now covered by a deterministic Playwright E2E test. It completes NULL SIGNAL, ECHOES IN STATIC and BROKEN KERNEL in one browser session and verifies all three first-clear rewards, ordered clear records and final currency persist across full-page encounter navigation. The test weakens enemies through a test-only fixture and does not validate balance.
 
 Latest verified CI run: #52178696757 — 106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test and 6 Playwright E2E tests passed. Remaining browser journey gaps: complete EGO use, UI-level save-recovery failures, UI repeat-clear idempotency and concurrent campaign reward versus summon. Physical iOS/Android, assistive-technology and on-device WebGL performance remain untested.
+
+
+## Verification correction — EGO, replay and storage failure (27 December 2026)
+
+The browser suite now covers normal EGO use from resource generation through cost payment, Corruzione, cinematic and return to planning; replaying a cleared encounter without another reward; and a victory where rejected storage writes result in SAVE BLOCKED with no reward granted.
+
+Latest verified CI run: #52179702992 — 106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test and 9 Playwright E2E tests passed. Remaining gaps: forced/rolled Corrosion and overclock EGO paths, UI recovery from a corrupt primary save using backup, cross-tab campaign reward versus summon, and physical-device/assistive-technology/WebGL performance QA.
