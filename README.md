@@ -34,4 +34,4 @@ Open `combat.html` to play the **Packet Collision** combat lab.
 
 Character identities and authored kits are original Astral Atelier content. Packet Collision retains its own established combat grammar and does not copy Limbus Company character expression or individual kits.
 
-The roster catalog and party-selection integration are in progress and still require automated CI and browser/device validation before release.
+The roster catalog and owned-party selection are implemented on the open draft PR. GitHub Actions run #101 passed 74/74 automated tests. This is not browser/device validation: real-browser playtesting, mobile checks, encounter/reward-loop completion, and character balance validation remain outstanding. The gacha page still has no direct link to combat.
