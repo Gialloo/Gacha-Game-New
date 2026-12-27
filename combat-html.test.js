@@ -54,7 +54,6 @@ test("mobile portrait keeps every THREAD and commit control inside a fixed viewp
   assert.ok(style.includes("display:flex;flex-direction:column;overflow:hidden;padding:5px 5px calc(5px + env(safe-area-inset-bottom));gap:5px"), "mobile viewport must allocate space through a constrained flex stack");
   assert.ok(style.includes(".right{display:flex;flex:1 1 0;flex-direction:column;min-height:0;height:auto;overflow:hidden}"), "the command deck must consume only the remaining viewport height");
   assert.ok(style.includes(".dashboard-box{position:relative;inset:auto;flex:1 1 0;height:100%;min-height:0;z-index:5;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto"), "the command deck must stay inside the flex viewport, not use a fixed overlay");
-  assert.ok(style.includes("display:flex;flex-direction:column;overflow:hidden;padding:5px;gap:5px"));
   assert.ok(style.includes(".actor-threads{grid-column:4;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:44px"));
   assert.ok(html.includes('$("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))"'), "command deck rows must adapt to the actual number of deployed allies");
   assert.ok(style.includes(".commit-btn{min-height:44px"), "the primary action must meet the 44px touch target");
