@@ -1253,9 +1253,10 @@ function finishEncounter(victory){
  phase="COMPLETE";
  let title,copy,rewardText,kicker=victory?"VICTORY / FIRST CLEAR":"ENCOUNTER FAILED";
  if(victory){
-  const result=applyEncounterVictory(gachaSave,activeEncounterId);
+  const latestGachaLoad=loadGachaSave(localStorage,CHARACTER_CATALOG,gachaStorageKey,initialGachaState);
+  const result=applyEncounterVictory(latestGachaLoad.state,activeEncounterId);
   if(result.firstClear){
-   const saved=saveGachaSave(localStorage,result.state,CHARACTER_CATALOG,gachaStorageKey,gachaLoad.safeToWrite,initialGachaState);
+   const saved=saveGachaSave(localStorage,result.state,CHARACTER_CATALOG,gachaStorageKey,latestGachaLoad.safeToWrite,initialGachaState);
    if(saved.ok){
     gachaSave=result.state;
     title="SIGNAL CONTAINED";
