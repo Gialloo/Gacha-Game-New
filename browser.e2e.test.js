@@ -119,16 +119,14 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
       Math.random = () => 0;
       const nativeTimeout = window.setTimeout.bind(window);
       window.setTimeout = (callback, ms, ...args) => nativeTimeout(callback, Math.min(Number(ms) || 0, 10), ...args);
-      document.addEventListener("DOMContentLoaded", () => {
-        window.setInterval(() => {
-          const view = document.querySelector("#clashView");
-          const message = document.querySelector("#clashMessage")?.textContent ?? "";
-          if (view?.classList.contains("open") &&
-              (message.includes(" wins COLLISION.") || message.includes("COLLISION stalemate."))) {
-            document.querySelector("#clashNext")?.click();
-          }
-        }, 20);
-      }, { once: true });
+      window.setInterval(() => {
+        const view = document.querySelector("#clashView");
+        const message = document.querySelector("#clashMessage")?.textContent ?? "";
+        if (view?.classList.contains("open") &&
+            (message.includes(" wins COLLISION.") || message.includes("COLLISION stalemate."))) {
+          document.querySelector("#clashNext")?.click();
+        }
+      }, 20);
     });
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
 
