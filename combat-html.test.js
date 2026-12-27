@@ -64,7 +64,7 @@ test("mobile portrait keeps every THREAD and commit control inside a fixed viewp
   assert.ok(html.includes("class=\"mobile-return\""), "the roster overlay must keep the return-to-summons path accessible");
   assert.ok(style.includes(".top-tool{min-height:44px;min-width:56px"), "mobile overlay controls must meet a usable touch target");
   assert.ok(style.includes(".actor-thread b{grid-column:2;grid-row:1;font-size:11px"), "THREAD names must remain readable in the expanded mobile rail");
-  assert.ok(style.includes(".actor-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:16px 42px 60px"), "each ally row must expose slots and a readable full-width THREAD rail");
+  assert.ok(style.includes(".actor-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:16px 44px 60px"), "each ally row must expose slots and a readable full-width THREAD rail");
   assert.ok(style.includes(".command-columns .command-panel:first-child{display:none}"), "the duplicate THREAD list must not consume mobile HUD space");
   assert.ok(style.includes(".targets{display:flex;flex-wrap:nowrap"), "enemy interception choices must remain available in a compact horizontal strip");
   assert.ok(style.includes("env(safe-area-inset-bottom)"), "mobile HUD must respect device safe areas");
