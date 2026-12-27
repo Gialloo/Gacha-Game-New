@@ -88,17 +88,17 @@ The current CI run proves these journeys; they are not open blockers:
 4. Deterministic defeat → no reward → no clear record → later encounter remains locked and redirects to the first unlocked encounter.
 5. Two open tabs summoning concurrently preserve the latest currency, pity, free-wish and ownership state.
 6. A panicked enemy remains targetable and does not softlock the player turn.
+7. Full campaign: all three ordered encounters are cleared in one browser session; each first-clear reward is granted once; all three clear IDs and the final 3,680-Star-Shard balance persist across full-page navigation.
 
-The verified CI run for code commit `72a695f6e23f539b1e1260b6f81cf14b1dcf0051` passed 106 Node tests, 18 HTML/UI contract tests, 1 Pages deployment contract test, and all 5 Playwright E2E scenarios. The preview Pages deployment on the current branch also completed successfully.
+The verified CI run for code commit `c2400184b19c528256ebf16bb29d99d4f5d4f99a` passed 106 Node tests, 18 HTML/UI contract tests, 1 Pages deployment contract test, and all 6 Playwright E2E scenarios. The full-campaign test uses a test-only weak-enemy fixture to isolate progression/save behaviour, not balance. The preview Pages deployment after the CI runtime upgrade completed successfully.
 
 ### Still required journeys
 
-1. Complete all three campaign encounters in one browser session and verify all clear records/rewards survive reload.
-2. Use EGO in a real encounter from resource generation through payment, Corruzione and resolution; include forced/rolled Corrosion and overclock where the intended player flow permits.
-3. Exercise corrupt-save recovery and rejected storage writes through the actual UI, not only storage unit tests.
-4. Verify repeat-clear idempotency through the page, not only the pure progression function.
-5. Verify campaign reward and summon transactions cannot overwrite one another across tabs; current multi-tab E2E covers summons, not a simultaneous campaign claim.
-6. Continue physical-device, assistive-technology and long-session QA.
+1. Use EGO in a real encounter from resource generation through payment, Corruzione and resolution; include forced/rolled Corrosion and overclock where the intended player flow permits.
+2. Exercise corrupt-save recovery and rejected storage writes through the actual UI, not only storage unit tests.
+3. Verify repeat-clear idempotency through the page, not only the pure progression function.
+4. Verify campaign reward and summon transactions cannot overwrite one another across tabs; current multi-tab E2E covers summons, not a simultaneous campaign claim.
+5. Continue physical-device, assistive-technology and long-session QA.
 
 ### Acceptance criteria
 
