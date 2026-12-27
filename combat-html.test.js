@@ -193,3 +193,10 @@ test("living enemies without an active THREAD remain valid unopposed targets", (
   assert.ok(html.includes('targetSlotId=targetAction?.slotId??null'), "unopposed attacks must not invent an opposing slot");
   assert.ok(html.includes('const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find'), "enemy field selection must allow a living enemy with no planned action");
 });
+
+test("WebGL context loss restores the original SVG combatants", () => {
+  assert.ok(renderer.includes('addEventListener("webglcontextlost"'), "renderer must detect GPU context loss");
+  assert.ok(renderer.includes("dispose({restoreSprites:true})"), "context loss must stop rendering and dispose GPU resources");
+  assert.ok(renderer.includes('node.classList.remove("has-realtime-model")'), "the original character sprites must become visible again");
+  assert.ok(renderer.includes('window.addEventListener("pagehide",()=>dispose()'), "renderer resources must still be released on navigation");
+});

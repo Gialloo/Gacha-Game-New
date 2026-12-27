@@ -180,6 +180,19 @@ export function mountBattleRenderer(){
  const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(reducedMotion){motionBlur.enabled=false;waveField.material.uniforms.time.value=0;cloudVolume.material.uniforms.time.value=0;fogVolume.material.uniforms.time.value=0;}
  animate();
- window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);ro.disconnect();composer.dispose();renderer.dispose();for(const t of [m.nm,m.rm,m.mm,m.er])t.dispose();},{once:true});
+  let disposed=false;
+  const dispose=({restoreSprites=false}={})=>{
+   if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();
+   try{composer.dispose();}catch{}
+   try{renderer.dispose();}catch{}
+   for(const t of [m.nm,m.rm,m.mm,m.er]){try{t.dispose();}catch{}}
+   if(restoreSprites){canvas.remove();arena.querySelectorAll(".fighter.has-realtime-model").forEach(node=>node.classList.remove("has-realtime-model"));}
+  };
+  canvas.addEventListener("webglcontextlost",event=>{
+   event.preventDefault();
+   console.warn("WebGL context lost; reverting to original character art.");
+   dispose({restoreSprites:true});
+  },{once:true});
+  window.addEventListener("pagehide",()=>dispose(),{once:true});
  console.info("Advanced renderer active: erosion noise, PBR maps, animated wave field, atmospheric scattering, volumetric clouds, motion blur, color grading, SSAO, bloom and ACES.");
 }
