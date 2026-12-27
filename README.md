@@ -21,14 +21,17 @@ Then visit <http://localhost:8000>.
 
 ## Packet Collision combat
 
-Open `combat.html` to play the standalone **Packet Collision** combat lab.
+Open `combat.html` to play the **Packet Collision** combat lab.
 
-- Select a THREAD for each available companion and choose its target.
-- THREADs have a Base POWER, Coin POWER, BIT count, attack type and affinity. BITs are flipped during combat; Corruption lowers the chance of a BIT resolving as 1.
+- All ten summon characters have original, data-driven combat kits: three normal THREADs and one EGO THREAD each.
+- Combat reads character ownership from `astral-atelier-save-v1`. Select up to three owned companions in the party panel before deploying.
+- The selected party is saved separately under `astral-atelier-party-v1`; combat does not modify summon currency, pity, free-wish state, or ownership.
+- THREADs have Base POWER, Coin POWER, BIT count, attack type and affinity. BITs are flipped during combat; Corruzione lowers the chance of a BIT resolving as 1.
 - When opposing THREADs target one another, they enter COLLISION. Their current Clash Power is compared repeatedly; the lower side loses a BIT. The surviving THREAD resolves its remaining BITs as attacks.
 - Speed is rolled each turn and determines resolution order. Enemy intentions are visible before actions are committed.
 - The current prototype implements STAGGER, Corruzione, Burn, Rupture and Sinking. MEMORY and Tremor are not implemented yet.
 - THREADs generate affinity reserves. EGO actions consume specified reserves and have stronger effects.
-- All combat values and the affinity/status catalogue are original prototype content and remain open to iteration.
 
-The summon flow in `index.html` is unchanged. Combat is currently a standalone prototype with a fixed test party; it does not yet read the collection save or use summoned companions. Connecting collection ownership, party selection and combat is the next integration milestone.
+Character identities and authored kits are original Astral Atelier content. Packet Collision retains its own established combat grammar and does not copy Limbus Company character expression or individual kits.
+
+The roster catalog and party-selection integration are in progress and still require automated CI and browser/device validation before release.
