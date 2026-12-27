@@ -59,7 +59,9 @@ test("mobile portrait keeps every THREAD and commit control inside a fixed viewp
   assert.ok(style.includes(".top-tool{min-height:44px;min-width:56px"), "mobile overlay controls must meet a usable touch target");
   assert.ok(style.includes(".actor-thread b{font-size:10px"), "THREAD names must use readable mobile type");
   assert.ok(style.includes(".defense-actions .btn{flex:0 0 auto;min-height:40px"), "secondary action controls must remain comfortably tappable");
-  assert.ok(style.includes(".top-tool{min-height:34px;min-width:48px"));
+  assert.ok(style.includes(".top-tool{min-height:44px;min-width:56px"), "mobile overlay controls must meet a usable touch target");
+  assert.ok(style.includes(".actor-thread b{font-size:10px"), "THREAD names must use readable mobile type");
+  assert.ok(style.includes(".defense-actions .btn{flex:0 0 auto;min-height:40px"), "secondary action controls must remain comfortably tappable");
   assert.ok(style.includes(".fighter-name{font-size:9px"));
   assert.ok(!style.includes("rotate(90deg)"));
   assert.ok(!style.includes("position:fixed;inset:0 auto auto 0;width:100vh"));
