@@ -330,3 +330,54 @@ test("campaign defeat grants no reward and does not unlock the next encounter", 
     if (server.exitCode === null) server.kill("SIGTERM");
   }
 });
+
+
+test("summons from two open tabs preserve the latest currency, pity, free-wish and ownership state", { timeout: 90000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
+    cwd: process.cwd(),
+    stdio: "ignore"
+  });
+  let browser, context;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    const first = await context.newPage();
+    const second = await context.newPage();
+    await first.addInitScript(() => { Math.random = () => 0; });
+    await second.addInitScript(() => {
+      let calls = 0;
+      Math.random = () => calls++ === 0 ? 0.999 : 0.4;
+      const nativeAdd = window.addEventListener.bind(window);
+      window.addEventListener = (type, listener, options) => {
+        if (type === "storage") return;
+        return nativeAdd(type, listener, options);
+      };
+    });
+    await Promise.all([
+      first.goto(BASE_URL, { waitUntil: "networkidle" }),
+      second.goto(BASE_URL, { waitUntil: "networkidle" })
+    ]);
+    await first.locator("#freeBtn").click();
+    await first.waitForFunction(() => {
+      const save = JSON.parse(localStorage.getItem("astral-atelier-save-v1") || "{}");
+      return save.freeUsed === true && Number(save.owned?.luna || 0) === 1;
+    });
+    await second.locator("#singleBtn").click();
+    await second.waitForFunction(() => {
+      const save = JSON.parse(localStorage.getItem("astral-atelier-save-v1") || "{}");
+      return save.gems === 3040 && save.freeUsed === true && Object.keys(save.owned || {}).length === 2;
+    });
+    const finalSave = await first.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
+    assert.equal(finalSave.gems, 3040);
+    assert.equal(finalSave.freeUsed, true);
+    assert.equal(finalSave.owned.luna, 1, "the first tab's companion must not be overwritten by a stale second tab");
+    assert.equal(Object.keys(finalSave.owned).length, 2, "both tab summons must remain in the collection");
+    await first.waitForFunction(() => document.querySelector("#gems")?.textContent?.replaceAll(",", "") === "3040");
+    await first.waitForFunction(() => document.querySelector("#ownedCount")?.textContent === "2");
+  } finally {
+    await context?.close();
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
