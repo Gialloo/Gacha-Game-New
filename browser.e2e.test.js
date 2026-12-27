@@ -322,7 +322,8 @@ test("campaign defeat grants no reward and does not unlock the next encounter", 
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
     assert.equal(saved.gems, 3200);
     assert.deepEqual(saved.campaignClears, []);
-    assert.equal(await page.locator('#encounterSelect option[value="echoes-in-static"]').isDisabled(), true);
+    await page.goto(BASE_URL + "/combat.html?encounter=echoes-in-static", { waitUntil: "networkidle" });
+    assert.match(await page.locator("#encounterTitle").textContent(), /NULL SIGNAL/, "a locked encounter URL must fall back to the first unlocked encounter");
     assert.equal(await page.locator("#retryEncounterBtn").textContent(), "Retry encounter");
   } finally {
     await browser?.close();
