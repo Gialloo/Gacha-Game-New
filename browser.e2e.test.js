@@ -229,7 +229,7 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
         await page.waitForFunction(() => { const message=document.querySelector("#clashMessage")?.textContent??""; return !message.startsWith("Exchange "); });
         await page.waitForFunction(() => !document.querySelector("#clashView")?.classList.contains("open"),{timeout:5000});
         assert.equal(await page.locator("#clashView").getAttribute("aria-hidden"),"true","collision dialog must restore its hidden state");
-        assert.equal(await page.evaluate(()=>document.activeElement?.id),"commitBtn","focus must return to the action that launched the collision");
+        assert.equal(await page.evaluate(()=>document.activeElement?.id),"phaseTitle","focus must return to the combat phase when Commit is disabled during resolution");
       }
       const expectedTurn = String(turn + 2).padStart(2, "0");
       await page.waitForFunction(expected => {
