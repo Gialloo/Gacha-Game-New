@@ -162,16 +162,20 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
     assert.equal(await page.locator('#encounterSelect option[value="echoes-in-static"]').isDisabled(), false);
 
     await page.locator("#retryEncounterBtn").click();
-    await page.waitForURL(url => url.searchParams.get("encounter") === "echoes-in-static");
-    await page.waitForLoadState("domcontentloaded");
-    await page.waitForTimeout(500);
+    await page.waitForURL(
+      url => url.searchParams.get("encounter") === "echoes-in-static",
+      { waitUntil: "domcontentloaded" }
+    );
+    await page.waitForFunction(() =>
+      document.querySelector("#encounterTitle")?.textContent?.includes("ECHOES IN STATIC") &&
+      document.querySelectorAll('#enemyField [data-unit]').length === 2,
+      null, { timeout: 10000 }
+    );
     const stageTwoState = await page.evaluate(() => ({
       search: location.search,
-      readyState: document.readyState,
       title: document.querySelector("#encounterTitle")?.textContent ?? "",
       enemies: [...document.querySelectorAll('#enemyField [data-unit]')].map(node => node.getAttribute("data-unit"))
     }));
-    assert.equal(stageTwoState.title.includes("ECHOES IN STATIC"), true, JSON.stringify({ ...stageTwoState, pageErrors }));
     assert.deepEqual(stageTwoState.enemies, ["drone", "wisp"], JSON.stringify({ ...stageTwoState, pageErrors }));
   } finally {
     await browser?.close();
