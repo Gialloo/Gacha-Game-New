@@ -34,6 +34,6 @@ test("combat HUD keeps every required interaction hook unique", () => {
     "targetList", "selectionHint", "overclockBtn", "guardBtn", "powerGuardBtn",
     "evadeBtn", "counterBtn", "clashCounterBtn", "commitBtn", "undoBtn",
     "resetBtn", "log", "forecastTitle", "forecastDetails", "forecastPower",
-    "forecastBits", "forecastTarget", "allyField", "enemyField"
+    "forecastBits", "forecastTarget", "allyField", "enemyField", "attackLinks"
   ]) assert.ok(ids.includes(id), "missing combat HUD hook: " + id);
 });
