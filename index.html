@@ -233,6 +233,7 @@
 
   <script type="module">
     import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
+    import { summonOne, SUMMON_RULES } from "./gacha-mechanics.js";
     (() => {
       const characters = [
         { id: "luna", name: "Luna", title: "Moonlit Wayfarer", rarity: "Legendary", emoji: "🦊" },
@@ -278,35 +279,12 @@
           .sort((a, b) => ["Legendary", "Epic", "Rare"].indexOf(a.character.rarity) - ["Legendary", "Epic", "Rare"].indexOf(b.character.rarity) || a.character.name.localeCompare(b.character.name))
           .map(({ character: c, count }) => `<div class="roster-entry"><div class="roster-icon">${c.emoji}</div><div class="roster-name">${c.name}<small>${c.title}</small></div><span class="dupe">${count > 1 ? `×${count}` : ""}</span></div>`).join("")
           : '<div class="empty-roster">Your next friend is out there ✦</div>';
-        $("singleBtn").disabled = state.gems < 160;
-        $("tenBtn").disabled = state.gems < 1600;
+        $("singleBtn").disabled = state.gems < SUMMON_RULES.costPerSummon;
+        $("tenBtn").disabled = state.gems < SUMMON_RULES.costPerSummon * SUMMON_RULES.tenSummonCount;
         $("freeBtn").disabled = state.freeUsed;
         $("freeBtn").innerHTML = state.freeUsed ? "Free wish <span>· Used</span>" : "Free wish <span>· Free</span>";
       };
-      const chooseCharacter = (rarity) => {
-        const pool = characters.filter(c => c.rarity === rarity);
-        return pool[Math.floor(Math.random() * pool.length)];
-      };
-      const summonOne = () => {
-        let rarity;
-        const roll = Math.random();
-        if (state.legendPity >= 59 || roll < 0.012) rarity = "Legendary";
-        else if (state.epicPity >= 9 || roll < 0.09) rarity = "Epic";
-        else rarity = "Rare";
-        if (rarity === "Legendary") {
-          state.legendPity = 0;
-          state.epicPity = 0;
-        } else {
-          state.legendPity += 1;
-          if (rarity === "Epic") state.epicPity = 0;
-          else state.epicPity += 1;
-        }
-        const character = chooseCharacter(rarity);
-        const previous = state.owned[character.id] || 0;
-        state.owned[character.id] = previous + 1;
-        if (previous > 0) state.dust += rarity === "Legendary" ? 40 : rarity === "Epic" ? 12 : 3;
-        return { ...character, duplicate: previous > 0 };
-      };
+      const resolveSummon = () => summonOne(state, characters, Math.random);
       const renderResults = (pulls) => {
         $("results").innerHTML = `<div class="section-head"><div><div class="eyebrow">The stars have answered</div><h2>Your companions</h2></div></div><div class="result-grid">${pulls.map((c, i) => `
           <div class="result-card rarity-${c.rarity}" style="animation-delay:${i * 45}ms">
@@ -326,14 +304,14 @@
           if (state.freeUsed) return;
           state.freeUsed = true;
         } else {
-          const cost = count * 160;
+          const cost = count * SUMMON_RULES.costPerSummon;
           if (state.gems < cost) {
             $("toast").textContent = "Not quite enough Star Shards for that summon.";
             return;
           }
           state.gems -= cost;
         }
-        const pulls = Array.from({ length: count }, summonOne);
+        const pulls = Array.from({ length: count }, resolveSummon);
         if (!safeSave()) {
           state = previousState;
           update();
