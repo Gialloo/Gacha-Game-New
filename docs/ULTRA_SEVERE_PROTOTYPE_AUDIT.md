@@ -1,7 +1,7 @@
 # Ultra-severe prototype audit — Gacha-Game-New
 
 **Date:** 27 December 2026  
-**Baseline:** `preview/combat-pages` after HUD and summon-copy fixes (`fbda6836` + `e6c823fa`)  
+**Baseline:** `preview/combat-pages` after mobile HUD, summon-copy, accessibility/pacing and explicit-planning fixes (`907ec258`)  
 **Scope:** summon loop, persistence, roster, combat rules, campaign, mobile HUD, COLLISION, renderer, accessibility, CI and release readiness.
 
 The benchmark is the *quality discipline* of a premium turn-based gacha RPG such as Honkai: Star Rail: readable combat, distinct characters, meaningful team decisions, reliable feedback, strong production art/audio and robust device support. This does not mean copying its mechanics or identity.
@@ -237,3 +237,24 @@ A green unit-test suite is not proof of a good game. The latest mobile PR demons
 - [ ] Monetised progression, if introduced, is server-authoritative.
 
 **Final judgement:** there is a good technical prototype underneath this, especially in save integrity and the testable combat engine. But it is not yet at premium gacha RPG quality. Close the mobile and combat-validation blockers before adding more content or visual effects.
+
+
+## Addendum — verified fixes merged after the initial audit
+
+This addendum supersedes the earlier status lines above where they conflict. The original findings remain useful as a record of what was broken and why it was prioritised.
+
+| Finding | Latest change | Current status |
+|---|---|---|
+| Full-party mobile HUD | PR #31 compacted each ally row, restored readable THREAD labels, 44px targets, target strip and safe-area handling. Playwright checks hit targets at 390×844 and 390×667. | **FIXED IN PREVIEW.** Physical iPhone Safari / Android Chrome still untested. |
+| Public preview mismatch | PRs #31, #33, #38 and #40 are merged into `preview/combat-pages`. | **DEPLOYMENT RUN 52108639653 PENDING AT AUDIT UPDATE.** Verify Pages before calling public URL current. |
+| Forecast | PR #40 shows current BIT success chance, Corruzione, previewed resonance and THREAD description. | **PARTIALLY FIXED.** Expected damage, effective Clash Power and resistance/affinity preview remain missing. |
+| Silent slot auto-fill | PR #40 removed automatic first-THREAD substitution. Commit is locked until every active slot has a THREAD and target. | **FIXED IN PREVIEW.** Longer encounters and defense-only plans still need more coverage. |
+| COLLISION pacing | PR #38 auto-advances after 1.8s (900ms with reduced motion); tap/Continue and Escape can skip. E2E uses natural timers. | **FIXED IN PREVIEW.** Result dwell time still needs player testing. |
+| False featured-banner claims | PR #33 changed the banner to a truthful single-pool prototype message and removed cross-banner pity claims. | **FIXED IN PREVIEW.** |
+| Keyboard/accessibility | PR #38 adds Enter/Space target selection, focus styles, labelled clash dialog, focus containment/return and Escape-to-skip. PR #31 adds safe areas and 44px touch targets. | **PARTIALLY FIXED.** VoiceOver/TalkBack, contrast, text scaling and physical-device QA remain. |
+| Reduced motion | PR #38 reduces combat waits, freezes procedural idle phase and haze motion. | **PARTIALLY FIXED.** Renderer still runs its frame loop; battery/performance must be profiled. |
+| Browser timing | PR #38 removes the 10ms global timeout compression and interval-based auto-click. The E2E observes natural auto-advance. | **IMPROVED.** Campaign E2E still disables WebGL and fixes Math.random; renderer and varied RNG are not validated. |
+
+**Current proven state:** Node tests, HTML contract tests, Playwright mobile geometry/hit targets, keyboard target selection, simultaneous clash portrait/result visibility, natural clash auto-advance, explicit slot completion and the first campaign reward path pass in Chromium.
+
+**Still not proven:** physical mobile browsers, WebGL renderer on-device, full encounter balance, long campaign completion, defeat/retry, all EGO/status paths, sustainable economy, production art/audio and server-authoritative gacha integrity.
