@@ -237,6 +237,11 @@ test("multiple ally slots can independently target the same enemy unit", () => {
   assert.ok(html.includes('return [...intentChoices,unitChoice]'), "unit target and intent clashes must coexist in target selection");
 });
 
+test("THREAD drag drop hit-testing searches through layered battlefield elements", () => {
+  assert.ok(html.includes('document.elementsFromPoint(e.clientX,e.clientY).map(node=>node.closest?.(".intent-drop")).find(Boolean)'), "drag hover must resolve an intent beneath decorative layers");
+  assert.ok(html.includes('document.elementsFromPoint(e.clientX,e.clientY).map(node=>node.closest?.("[data-enemy-slot],[data-enemy-unit]")).find(Boolean)'), "drag release must resolve the actual enemy intent or unit target");
+});
+
 test("combat commands use a consistent icon language and distinguish focus from COLLISION", () => {
   assert.ok(html.includes("function threadGlyph(t)"), "THREAD icons must be derived consistently from type and affinity");
   assert.ok(html.includes("actor-thread-glyph"), "the compact mobile skill rail must show icons");
