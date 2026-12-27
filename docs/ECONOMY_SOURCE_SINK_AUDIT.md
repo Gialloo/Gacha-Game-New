@@ -96,7 +96,7 @@ This is not automatically a functional bug: the mapping is consistent in the rev
 ## 4. Economy risks and unproven assumptions
 
 ### E-01 — Stardust has no sink
-<badge color="warning">BLOCKER for a meaningful duplicate loop</badge>
+**BLOCKER — meaningful duplicate loop not demonstrated**
 
 Duplicates award currency, but the inspected UI and mechanics expose no way to spend it. A duplicate therefore creates a balance number, not a meaningful choice or progression reward.
 
@@ -109,24 +109,24 @@ Before designing a sink, answer:
 Do not introduce a universal duplicate-to-character-power conversion by default; that could turn collection duplicates into a hidden power gate.
 
 ### E-02 — No repeatable Star Shard source in the current slice
-<badge color="warning">TEST REQUIRED beyond vertical slice</badge>
+**TEST REQUIRED — beyond the vertical slice**
 
 The three current campaign encounters award one-time first-clear rewards. Replays do not pay again. The README documents no other repeatable Star Shard source in this prototype slice.
 
 This is acceptable for a short proof-of-concept if intentional. It is not evidence of a complete persistent F2P loop. Do not add daily quests, login streaks, stamina, or endless farming as automatic fixes. First define the target play cadence and the repeatable activity the player should want to do.
 
 ### E-03 — Pity progress from free wish is not explicit in UI
-<badge color="warning">CLARITY GAP</badge>
+**CLARITY GAP**
 
 The free wish uses the same pity state as paid pulls. This is mechanically consistent and may be desirable, but the UI should make the rule explicit so players do not misunderstand whether the free wish counts.
 
 ### E-04 — Duplicate value is rarity-based, not character-specific
-<badge color="secondary">DESIGN DECISION REQUIRED</badge>
+**DESIGN DECISION REQUIRED**
 
 Current duplicate conversion is 40 / 12 / 3 by rarity. No character-specific duplicate milestone or ownership cap is present in the inspected summon mechanic. This is simple and legible, but its long-term value cannot be evaluated without a Stardust sink and duplicate-rate simulations.
 
 ### E-05 — Save integrity is not commercial transaction integrity
-<badge color="danger">BLOCKER before paid economy</badge>
+**BLOCKER — before any paid economy**
 
 The current save is stored in browser local storage. The code includes valuable safety behavior (backup recovery, schema migration, write verification, blocked writes for unreadable/future saves), and browser E2E covers several failure cases. Those protections do not make local storage authoritative or tamper-resistant.
 
@@ -140,7 +140,7 @@ Before any real-money purchase, premium currency, paid summon, or valuable accou
 No paid currency or purchase is implemented or approved by this audit.
 
 ### E-06 — Mixed cross-tab transaction race remains unverified
-<badge color="warning">TEST REQUIRED</badge>
+**TEST REQUIRED**
 
 The current E2E coverage verifies two-tab summon-state preservation, but the README explicitly lists a campaign reward racing a summon as unverified. These operations both mutate the same save balance and ownership/progression state. A successful two-tab summon test does not prove that a reward-plus-summon interleaving is safe.
 
