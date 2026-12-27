@@ -323,7 +323,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  </div>
 </div>
 <script type="module">
-import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset, isPlanningPhase } from "./combat-engine.js";
+import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset, isPlanningPhase, isActionPlanComplete } from "./combat-engine.js";
 import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
 import { getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
 import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
@@ -468,7 +468,7 @@ function unitById(id){return [...party,...enemies].find(u=>u.id===id)}
 function slotsFor(u){return u.slots.length?u.slots:[{id:u.id+"-slot-1",index:0}]}
 function selectedAction(){return plan.find(a=>a.slotId===selectedSlot?.slotId)}
 function requiredPlanSlotIds(){return alive(party).filter(u=>!u.panicked&&!u.corroded).flatMap(u=>u.slots.map(s=>s.id))}
-function isPlanComplete(){const ids=requiredPlanSlotIds();return plan.length===ids.length&&ids.every(id=>plan.some(a=>a.slotId===id))}
+function isPlanComplete(){return isActionPlanComplete(requiredPlanSlotIds(),plan)}
 function renderDashboard(){
  const resonance=calculateResonance(plan).bonuses;
  const sorted=party.filter(u=>u.hp>0&&!u.panicked&&!u.corroded).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
