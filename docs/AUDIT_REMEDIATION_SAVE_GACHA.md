@@ -77,3 +77,10 @@ No new currency, monetization, banner rotation, character kits, status effects, 
 
 ### Scope boundary
 These changes do not alter summon rates, pity, currency values, character ownership, combat damage formulas, or campaign reward amounts. They protect the existing game loop rather than redesigning its economy.
+
+
+### Follow-up verification — full campaign persistence (27 Dec 2026)
+
+**PASS / VERIFIED:** Playwright now completes NULL SIGNAL, ECHOES IN STATIC and BROKEN KERNEL in sequence in one browser session. The test confirms each 160-Star-Shard first-clear reward, the ordered clear IDs, and the final 3,680-Star-Shard balance persist across full-page encounter transitions. It uses a test-only enemy fixture to isolate campaign progression and save integrity; it does not claim encounter balance.
+
+CI run #52178260484 passed all 106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test and 6 Playwright E2E scenarios. The EGO end-to-end journey, UI-level save-recovery path, and simultaneous campaign-reward/summon cross-tab race remain open.

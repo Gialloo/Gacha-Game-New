@@ -313,3 +313,10 @@ The latest verified code CI run (#52124234212, commit 72a695f6e23f539b1e1260b6f8
 The remaining browser gaps are full three-encounter campaign completion, a complete EGO player journey, UI-level save-recovery failure tests, and concurrent campaign-claim/summon coverage. Physical iOS/Android, assistive-technology and WebGL device profiling remain untested.
 
 The CI workflows now have a separate maintenance correction in the review branch: current Node 24-compatible GitHub Actions versions replace the deprecated Node 20 action versions. This correction is not considered verified until its own PR checks and preview deployment pass.
+
+
+## Verification correction — full campaign persistence (27 December 2026)
+
+The full three-encounter campaign journey is now covered by a deterministic Playwright E2E test. It completes NULL SIGNAL, ECHOES IN STATIC and BROKEN KERNEL in one browser session and verifies all three first-clear rewards, ordered clear records and final currency persist across full-page encounter navigation. The test weakens enemies through a test-only fixture and does not validate balance.
+
+Latest verified CI run: #52178260484 — 106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test and 6 Playwright E2E tests passed. Remaining browser journey gaps: complete EGO use, UI-level save-recovery failures, UI repeat-clear idempotency and concurrent campaign reward versus summon. Physical iOS/Android, assistive-technology and on-device WebGL performance remain untested.

@@ -1,6 +1,6 @@
-# Gacha-Game-New
+# Astral Atelier — Browser Prototype
 
-A cozy, browser-playable gacha game. No dependencies, build step, account, or purchases required.
+An original character-collection RPG prototype with a browser-based summon screen and a tactical Packet Collision campaign. No account or purchases required.
 
 ## Play
 
@@ -22,6 +22,8 @@ The GitHub Pages preview entry opens the isolated campaign build:
 - See the summon rates up front. A summon is guaranteed Epic or better at least every 10 pulls and Legendary by 60 pulls.
 - Duplicates grant Stardust. Your shards, collection, pity counters, and campaign first-clear records are saved in your browser.
 
+The shard costs, summon rates, pity thresholds, duplicate conversion and first-clear rewards listed here are prototype parameters, not an approved commercial/live-service economy.
+
 ## Packet Collision campaign
 
 - All ten summon characters have original, data-driven combat kits: three normal THREADs and one EGO THREAD each.
@@ -41,18 +43,19 @@ Character identities and authored kits are original Astral Atelier content. Pack
 
 ## Validation status
 
-- The latest verified code CI run (#52124234212, commit `72a695f`) passed **106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test, and 5 Playwright E2E scenarios**.
+- The latest verified code CI run (#52178260484, commit `c240018`) passed **106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test, and 6 Playwright E2E scenarios**.
 - The mobile browser journey covers summon → ownership → party deployment → reload persistence → THREAD selection → enemy-intent targeting, including portrait/landscape viewport checks and keyboard selection.
-- Campaign E2E covers first victory, the +160 Star Shards first-clear reward, persisted clear state, and unlocking/entering encounter two.
+- Campaign E2E completes all three ordered encounters in one browser session, verifies each +160 Star Shards first-clear reward, and confirms all clear records and the final 3,680-Star-Shard balance persist across encounter navigation. A separate first-clear test still checks the initial unlock transition.
+- The full-campaign test uses a test-only weak-enemy fixture to isolate progression and save integrity; it is not evidence of encounter balance.
 - A separate deterministic defeat E2E proves defeat grants no reward and does not unlock the next encounter; a locked encounter URL falls back to the first unlocked stage.
 - Additional E2E checks cover two-tab summon-state preservation and targetability of a panicked enemy without a turn softlock.
-- The latest Pages preview deployment (#52171660422) completed successfully.
+- The preview Pages deployment after the CI runtime upgrade (#52177706429) completed successfully; the full-campaign test change is test-only and does not alter deployed gameplay.
 - Browser automation is not physical iPhone/Safari validation or device-performance QA; the campaign E2E deliberately disables WebGL, so it does not certify the desktop 3D renderer.
 
 ## Remaining release gaps
 
-- Full campaign completion E2E: current browser journey verifies the first victory and enters encounter two, but does not yet clear all three encounters in one persisted run.
 - End-to-end EGO use across a complete encounter, including resource generation, payment, Corruzione and forced/rolled Corrosion. EGO domain rules have unit coverage.
+- UI-level repeat-clear idempotency, corrupt-save recovery/rejected-write handling, and a cross-tab race between a campaign reward and a summon.
 - Full encounter balance and campaign content beyond the three-encounter vertical slice.
 - MEMORY and Tremor are not implemented.
 - Several roster roles still need distinct, mechanically proven payoffs; Luna, Vesper, and Bloom are the clearest gaps.
