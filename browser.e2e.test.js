@@ -152,7 +152,7 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
     assert.equal(await page.locator('#encounterSelect option[value="echoes-in-static"]').isDisabled(), false);
 
     await page.locator("#retryEncounterBtn").click();
-    await page.waitForURL("**/combat.html?encounter=echoes-in-static");
+    await page.waitForURL(url => url.searchParams.get("encounter") === "echoes-in-static");
     assert.equal(await page.locator('#enemyField [data-unit]').count(), 2);
   } finally {
     await browser?.close();
