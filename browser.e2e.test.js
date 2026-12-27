@@ -95,7 +95,7 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     const mobileHud = await page.evaluate(() => {
       const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { bottom:r.bottom, height:r.height }; };
       return { viewportHeight:window.innerHeight, documentHeight:document.documentElement.scrollHeight, commit:rect("#commitBtn"),
-        threadButtons:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(node=>{const r=node.getBoundingClientRect();return {bottom:r.bottom,visible:r.width>0&&r.height>0};}) };
+        threadButtons:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(node=>{const r=node.getBoundingClientRect();return {bottom:r.bottom,height:r.height,visible:r.width>0&&r.height>=44};}) };
     });
     assert.ok(mobileHud.documentHeight <= mobileHud.viewportHeight + 1, "mobile HUD must not require document scrolling");
     assert.ok(mobileHud.commit.bottom <= mobileHud.viewportHeight + 1, "commit action must remain inside the first viewport");
