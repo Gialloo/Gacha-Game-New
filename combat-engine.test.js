@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   bitOneChance, isPlanningPhase, resolveCollision, resolveOneSidedAttack, rollTurnSpeeds, createUnitState,
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
-  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion, calculateCoinDamage, resistanceModifier, calculateLevelPower, payEgoCostUnstable
+  addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion, calculateCoinDamage, resistanceModifier, calculateLevelPower, estimateThreadPower, payEgoCostUnstable
 } from "./combat-engine.js";
 import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
 import { readGachaSave, getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
@@ -428,4 +428,18 @@ test("combat planning handlers and commit enforce phase lock and complete slot a
   ]) assert.match(source, pattern, name + " must reject mutations outside planning");
   assert.match(source, /expectedSlotIds\.some\(id=>!plannedSlots\.has\(id\)/);
   assert.doesNotMatch(source, /Fill unassigned slots with the first THREAD/);
+});
+
+test("planning power estimate reports BIT chance and excludes cracked or destroyed BITs", () => {
+  const estimate = estimateThreadPower(
+    { corruzione: 50, offense: 30, defense: 20 },
+    { basePower: 5, bits: [
+      { coinPower: 2 }, { coinPower: 3 }, { coinPower: 9, cracked: true }, { coinPower: 8, destroyed: true }
+    ] }
+  );
+  assert.equal(estimate.minPower, 5);
+  assert.equal(estimate.maxPower, 10);
+  assert.equal(estimate.expectedPower, 7.5);
+  assert.equal(estimate.bitOneChance, 50);
+  assert.equal(estimate.activeBitCount, 2);
 });
