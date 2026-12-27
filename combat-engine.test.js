@@ -44,6 +44,23 @@ test("Excision BIT destroys opposing Unbreakable BIT",()=>{
     attackerThread:{basePower:9,bits:[{coinPower:0,excision:true}]},defenderThread:{basePower:1,bits:[{coinPower:5,unbreakable:true}]},random:()=>0});
   assert.equal(r.exchanges[0].cracked.type,"EXCISED");assert.equal(r.crackedRetaliation.hitCount,0);
 });
+
+test("cracked or destroyed Excision BIT cannot destroy an Unbreakable BIT", () => {
+  for (const excisionBit of [
+    { coinPower: 0, excision: true, cracked: true },
+    { coinPower: 0, excision: true, destroyed: true }
+  ]) {
+    const r = resolveCollision({
+      attacker: { id: "a", corruzione: 0 }, defender: { id: "d", corruzione: 0 },
+      attackerThread: { basePower: 9, bits: [excisionBit, { coinPower: 0 }] },
+      defenderThread: { basePower: 1, bits: [{ coinPower: 5, unbreakable: true }] },
+      random: () => 0
+    });
+    assert.equal(r.winner, "ATTACKER");
+    assert.equal(r.exchanges[0].cracked.type, "CRACKED_UNBREAKABLE");
+    assert.equal(r.crackedRetaliation.hitCount, 1);
+  }
+});
 test("Guard generates shield and damage consumes shield before HP",()=>{
   const u=createUnitState({id:"u",hp:100}); const guard=resolveGuard(u,{basePower:4,bits:[{coinPower:2}]},()=>0);
   assert.equal(guard.shieldGained,6);const hit=applyDamage(u,10);assert.equal(hit.shieldAbsorbed,6);assert.equal(u.hp,96);
