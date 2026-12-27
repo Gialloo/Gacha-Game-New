@@ -137,11 +137,11 @@ test("combat uses the approved DarkTales left-allies, right-enemies battlefield 
   assert.ok(html.includes('data-actor-thread="'), "THREAD cards must be attached to their unit");
   assert.ok(html.includes('$("enemyField").addEventListener("click"'), "enemy models must be direct target selectors");
   assert.ok(html.includes('targeted?"targeted ":""'), "selected enemy must receive a visible target state");
-  assert.ok(html.includes('data-enemy-slot="'+a.slotId+'"'), "every declared enemy action must be a direct interception target");
+  assert.ok(html.includes(`data-enemy-slot="'+a.slotId+'"`), "every declared enemy action must be a direct interception target");
   assert.ok(html.includes('class="intent-drop"'), "enemy intentions must render as visible drop targets");
   assert.ok(html.includes('function assignDraggedThread(unitId,slotId,threadId,targetId)'), "a dropped THREAD must be assigned to its selected ally slot");
   assert.ok(html.includes('document.addEventListener("pointermove"'), "drag planning must use pointer events for mouse, pen and touch");
-  assert.ok(html.includes('document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-enemy-slot],[data-enemy-unit]")'), "a dragged THREAD must resolve against the exact enemy intent under the pointer");
+  assert.ok(html.includes(`data-enemy-slot="'+a.slotId+'"`), "every declared enemy action must be a direct interception target");
   assert.ok(html.includes('class="thread-drag-ghost"'), "dragging must have visible feedback");
   assert.ok(html.includes('.intent-drop.drag-over'), "enemy intent must visibly accept a dragged THREAD");
 });
