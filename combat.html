@@ -501,8 +501,9 @@ function render(){
  $("phaseCount").textContent="TURN "+String(turn).padStart(2,"0");
  $("phaseHint").textContent=phase==="PLANNING"?"Assign a THREAD to every available slot. Select a target, then commit.":"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
  renderField();renderDashboard();renderSkills();renderTargets();renderResources();renderForecast();
- const requiredPartySlots=party.filter(u=>u.hp>0&&!u.panicked).reduce((count,u)=>count+u.slots.length,0);
- $("commitBtn").disabled=!isPlanningPhase(phase)||plan.length!==requiredPartySlots;
+ const requiredPartySlotIds=party.filter(u=>u.hp>0&&!u.panicked).flatMap(u=>u.slots.map(slot=>slot.id));
+ const plannedSlotIds=new Set(plan.map(action=>action.slotId));
+ $("commitBtn").disabled=!isPlanningPhase(phase)||plannedSlotIds.size!==requiredPartySlotIds.length||requiredPartySlotIds.some(id=>!plannedSlotIds.has(id));
  $("overclockBtn").disabled=!isPlanningPhase(phase)||!selectedSlot||!selectedThread?.ego;
  if(selectedThread?.ego){const overCost=Object.fromEntries(Object.entries(selectedThread.cost??{}).map(([a,n])=>[a,Math.ceil(n*1.5)]));$("overclockBtn").textContent=overclockSelected?(canPayEgoCost(resources,overCost)?"Stable Overclock · ON":"Unstable Overclock · ON"):(canPayEgoCost(resources,overCost)?"Overclock · 1.5×":"Unstable Overclock · 1.5×");}else $("overclockBtn").textContent="Overclock EGO (1.5×)";
  $("guardBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("powerGuardBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("evadeBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("counterBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;$("clashCounterBtn").disabled=!isPlanningPhase(phase)||!selectedSlot;
@@ -871,7 +872,7 @@ async function commitTurn(){
  if(!isPlanningPhase(phase))return;
  const expectedSlotIds=party.filter(u=>u.hp>0&&!u.panicked).flatMap(u=>u.slots.map(slot=>slot.id));
  const plannedSlots=new Set(plan.map(action=>action.slotId));
- if(plannedSlots.size!==expectedSlotIds.length||expectedSlotIds.some(id=>!plannedSlots.has(id))){
+ if(plan.length!==expectedSlotIds.length||plannedSlots.size!==expectedSlotIds.length||expectedSlotIds.some(id=>!plannedSlots.has(id))){
   log("Assign a THREAD or defense to every available slot before committing.");
   render();
   return;
