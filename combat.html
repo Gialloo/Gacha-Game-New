@@ -188,9 +188,9 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 @media(max-width:680px){
  html,body{height:100%;overflow:hidden}body{height:100dvh;min-height:0}
  .top{height:44px;min-height:44px;padding:0 8px;gap:5px;font-size:8px}.brand-mark{width:20px;height:20px;font-size:14px}.brand-lockup{gap:7px}.brand-lockup small{font-size:6px}
- .top-state{gap:6px;font-size:7px}.top-state>a{font-size:7px}.mobile-tools{display:flex;align-items:center;gap:4px}
+ .top-state{gap:6px;font-size:7px}.top-state>a{display:none}.mobile-tools{display:flex;align-items:center;gap:4px}
  .top-tool{min-height:44px;min-width:56px;padding:5px 7px;border:1px solid #8a7358;background:#2c252b;color:#f2e7d9;font-size:8px;font-weight:700;letter-spacing:.04em}
- .wrap{height:calc(100dvh - 44px);min-height:0;overflow:hidden;padding:5px;gap:5px;grid-template-rows:minmax(210px,.92fr) auto minmax(0,1.08fr)}
+ .wrap{height:calc(100dvh - 44px);min-height:0;overflow:hidden;padding:5px;gap:5px;grid-template-rows:minmax(210px,.7fr) auto minmax(0,1.3fr)}
  .stage{min-height:0;display:grid;grid-template-rows:30px minmax(0,1fr) 22px}.stage-head{height:30px;min-height:30px;padding:0 8px;font-size:7px;letter-spacing:.08em}
  .arena{height:100%;min-height:0;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:3px;padding:5px 3px 20px}
  .side{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));align-items:stretch;gap:3px;min-height:0}
@@ -210,11 +210,11 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  .actor-row{display:grid;grid-template-columns:70px minmax(0,1fr);grid-template-rows:1fr;align-items:stretch;gap:5px;min-height:0;padding:3px}
  .actor-head{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;min-height:0}.actor-head strong{font-size:10px;line-height:1.15}.actor-head span{font-size:8px;line-height:1.1}
  .slots{grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr;gap:2px;margin:1px 0 0;min-height:0}.slot{min-width:0;padding:2px 3px;text-align:left}.slot b{font-size:7px;line-height:1.1}.slot small{font-size:6px;margin-top:1px}
- .actor-threads{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0;min-height:0}
+ .actor-threads{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(44px,1fr));gap:3px;margin:0;min-height:0}
  .actor-thread{min-width:0;min-height:0;height:100%;padding:4px 3px;align-items:center;text-align:center;gap:3px}.actor-thread b{font-size:10px;line-height:1.15;overflow-wrap:anywhere}.actor-thread small{font-size:8px;line-height:1.1}
  .defense-actions{height:34px;min-height:34px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:0 0 2px;margin:2px 0 0;scrollbar-width:thin}.defense-actions .btn{flex:0 0 auto;min-height:40px;padding:5px 8px;font-size:8px}
  .command-footer{min-height:38px;gap:5px;margin:0;padding:4px 0 0;border-top:1px solid #ffffff20}.command-utility{gap:3px}.command-utility .btn{min-height:40px;padding:5px 6px;font-size:7px}.commit-btn{min-height:44px;padding:5px 8px;font-size:9px}
- .party-box,.logbox{display:none}.party-box.mobile-open,.logbox.mobile-open{display:block;position:fixed;inset:52px 8px 8px;z-index:140;overflow:auto;max-height:none;background:#17141b;border:1px solid var(--gold);box-shadow:0 12px 40px #000d;padding:12px}
+ .mobile-return{display:block;min-height:44px;margin-top:12px;padding:12px;border:1px solid #8a7358;background:#2c252b;color:#f2e7d9;text-align:center;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.06em}\n .party-box,.logbox{display:none}.party-box.mobile-open,.logbox.mobile-open{display:block;position:fixed;inset:52px 8px 8px;z-index:140;overflow:auto;max-height:none;background:#17141b;border:1px solid var(--gold);box-shadow:0 12px 40px #000d;padding:12px}
  .party-box.mobile-open .party-roster{grid-template-columns:1fr;gap:6px}.party-box.mobile-open .party-choice{padding:9px;font-size:12px;gap:8px}.party-box.mobile-open .party-choice small{font-size:10px}
  .party-box.mobile-open .encounter-picker span{font-size:10px}.party-box.mobile-open .encounter-picker select{min-height:40px;font-size:12px}.party-box.mobile-open .party-controls button{min-height:42px;font-size:11px}
  .logbox.mobile-open .log{min-height:0;max-height:calc(100dvh - 150px);font-size:11px}
@@ -265,7 +265,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
   <div class="resource-row" id="resources"></div>
  </section>
  <aside class="right">
-  <section class="box party-box" id="partyPanel"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><label class="encounter-picker"><span>Campaign encounter</span><select id="encounterSelect" aria-label="Campaign encounter"></select></label><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div></section>
+  <section class="box party-box" id="partyPanel"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><label class="encounter-picker"><span>Campaign encounter</span><select id="encounterSelect" aria-label="Campaign encounter"></select></label><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div><a class="mobile-return" href="./index.html">RETURN TO SUMMONS ↗</a></section>
   <section class="box dashboard-box">
    <div class="box-head"><div class="eyebrow">Command deck / Speed order</div><span class="micro-label">THREAD ASSIGNMENT</span></div>
    <div id="dashboard" class="dashboard"></div>
@@ -458,6 +458,7 @@ function selectedAction(){return plan.find(a=>a.slotId===selectedSlot?.slotId)}
 function renderDashboard(){
  const resonance=calculateResonance(plan).bonuses;
  const sorted=party.filter(u=>u.hp>0).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
+ $("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))";
  $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+'" data-slot="'+s.id+'"><b>'+(a?a.thread.name:"EMPTY SLOT")+'</b><small>'+(a?a.thread.rank+" · "+a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):"Choose THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>'<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'"><b>'+t.name+'</b><small>'+t.rank+' · '+t.basePower+' POWER · '+t.bits.length+' BIT</small></button>').join("")+'</div></div>').join("");
 }
 function renderSkills(){
