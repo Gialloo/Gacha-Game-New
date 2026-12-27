@@ -21,18 +21,16 @@ This closes a substantial part of the original hardcoded-party blocker. It does 
 | Party persistence | KEEP | Separate key; malformed or stale party data falls back to owned IDs. |
 | Combat unit construction | IMPROVE / TEST REQUIRED | Selected IDs are resolved through the catalog and passed to `createUnitState`; covered by catalog/contract tests, not a real browser session. |
 | Victory / defeat | PARTIAL | The encounter reaches a local COMPLETE state and displays Victory or Defeat. |
-| Return to Gacha | PARTIAL | Combat has a return link to Summons. The Gacha page has no direct link to Combat, so the player must know/open `combat.html` manually. |
+| Navigation between Gacha and Combat | KEEP | The Gacha page exposes an “Enter Combat” link in its “New · Combat prototype” panel, and Combat links back to Summons. |
 | Rewards / progression | BLOCKER | No battle reward is granted and no post-battle progression loop is connected. Refresh restarts the fixed encounter. |
 
 ### Fresh-save behavior
 
 The Gacha save initializes with 3,200 Star Shards, one free wish, and an empty `owned` object. The player can summon and obtain a companion using the existing flow. Combat correctly handles the zero-owned state with a message directing the player back to Summons; it does not silently grant a character.
 
-### Navigation blocker
+### Navigation confirmed
 
-The path is technically possible but not discoverable from the Gacha page: the combat page links back to `index.html`, while `index.html` does not link to `combat.html`.
-
-**BLOCKER:** add one clear Combat / Deploy entry point to the Gacha interface in a later, minimal, separately reviewed change. This audit deliberately does not modify `index.html`, summon rates, pity, currency, free-wish state, or duplicate conversion.
+The Gacha page already exposes an **“Enter Combat →”** link in the “New · Combat prototype” panel, and the Combat page has a return link to Summons. The navigation path exists in both directions. No change to `index.html` is needed for navigation.
 
 ### Encounter boundary
 
@@ -76,7 +74,7 @@ The branch reports GitHub Actions run #102 as **74/74 tests passed**. The suite 
 ## Decision register
 
 - **KEEP:** existing summon economy and save schema; separate party save; all ten data-driven kits; Packet Collision's repeated COLLISION/BIT combat grammar.
-- **IMPROVE:** Gacha-to-combat navigation; encounter result presentation; character-specific tactical payoffs; README and spec status accuracy.
+- **IMPROVE:** Encounter result presentation; character-specific tactical payoffs; README and spec status accuracy.
 - **BLOCKER:** no reward-bearing post-battle progression; Bloom's claimed Resonance-specialist identity is not mechanically unique.
 - **TEST REQUIRED:** real browser flow, reload behavior in browser storage, victory and defeat with selected owned teams, responsive/mobile layout, balance across representative encounters.
 - **POSSIBLE DOWNGRADE:** avoid replacing the combat engine, flattening BIT/COLLISION, or introducing a broad new status system just to differentiate the roster.
