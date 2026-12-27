@@ -1239,6 +1239,56 @@ async function resolveAction(action){
  }else if(action.thread.ego&&(!action.thread.corrosion||action.thread.unstableOverclock))applyEgoCorruzioneCost(actor,action.thread);
  action.resolved=true;
 }
+function renderEncounterPicker(){
+ const cleared=new Set(gachaSave.campaignClears??[]);
+ const unlocked=new Set(getUnlockedEncounterIds([...cleared]));
+ $("encounterSelect").innerHTML=ENCOUNTER_CATALOG.map((encounter,index)=>{
+  const isLocked=!unlocked.has(encounter.id),isCleared=cleared.has(encounter.id);
+  return '<option value="'+encounter.id+'" '+(isLocked?"disabled ":"")+'>'+String(index+1).padStart(2,"0")+' · '+encounter.title+(isCleared?" ✓":isLocked?" · LOCKED":"")+'</option>';
+ }).join("");
+ $("encounterSelect").value=activeEncounterId;
+ $("encounterTitle").textContent="ENCOUNTER "+String(ENCOUNTER_CATALOG.findIndex(item=>item.id===activeEncounterId)+1).padStart(2,"0")+" / "+activeEncounter.title;
+}
+function finishEncounter(victory){
+ phase="COMPLETE";
+ let title,copy,rewardText,kicker=victory?"VICTORY / FIRST CLEAR":"ENCOUNTER FAILED";
+ if(victory){
+  const result=applyEncounterVictory(gachaSave,activeEncounterId);
+  if(result.firstClear){
+   const saved=saveGachaSave(localStorage,result.state,CHARACTER_CATALOG,gachaStorageKey,gachaLoad.safeToWrite,initialGachaState);
+   if(saved.ok){
+    gachaSave=result.state;
+    title="SIGNAL CONTAINED";
+    copy="First clear recorded. The next campaign encounter is now available.";
+    rewardText="+"+result.rewardShards+" STAR SHARDS · FIRST-CLEAR REWARD";
+    log("<b>FIRST CLEAR</b> · "+activeEncounter.title+" · +"+result.rewardShards+" Star Shards.");
+    renderEncounterPicker();
+   }else{
+    title="VICTORY · SAVE BLOCKED";
+    copy="The encounter was won, but the reward could not be saved safely. No reward was granted.";
+    rewardText="NO REWARD SAVED · RETURN TO SUMMONS AND CHECK SAVE STATUS";
+    kicker="VICTORY / SAVE NOT WRITTEN";
+   }
+  }else{
+   title="ENCOUNTER CLEARED";
+   copy="This encounter was already completed. Your first-clear reward has already been claimed.";
+   rewardText="REPLAY · NO REPEAT REWARD";
+   kicker="VICTORY / REPLAY";
+  }
+ }else{
+  title="SIGNAL LOST";
+  copy="Your team was defeated. No first-clear reward was granted. Adjust your party and try again.";
+  rewardText="NO REWARD · RETRY WHEN READY";
+ }
+ $("phaseTitle").textContent=victory?"VICTORY":"DEFEAT";
+ $("phaseHint").textContent=copy;
+ $("encounterResultKicker").textContent=kicker;
+ $("encounterResultTitle").textContent=title;
+ $("encounterResultCopy").textContent=copy;
+ $("encounterReward").textContent=rewardText;
+ $("encounterResult").hidden=false;
+ render();
+}
 async function commitTurn(){
  if(!isPlanningPhase(phase))return;
  // Fill unassigned slots with the first THREAD and the least-targeted available enemy slot.
@@ -1258,13 +1308,13 @@ async function commitTurn(){
   await resolveAction(action);
   render();await wait(180);
  }
- if(!alive(enemies).length||!alive(party).length){phase="COMPLETE";$("phaseTitle").textContent=alive(enemies).length||!alive(party).length?"Defeat":"Victory";$("phaseHint").textContent="Encounter complete. Refresh to restart.";log("<b>ENCOUNTER COMPLETE</b>");render();return}
+ if(!alive(enemies).length||!alive(party).length){finishEncounter(!alive(enemies).length&&alive(party).length>0);return}
  for(const u of [...party,...enemies]){
   for(const event of tickStatuses(u,"TURN_END"))log("<b>"+u.name+"</b> suffers "+(event.result?.damage??0)+" end-turn status damage.");
   if(u.staggered){recoverStagger(u);if(!u.staggered)log(u.name+" recovers from STAGGER.");}
   u.shield=0;u.pendingEvade=null;u.pendingCounter=null;
  }
- if(!alive(enemies).length||!alive(party).length){phase="COMPLETE";$("phaseTitle").textContent=alive(enemies).length||!alive(party).length?"Defeat":"Victory";$("phaseHint").textContent="Encounter complete. Refresh to restart.";log("<b>ENCOUNTER COMPLETE</b>");render();return;}
+ if(!alive(enemies).length||!alive(party).length){finishEncounter(!alive(enemies).length&&alive(party).length>0);return;}
  turn++;beginTurn();
 }
 function renderPartyPicker(){
@@ -1279,6 +1329,8 @@ function renderPartyPicker(){
  $("applyPartyBtn").textContent=ownedCharacterIds.length?"Deploy selected party":"No companions available";
 }
 function bind(){
+ $("encounterSelect").addEventListener("change",e=>{if(getUnlockedEncounterIds(gachaSave.campaignClears).includes(e.target.value))window.location.href="./combat.html?encounter="+encodeURIComponent(e.target.value)});
+ $("retryEncounterBtn").onclick=()=>window.location.reload();
  $("partyRoster").addEventListener("change",e=>{
   const checkbox=e.target.closest("[data-party-id]");
   if(!checkbox)return;
@@ -1317,7 +1369,7 @@ function bind(){
  $("overclockBtn").onclick=()=>{if(!isPlanningPhase(phase)||!selectedThread?.ego)return;overclockSelected=!overclockSelected;render();};$("guardBtn").onclick=()=>defenseAction("GUARD");$("powerGuardBtn").onclick=()=>defenseAction("POWER GUARD");$("evadeBtn").onclick=()=>defenseAction("EVADE");$("counterBtn").onclick=()=>defenseAction("COUNTER");$("clashCounterBtn").onclick=()=>defenseAction("CLASH COUNTER");$("commitBtn").onclick=commitTurn;$("undoBtn").onclick=undo;$("resetBtn").onclick=resetPlan;
  $("clashNext").onclick=()=>{$("clashView").classList.remove("open")};
 }
-bind();renderPartyPicker();
+bind();renderEncounterPicker();renderPartyPicker();
 if(party.length){beginTurn();log("Encounter loaded. Select a dashboard slot to plan your first THREAD.");}
 else{
  phase="COMPLETE";render();
