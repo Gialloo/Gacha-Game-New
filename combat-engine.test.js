@@ -5,6 +5,8 @@ import {
   canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, applyDamage,
   addStatus, consumeStatus, useEgo, applyEgoCorruzioneCost, tickStatuses, triggerOnHitStatuses, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, shouldOffset, calculateClashPowerModifier, recoverStagger, raiseStaggerThreshold, applyClashCorruzione, resolveTurnMentalState, getEgoCorrosionChance, rollEgoCorrosion, calculateCoinDamage, resistanceModifier, calculateLevelPower, payEgoCostUnstable
 } from "./combat-engine.js";
+import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
+import { readGachaSave, getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
 
 test("planning mutations are permitted only during the PLANNING phase",()=>{
   assert.equal(isPlanningPhase("PLANNING"),true);
@@ -208,7 +210,17 @@ test("browser combat module initializes against a minimal DOM runtime",()=>{
     return elements.get(id);
   };
   const document={getElementById:element};
-  assert.doesNotThrow(()=>vm.runInNewContext(source,{...combatEngine,document,Math,Promise,console}));
+  const localStorage={
+    getItem(key){
+      if(key==="astral-atelier-save-v1")return JSON.stringify({owned:{luna:1,sol:1,mira:1}});
+      return null;
+    },
+    setItem(){}
+  };
+  assert.doesNotThrow(()=>vm.runInNewContext(source,{
+    ...combatEngine,document,localStorage,CHARACTER_CATALOG,getCharacterDefinition,
+    readGachaSave,getOwnedCharacterIds,readSelectedParty,saveSelectedParty,Math,Promise,console
+  }));
   assert.match(element("turnLabel").textContent,/TURN 01/);
   assert.match(element("dashboard").innerHTML,/LUNA/);
   assert.match(element("enemyField").innerHTML,/NULL DRONE/);
