@@ -24,6 +24,8 @@ on:
       - "combat-html.test.js"
       - "browser.e2e.test.js"
       - "package.json"
+      - "pages-deploy.test.js"
+      - ".github/workflows/preview-deploy.yml"
       - ".github/workflows/combat-tests.yml"
   pull_request:
     paths:
