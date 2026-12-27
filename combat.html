@@ -248,6 +248,112 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
 }
+
+/* Direct THREAD-to-intent planning: mouse, pen and touch share pointer input. */
+.actor-thread{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.actor-thread:active{cursor:grabbing}
+.enemy-intents{display:grid;gap:4px;margin-top:5px}
+.intent-drop{display:flex;flex-direction:column;gap:2px;width:100%;min-height:38px;padding:5px 7px;border:1px solid #a95f64;background:linear-gradient(110deg,#3b242b,#20181f);color:#f3e7d8;text-align:left;cursor:crosshair;touch-action:manipulation}
+.intent-drop b{font-size:9px;line-height:1.15}
+.intent-drop small{font-size:8px;color:#d4b98e;line-height:1.15}
+.intent-drop.drag-over{border:2px solid #f1d28e;background:#68503a;box-shadow:0 0 0 3px #f1d28e33,0 0 22px #f1d28e66}
+.intent-drop.unopposed{border-style:dashed;color:#d7c6a9}
+.intent-own{display:block;color:#9fc4d8;font-size:8px}
+.thread-drag-ghost{position:fixed;z-index:9999;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none;padding:11px 16px;border:2px solid #f1d28e;background:#30232a;color:#fff0d4;box-shadow:0 10px 35px #000b;font:700 12px Arial;letter-spacing:.08em}
+@media(max-width:680px){
+ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+ body{min-height:100dvh;height:auto}
+ .top{position:sticky;top:0;z-index:30;height:calc(48px + env(safe-area-inset-top));min-height:calc(48px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0}
+ .wrap{width:100%;height:auto;min-height:0;overflow:visible;display:flex;flex-direction:column;padding:8px 8px calc(18px + env(safe-area-inset-bottom));gap:10px}
+ .stage{flex:none;overflow:visible}
+ .stage-head{height:auto;min-height:42px;padding:8px 10px;font-size:9px;letter-spacing:.08em;flex-wrap:wrap}
+ .arena{height:auto;min-height:310px;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:5px;padding:14px 7px 28px}
+ .side{display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;gap:10px;min-width:0}
+ .fighter{width:100%;max-width:none;display:flex;flex-direction:column;align-items:stretch;text-align:left}
+ .fighter-art{height:clamp(86px,15vh,128px);align-items:end}
+ .fighter-art svg{height:100%;width:auto;max-width:100%}
+ .fighter-info{padding:7px}
+ .fighter-name{font-size:11px}
+ .fighter-meta{font-size:9px}
+ .intent{font-size:9px;line-height:1.2}
+ .intent-drop{min-height:46px;padding:7px}
+ .intent-drop b{font-size:10px}
+ .intent-drop small{font-size:9px}
+ .fighter-tags{font-size:8px}
+ .arena-mid{gap:9px}.mid-emblem{width:22px;height:22px;font-size:10px}.mid-label{font-size:8px}
+ .arena-caption{font-size:8px;bottom:5px}.arena-caption small{font-size:7px}
+ .arena-foot{min-height:36px;height:auto;padding:8px 10px;font-size:9px}
+ .tactical-bar{height:auto;min-height:0;flex:none;grid-template-columns:minmax(0,1fr) repeat(3,minmax(48px,.35fr));grid-template-rows:auto auto;gap:8px;padding:10px}
+ .forecast-block strong{font-size:14px}.forecast-block small{font-size:10px;line-height:1.3}
+ .forecast-rating{padding-left:6px}.forecast-rating strong{font-size:16px}
+ .micro-label{font-size:8px}
+ .resource-row{grid-column:1/-1;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}
+ .res{font-size:9px;padding:5px 7px}
+ .right{display:grid;flex:none;height:auto;min-height:0;overflow:visible;grid-template-columns:minmax(0,1fr);grid-template-areas:"dashboard" "party" "log";gap:10px}
+ .dashboard-box{position:static;inset:auto;display:block;flex:none;height:auto;min-height:0;overflow:visible;padding:10px}
+ .dashboard{height:auto;min-height:0;overflow:visible;display:grid;grid-template-columns:1fr;grid-template-rows:none;gap:9px;margin-top:10px}
+ .actor-row{display:flex;flex-direction:column;min-height:0;gap:8px;padding:9px}
+ .actor-head{display:flex;justify-content:space-between;align-items:center;min-height:24px;white-space:normal}
+ .actor-head strong{font-size:12px}.actor-head span{font-size:10px}
+ .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:6px;margin:0}
+ .slot{min-width:0;min-height:48px;padding:7px;text-align:left}
+ .slot b{font-size:10px}.slot small{font-size:9px}
+ .actor-threads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;gap:6px;margin:0}
+ .actor-thread{height:auto;min-height:68px;padding:7px;align-items:flex-start;text-align:left;justify-content:center;gap:5px;white-space:normal}
+ .actor-thread b{font-size:11px;line-height:1.2}
+ .actor-thread small{display:block;font-size:9px;line-height:1.2}
+ .command-columns{display:block;min-height:0;overflow:visible;margin-top:10px}
+ .command-columns .command-panel:first-child{display:none}
+ .command-columns .command-panel:last-child{display:block}
+ .targets{display:grid;grid-template-columns:1fr;gap:6px;max-height:none;overflow:visible}
+ .target{min-height:46px;padding:8px;text-align:left;font-size:10px}
+ #selectionHint{display:block;font-size:10px}
+ .defense-actions{height:auto;min-height:0;flex-wrap:wrap;overflow:visible;gap:6px;margin-top:10px}
+ .defense-actions .btn{flex:1 1 30%;min-height:46px;padding:8px;font-size:10px}
+ .command-footer{min-height:0;display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;padding-top:10px}
+ .command-utility{display:flex;flex-wrap:wrap;gap:6px}
+ .command-utility .btn{min-height:44px;padding:9px;font-size:10px}
+ .commit-btn{flex:1 1 100%;min-height:50px;font-size:12px}
+ .party-box,.logbox{display:none}
+ .party-box.mobile-open,.logbox.mobile-open{display:block;position:fixed;inset:calc(54px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));z-index:140;overflow:auto;max-height:none;background:#17141b;border:1px solid var(--gold);box-shadow:0 12px 40px #000d;padding:14px}
+ .party-box.mobile-open .party-choice{padding:10px;font-size:12px}
+ .party-box.mobile-open .party-choice small{font-size:10px}
+ .logbox.mobile-open .log{min-height:0;max-height:calc(100dvh - 180px);font-size:11px}
+ .clash{padding:8px}.clash-card{max-height:calc(100dvh - 16px);padding:12px}
+ .clash-title{font-size:25px}.duel{grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:5px}
+ .clash-portrait{height:clamp(76px,15vh,112px)}
+ .duel-name{font-size:10px}.duel-power{font-size:22px}.coin{width:27px;height:27px}
+ .ego-cine-content{grid-template-columns:1fr;grid-template-rows:minmax(130px,30vh) auto;gap:4px;text-align:center;padding:14px}
+ .ego-cine-art{height:30vh}.ego-cine-copy{border-left:0;border-top:2px solid var(--ego-accent,var(--gold));padding:12px 0 0}
+ .encounter-result-card{padding:18px}
+ .top-state>a{display:none}
+}
+@media(max-width:380px){
+ .actor-threads{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .actor-thread{min-height:60px}
+ .top-state>a{display:none}.brand-lockup small{display:none}
+}
+@media(max-height:520px) and (orientation:landscape) and (max-width:900px){
+ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+ .top{position:sticky;top:0;height:38px;min-height:38px;padding:0 10px}
+ .wrap{height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto;align-items:start;gap:8px;padding:8px}
+ .stage{grid-column:1;grid-row:1;min-width:0}
+ .arena{min-height:210px;height:auto;padding:8px 6px 24px;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}
+ .fighter{max-width:none}.fighter-art{height:clamp(66px,22vh,100px)}
+ .tactical-bar{grid-column:1;grid-row:2;min-height:78px;grid-template-columns:minmax(0,1fr) repeat(3,48px);grid-template-rows:auto auto;padding:7px}
+ .right{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:1fr;grid-template-areas:"dashboard" "party" "log";min-height:0}
+ .dashboard-box{display:block;height:auto;overflow:visible}
+ .dashboard{display:grid;grid-template-columns:1fr;grid-template-rows:none;overflow:visible;height:auto}
+ .actor-row{display:flex;flex-direction:column;min-height:0;padding:6px;gap:5px}
+ .actor-threads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none}
+ .actor-thread{height:auto;min-height:50px}.actor-thread b{font-size:9px}.actor-thread small{display:block;font-size:7px}
+ .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr))}
+ .slot{min-height:42px}.defense-actions{height:auto;min-height:0;flex-wrap:wrap}
+ .defense-actions .btn{min-height:38px;flex:1 1 30%}
+ .command-footer{flex-wrap:wrap}.commit-btn{min-height:42px}
+ .party-box,.logbox{display:none}
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <!-- Mobile HUD regression validation -->
@@ -363,6 +469,7 @@ const enemyPool=[
 const enemies=activeEncounter.enemyIds.map(id=>enemyPool.find(unit=>unit.id===id)).filter(Boolean);
 const resources=Object.fromEntries(affinities.map(a=>[a,0]));
 let turn=1,phase="PLANNING",selectedSlot=null,selectedThread=null,selectedTarget=null,overclockSelected=false,plan=[],enemyPlan=[],speedOrder=[],pending=null,logEntries=[];
+let pointerDrag=null,suppressDashboardClick=false;
 const $=id=>document.getElementById(id), alive=list=>list.filter(u=>u.hp>0);
 const random=()=>Math.random();
 const prefersReducedMotion=typeof window!=="undefined"?(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false):false;
@@ -462,7 +569,12 @@ function fighterHTML(u,ally){
  const pct=Math.max(0,u.hp/u.maxHp*100),tags=[u.staggered?"STAGGER "+u.staggerLevel:"",u.panicked?"PANIC":u.corroded?"CORRODED":u.lowMorale?"LOW MORALE":"", "CORR "+u.corruzione,...Object.entries(u.statuses??{}).map(([id,s])=>id+" "+s.potency+"/"+s.count)].filter(Boolean).join(" · ");
  const thresholdMarks=(u.staggerThresholds??[]).map(v=>'<i style="left:'+Math.max(0,Math.min(100,v/u.maxHp*100))+'%"></i>').join("");
  const intents=(ally?plan:enemyPlan).filter(a=>a.unitId===u.id);
- return '<div class="fighter '+(ally?"ally ":"")+(dead?"dead pose-defeat ":u.staggered?"pose-stagger ":phase==="COMPLETE"&&ally?"pose-victory ":"")+(selected?"selected ":"")+(targeted?"targeted ":"")+'" data-unit="'+u.id+'" role="button" tabindex="'+(dead?-1:0)+'" aria-label="'+(ally?"Select ally ":"Target enemy ")+u.name+", "+u.hp+" of "+u.maxHp+" HP"+'" aria-pressed="'+(selected||targeted?"true":"false")+'" aria-disabled="'+(dead?"true":"false")+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name">'+u.name+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold">'+thresholdMarks+'</div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent">'+(intents.length?intents.map(a=>a.thread.name+(a.targetId?" → "+(unitById(a.targetId)?.name??"—"):"")).join(" / "):"")+'</div><div class="fighter-tags">'+tags+'</div></div></div>';
+ const intentMarkup=ally
+  ?intents.map(a=>'<span class="intent-own">'+a.thread.name+(a.targetName?' → '+a.targetName:'')+'</span>').join('')
+  :intents.length
+   ?intents.map(a=>'<div class="intent-drop" data-enemy-slot="'+a.slotId+'" role="button" tabindex="0" aria-label="Drop a THREAD to intercept '+a.thread.name+'"><b>'+a.thread.name+'</b><small>SPD '+a.speed+' · TARGET '+(unitById(a.targetId)?.name??'—')+'</small></div>').join('')
+   :'<div class="intent-drop unopposed" data-enemy-unit="'+u.id+'" role="button" tabindex="0">NO ACTIVE THREAD · UNOPPOSED</div>';
+ return '<div class="fighter '+(ally?"ally ":"enemy-fighter ")+(dead?"dead pose-defeat ":u.staggered?"pose-stagger ":phase==="COMPLETE"&&ally?"pose-victory ":"")+(selected?"selected ":"")+(targeted?"targeted ":"")+'" data-unit="'+u.id+'" role="'+(ally?"button":"group")+'" tabindex="'+(ally&&!dead?0:-1)+'" aria-label="'+(ally?"Select ally ":"Enemy ")+u.name+", "+u.hp+" of "+u.maxHp+" HP"+'" aria-pressed="'+(selected||targeted?"true":"false")+'" aria-disabled="'+(dead?"true":"false")+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name">'+u.name+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold">'+thresholdMarks+'</div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent '+(ally?"ally-intents":"enemy-intents")+'">'+intentMarkup+'</div><div class="fighter-tags">'+tags+'</div></div></div>';
 }
 function unitById(id){return [...party,...enemies].find(u=>u.id===id)}
 function slotsFor(u){return u.slots.length?u.slots:[{id:u.id+"-slot-1",index:0}]}
@@ -473,7 +585,7 @@ function renderDashboard(){
  const resonance=calculateResonance(plan).bonuses;
  const sorted=party.filter(isUnitCommandable).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
  $("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))";
- $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+'" data-slot="'+s.id+'"><b>'+(a?a.thread.name:"EMPTY SLOT")+'</b><small>'+(a?a.thread.rank+" · "+a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):"Choose THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>'<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'"><b>'+t.name+'</b><small>'+t.rank+' · '+t.basePower+' POWER · '+t.bits.length+' BIT</small></button>').join("")+'</div></div>').join("");
+ $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+'" data-slot="'+s.id+'"><b>'+(a?a.thread.name:"EMPTY SLOT")+'</b><small>'+(a?a.thread.rank+" · "+a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):"Choose THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>'<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" aria-label="Drag '+t.name+' to an enemy declared action"><b>'+t.name+'</b><small>'+t.rank+' · '+t.basePower+' POWER · '+t.bits.length+' BIT</small></button>').join("")+'</div></div>').join("");
 }
 function renderSkills(){
  if(!selectedSlot){$("skillList").innerHTML='<div style="font-size:8px;color:#aaa">Select a unit slot to view its THREADs.</div>';return}
@@ -542,6 +654,14 @@ function chooseThread(id){
  if(thread.ego&&!canPayEgoCost(resources,thread.cost)){log("<b>EGO unavailable:</b> insufficient resources or Corruzione.");return}
  selectedThread=thread;renderDashboard();renderSkills();renderTargets();renderForecast();
  if(selectedTarget)assignThread();
+}
+function assignDraggedThread(unitId,slotId,threadId,targetId){
+ if(!isPlanningPhase(phase))return false;
+ const unit=party.find(u=>u.id===unitId),slot=unit?.slots.find(s=>s.id===slotId),thread=unit?.threads.find(t=>t.id===threadId);
+ if(!unit||!slot||!thread||!isUnitCommandable(unit))return false;
+ selectedSlot={unitId:unit.id,slotId:slot.id};selectedThread=thread;selectedTarget=targetId;overclockSelected=false;
+ assignThread();
+ return true;
 }
 function assignThread(){
  if(!isPlanningPhase(phase)||!selectedSlot||!selectedThread||!selectedTarget)return;
@@ -947,8 +1067,42 @@ function bind(){
   try{saveSelectedParty(localStorage,partyStorageKey,ids,ownedCharacterIds,3);window.location.reload();}
   catch(error){$("partyHint").textContent=error.message;}
  };
+ $("dashboard").addEventListener("pointerdown",e=>{
+  if(!isPlanningPhase(phase))return;
+  const card=e.target.closest("[data-actor-thread]");if(!card)return;
+  const unit=unitById(card.dataset.actorUnit);if(!unit)return;
+  const slot=(selectedSlot?.unitId===unit.id?unit.slots.find(s=>s.id===selectedSlot.slotId):null)??unit.slots.find(s=>!plan.some(a=>a.slotId===s.id))??unit.slots[0];
+  if(!slot)return;
+  pointerDrag={pointerId:e.pointerId,unitId:unit.id,slotId:slot.id,threadId:card.dataset.actorThread,startX:e.clientX,startY:e.clientY,moved:false,ghost:null};
+ });
+ document.addEventListener("pointermove",e=>{
+  if(!pointerDrag||e.pointerId!==pointerDrag.pointerId)return;
+  const dx=e.clientX-pointerDrag.startX,dy=e.clientY-pointerDrag.startY;
+  if(!pointerDrag.moved&&Math.hypot(dx,dy)>7){
+   pointerDrag.moved=true;suppressDashboardClick=true;
+   const source=$( "dashboard").querySelector('[data-actor-thread="'+pointerDrag.threadId+'"]');
+   const ghost=document.createElement("div");ghost.className="thread-drag-ghost";ghost.textContent=source?.querySelector("b")?.textContent??"THREAD";document.body.append(ghost);pointerDrag.ghost=ghost;
+  }
+  if(!pointerDrag.moved)return;
+  e.preventDefault();
+  pointerDrag.ghost.style.left=e.clientX+"px";pointerDrag.ghost.style.top=e.clientY+"px";
+  document.querySelectorAll(".intent-drop.drag-over").forEach(node=>node.classList.remove("drag-over"));
+  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".intent-drop");
+  target?.classList.add("drag-over");
+ });
+ document.addEventListener("pointerup",e=>{
+  if(!pointerDrag||e.pointerId!==pointerDrag.pointerId)return;
+  const drag=pointerDrag;pointerDrag=null;drag.ghost?.remove();
+  document.querySelectorAll(".intent-drop.drag-over").forEach(node=>node.classList.remove("drag-over"));
+  if(!drag.moved)return;
+  const drop=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-enemy-slot],[data-enemy-unit]");
+  if(!drop){log("Drop the THREAD directly onto a declared enemy action.");return;}
+  const targetId=drop.dataset.enemySlot??("unit:"+drop.dataset.enemyUnit);
+  if(!assignDraggedThread(drag.unitId,drag.slotId,drag.threadId,targetId))log("This THREAD cannot be assigned to that slot.");
+ });
  $("dashboard").addEventListener("click",e=>{
   if(!isPlanningPhase(phase))return;
+  if(suppressDashboardClick){suppressDashboardClick=false;return;}
   const slot=e.target.closest("[data-slot]");
   if(slot){chooseSlot(slot.dataset.slot);return;}
   const skill=e.target.closest("[data-actor-thread]");
@@ -967,8 +1121,22 @@ function bind(){
  const activateWithKeyboard=(e,fn)=>{if(e.key!=="Enter"&&e.key!==" ")return;const f=e.target.closest('[role="button"][data-unit]');if(!f)return;e.preventDefault();fn(f);};
  $("allyField").addEventListener("click",e=>selectAllyFieldUnit(e.target.closest("[data-unit]")));
  $("allyField").addEventListener("keydown",e=>activateWithKeyboard(e,selectAllyFieldUnit));
- $("enemyField").addEventListener("click",e=>selectEnemyFieldUnit(e.target.closest("[data-unit]")));
- $("enemyField").addEventListener("keydown",e=>activateWithKeyboard(e,selectEnemyFieldUnit));
+ const selectEnemyIntent=drop=>{
+  if(!drop||!isPlanningPhase(phase))return;
+  selectedTarget=drop.dataset.enemySlot??("unit:"+drop.dataset.enemyUnit);
+  renderTargets();renderField();renderForecast();
+  if(selectedSlot&&selectedThread)assignThread();
+ };
+ $("enemyField").addEventListener("click",e=>{
+  const intent=e.target.closest("[data-enemy-slot],[data-enemy-unit]");
+  if(intent){selectEnemyIntent(intent);return;}
+  selectEnemyFieldUnit(e.target.closest("[data-unit]"));
+ });
+ $("enemyField").addEventListener("keydown",e=>{
+  const intent=e.target.closest("[data-enemy-slot],[data-enemy-unit]");
+  if(intent&&(e.key==="Enter"||e.key===" ")){e.preventDefault();selectEnemyIntent(intent);return;}
+  activateWithKeyboard(e,selectEnemyFieldUnit);
+ });
  $("clashView").addEventListener("keydown",e=>{
   if(e.key==="Escape"&&!$("clashNext").disabled){e.preventDefault();$("clashNext").click();return;}
   if(e.key==="Tab"){e.preventDefault();const focusTarget=$("clashNext").disabled?$("clashView").querySelector(".clash-card"):$("clashNext");focusTarget.focus({preventScroll:true});}
