@@ -30,6 +30,12 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
 .arena-foot{display:flex;justify-content:space-between;border-top:1px solid #ffffff17;padding:7px 12px;font-size:8px;color:var(--muted)}
 .right{display:flex;flex-direction:column;gap:9px;min-width:0}
 .box{background:var(--panel);border:1px solid var(--line);padding:10px}
+.party-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}
+.party-choice{display:flex;align-items:center;gap:6px;border:1px solid #ffffff20;background:#151319;padding:6px;font-size:9px}
+.party-choice small{display:block;color:var(--muted);font-size:7px}
+.party-controls{display:flex;gap:6px;margin-top:8px}
+.party-controls button{flex:1}
+
 .eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold);font-weight:bold;text-transform:uppercase}
 .phase{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.phase strong{font:20px Georgia;color:var(--ink)}
 .resource-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.res{border:1px solid #ffffff24;background:#141217;padding:4px 6px;font-size:8px;color:#d9c9b3}
@@ -77,6 +83,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
  <div class="arena-foot"><span>HOSTILE PACKETS</span><span>YOUR CONNECTION</span></div>
 </main>
 <aside class="right">
+ <section class="box"><div class="eyebrow">Your playable roster · max 3 active</div><div id="partyRoster" class="party-roster"></div><div id="partyHint" style="font-size:8px;color:#b6aaab;margin-top:7px"></div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div></section>
  <section class="box">
   <div class="eyebrow">Battle status</div><div class="phase"><strong id="phaseTitle">Planning</strong><span id="phaseCount" class="res">TURN 01</span></div>
   <div id="phaseHint" style="font-size:8px;color:#b6aaab;margin-top:4px">Assign a THREAD to every available slot. Select a target, then commit.</div>
@@ -110,28 +117,19 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
 </div>
 <script type="module">
 import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset, isPlanningPhase } from "./combat-engine.js";
+import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
+import { readGachaSave, getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
-const party=[
- createUnitState({id:"luna",name:"LUNA",role:"Compiler",hp:130,maxHp:130,speedRange:[3,7],corruzione:35,offense:30,defense:28,deploymentOrder:0,affinity:"LUMEN",resistances:{SLASH:1,PIERCE:1,BLUNT:.75},threads:[
-  {id:"l1",name:"Star Needle",rank:"I",type:"PIERCE",affinity:"LUMEN",basePower:4,bits:[{coinPower:2,onHit:{status:"RUPTURE",potency:1,count:1}},{coinPower:2},{coinPower:2}],description:"Three piercing BITs · Rupture"},
-  {id:"l2",name:"Orbit Break",rank:"II",type:"SLASH",affinity:"EMBER",basePower:5,bits:[{coinPower:3,onHit:{status:"BURN",potency:2,count:2}},{coinPower:3}],description:"Two heavy BITs · Burn"},
-  {id:"l3",name:"Nova Cascade",rank:"III",type:"BLUNT",affinity:"PRISM",basePower:3,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],description:"Three impact BITs · high coin power"},
-  {id:"le",name:"Astral Overwrite",rank:"EGO",type:"PIERCE",affinity:"LUMEN",basePower:8,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],cost:{LUMEN:2,PRISM:1},description:"EGO · Corruzione cost 10",ego:true,corruzioneCost:10,corrosionThread:{id:"le-corrosion",name:"Astral Overwrite / CORROSION",rank:"EGO",type:"PIERCE",affinity:"LUMEN",basePower:10,bits:[{coinPower:5},{coinPower:5},{coinPower:5}],ego:true,corrosion:true,targetMode:"INDISCRIMINATE",description:"Uncontrolled indiscriminate EGO corrosion"}}
- ]}),
- createUnitState({id:"mira",name:"MIRA",role:"Glitch Weaver",hp:112,maxHp:112,speedRange:[4,8],corruzione:48,offense:29,defense:27,deploymentOrder:1,affinity:"TIDE",resistances:{SLASH:1,PIERCE:.75,BLUNT:1},threads:[
-  {id:"m1",name:"Glass Thread",rank:"I",type:"PIERCE",affinity:"TIDE",basePower:4,bits:[{coinPower:2,onHit:{status:"SINKING",potency:2,count:2}},{coinPower:2}],description:"Two piercing BITs · Sinking"},
-  {id:"m2",name:"Folded Horizon",rank:"II",type:"SLASH",affinity:"GROVE",basePower:5,bits:[{coinPower:3,onHit:{status:"RUPTURE",potency:1,count:2}},{coinPower:3},{coinPower:3}],description:"Three slash BITs · Rupture"},
-  {id:"m3",name:"Dream Fracture",rank:"III",type:"BLUNT",affinity:"UMBRA",basePower:3,bits:[{coinPower:4,onHit:{status:"SINKING",potency:2,count:2}},{coinPower:4},{coinPower:4}],description:"Three blunt BITs · Sinking"},
-  {id:"me",name:"Blue Hour",rank:"EGO",type:"BLUNT",affinity:"TIDE",basePower:8,bits:[{coinPower:4},{coinPower:4}],cost:{TIDE:2,UMBRA:1},description:"EGO · Corruzione cost 10",ego:true,corruzioneCost:10,corrosionThread:{id:"me-corrosion",name:"Blue Hour / CORROSION",rank:"EGO",type:"BLUNT",affinity:"TIDE",basePower:10,bits:[{coinPower:5},{coinPower:5},{coinPower:5}],ego:true,corrosion:true,targetMode:"INDISCRIMINATE",description:"Uncontrolled indiscriminate EGO corrosion"}}
- ]}),
- createUnitState({id:"pip",name:"PIPPIN",role:"Firewall",hp:150,maxHp:150,speedRange:[2,6],corruzione:20,offense:31,defense:32,deploymentOrder:2,affinity:"GROVE",resistances:{SLASH:.75,PIERCE:1,BLUNT:.5},threads:[
-  {id:"p1",name:"Shield Bash",rank:"I",type:"BLUNT",affinity:"GROVE",basePower:5,bits:[{coinPower:2,onHit:{status:"RUPTURE",potency:1,count:1}},{coinPower:2}],description:"Two blunt BITs · Rupture"},
-  {id:"p2",name:"Iron Reboot",rank:"II",type:"SLASH",affinity:"EMBER",basePower:5,bits:[{coinPower:3,onHit:{status:"BURN",potency:2,count:2}},{coinPower:3}],description:"Two slash BITs · Burn"},
-  {id:"p3",name:"Fortress Crash",rank:"III",type:"BLUNT",affinity:"GROVE",basePower:4,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],description:"Three blunt BITs · heavy impact"},
-  {id:"pe",name:"Citadel Protocol",rank:"EGO",type:"BLUNT",affinity:"PRISM",basePower:9,bits:[{coinPower:4},{coinPower:4},{coinPower:4}],cost:{GROVE:2,EMBER:1},description:"EGO · Corruzione cost 10",ego:true,corruzioneCost:10,corrosionThread:{id:"pe-corrosion",name:"Citadel Protocol / CORROSION",rank:"EGO",type:"BLUNT",affinity:"PRISM",basePower:11,bits:[{coinPower:5},{coinPower:5},{coinPower:5}],ego:true,corrosion:true,targetMode:"INDISCRIMINATE",description:"Uncontrolled indiscriminate EGO corrosion"}}
- ]})
-];
+const gachaStorageKey="astral-atelier-save-v1";
+const partyStorageKey="astral-atelier-party-v1";
+const gachaSave=readGachaSave(localStorage,gachaStorageKey);
+const ownedCharacterIds=getOwnedCharacterIds(gachaSave,CHARACTER_CATALOG);
+const selectedPartyIds=readSelectedParty(localStorage,partyStorageKey,ownedCharacterIds,3);
+const party=selectedPartyIds.map((id,index)=>{
+ const definition=getCharacterDefinition(id);
+ return createUnitState({...definition,deploymentOrder:index});
+});
 const enemies=[
  createUnitState({id:"drone",name:"NULL DRONE",role:"Hostile packet",hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26,deploymentOrder:0,staggerThreshold:58,resistances:{SLASH:1,PIERCE:1,BLUNT:1},threads:[
   {id:"d1",name:"Null Pulse",basePower:4,bits:[{coinPower:2},{coinPower:2}],type:"BLUNT",affinity:"UMBRA"},
@@ -154,9 +152,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function log(message){logEntries.unshift(message);$("log").innerHTML=logEntries.slice(0,60).map(x=>"<p>"+x+"</p>").join("")}
 function portrait(u){
  const enemy=u===undefined?false:enemies.includes(u);
- const palettes=enemy?{skin:"#665c68",cloth:"#39313f",accent:"#c27c70"}:({luna:{skin:"#e7d2c4",cloth:"#655064",accent:"#d6b27a"},mira:{skin:"#e2d4d0",cloth:"#526f78",accent:"#9ac8c0"},pip:{skin:"#8eb09a",cloth:"#526b5c",accent:"#d6c6a5"}}[u.id]);
+ const palettes=enemy?{skin:"#665c68",cloth:"#39313f",accent:"#c27c70"}:({luna:{skin:"#e7d2c4",cloth:"#655064",accent:"#d6b27a"},sol:{skin:"#f0c99b",cloth:"#8b4b36",accent:"#f0a94d"},mira:{skin:"#e2d4d0",cloth:"#526f78",accent:"#9ac8c0"},orin:{skin:"#d8c6a8",cloth:"#667c8d",accent:"#b6d5dc"},vesper:{skin:"#d6c3d6",cloth:"#46344e",accent:"#c18ab7"},pippin:{skin:"#8eb09a",cloth:"#526b5c",accent:"#d6c6a5"},fern:{skin:"#c5cfa5",cloth:"#4d6549",accent:"#a8bb76"},kip:{skin:"#e4cba8",cloth:"#4c6685",accent:"#e2bd62"},bloom:{skin:"#e9c5d2",cloth:"#78546d",accent:"#e9a5c2"},nix:{skin:"#b8d5d9",cloth:"#456c78",accent:"#8ac4d0"}}[u.id]??{skin:"#d8c9bc",cloth:"#62566a",accent:"#c9b17a"});
  const face=enemy?'<path d="M37 73L63 47 89 73 83 111 63 126 43 111Z" fill="'+palettes.skin+'"/><path d="M45 87L57 87M69 87L81 87" stroke="'+palettes.accent+'" stroke-width="5"/>':'<path d="M38 74Q40 35 63 35Q88 35 89 74L82 111Q63 128 45 111Z" fill="'+palettes.skin+'"/><path d="M46 81Q55 74 60 82M68 82Q75 74 81 81" stroke="#382d37" stroke-width="3" fill="none"/>';
- const head= u.id==="luna"?'<path d="M38 68Q5 4 38 12L60 42 88 11Q120 9 87 70" fill="#9b7894" stroke="'+palettes.accent+'" stroke-width="3"/>':u.id==="mira"?'<path d="M42 63Q4 28 17 10Q50 20 62 47Q80 17 110 12Q118 40 85 68" fill="#91b9b2" stroke="'+palettes.accent+'" stroke-width="3"/>':u.id==="pip"?'<path d="M42 55Q18 7 42 9L62 38 83 9Q109 13 83 57" fill="#73947c" stroke="'+palettes.accent+'" stroke-width="3"/>':'<path d="M25 67L34 16 63 32 91 13 101 68" fill="#4a414f" stroke="'+palettes.accent+'" stroke-width="4"/>';
+ const head= u.id==="luna"?'<path d="M38 68Q5 4 38 12L60 42 88 11Q120 9 87 70" fill="#9b7894" stroke="'+palettes.accent+'" stroke-width="3"/>':u.id==="mira"?'<path d="M42 63Q4 28 17 10Q50 20 62 47Q80 17 110 12Q118 40 85 68" fill="#91b9b2" stroke="'+palettes.accent+'" stroke-width="3"/>':u.id==="pippin"?'<path d="M42 55Q18 7 42 9L62 38 83 9Q109 13 83 57" fill="#73947c" stroke="'+palettes.accent+'" stroke-width="3"/>':'<path d="M25 67L34 16 63 32 91 13 101 68" fill="#4a414f" stroke="'+palettes.accent+'" stroke-width="4"/>';
  return '<svg viewBox="0 0 126 220" aria-label="'+u.name+'"><ellipse cx="63" cy="210" rx="38" ry="6" fill="#000" opacity=".6"/>'+head+face+'<path d="M42 119L84 119 103 199 23 199Z" fill="'+palettes.cloth+'" stroke="#2b252d" stroke-width="4"/><path d="M44 124L63 153 82 124 78 191 48 191Z" fill="'+palettes.accent+'" opacity=".65"/><path d="M31 158L13 200M95 158L113 200" stroke="'+palettes.cloth+'" stroke-width="13" stroke-linecap="round"/></svg>';
 }
 function renderField(){
@@ -510,7 +508,31 @@ async function commitTurn(){
  if(!alive(enemies).length||!alive(party).length){phase="COMPLETE";$("phaseTitle").textContent=alive(enemies).length||!alive(party).length?"Defeat":"Victory";$("phaseHint").textContent="Encounter complete. Refresh to restart.";log("<b>ENCOUNTER COMPLETE</b>");render();return;}
  turn++;beginTurn();
 }
+function renderPartyPicker(){
+ const selected=new Set(selectedPartyIds);
+ $("partyRoster").innerHTML=ownedCharacterIds.length?CHARACTER_CATALOG.filter(c=>ownedCharacterIds.includes(c.id)).map(c=>
+  '<label class="party-choice"><input type="checkbox" data-party-id="'+c.id+'" '+(selected.has(c.id)?"checked":"")+'><span><b>'+c.name+'</b><small>'+c.rarity+' · '+c.role+'</small></span></label>'
+ ).join(""):'<div style="grid-column:1/-1;font-size:9px;color:#c5babc">No companions owned yet. Return to Summons and make your first wish.</div>';
+ $("partyHint").textContent=ownedCharacterIds.length
+  ? "Choose up to 3 owned companions. Your selected party is saved separately from summon currency and pity."
+  : "Summon at least one companion before entering combat.";
+ $("applyPartyBtn").disabled=ownedCharacterIds.length===0;
+ $("applyPartyBtn").textContent=ownedCharacterIds.length?"Deploy selected party":"No companions available";
+}
 function bind(){
+ $("partyRoster").addEventListener("change",e=>{
+  const checkbox=e.target.closest("[data-party-id]");
+  if(!checkbox)return;
+  const checked=[...$("partyRoster").querySelectorAll("[data-party-id]:checked")];
+  if(checked.length>3){checkbox.checked=false;$("partyHint").textContent="The active party is limited to 3 companions.";return;}
+  $("partyHint").textContent=checked.length+" / 3 companions selected.";
+ });
+ $("applyPartyBtn").onclick=()=>{
+  const ids=[...$("partyRoster").querySelectorAll("[data-party-id]:checked")].map(x=>x.dataset.partyId);
+  if(!ids.length||ids.length>3)return;
+  try{saveSelectedParty(localStorage,partyStorageKey,ids,ownedCharacterIds,3);window.location.reload();}
+  catch(error){$("partyHint").textContent=error.message;}
+ };
  $("dashboard").addEventListener("click",e=>{const b=e.target.closest("[data-slot]");if(b)chooseSlot(b.dataset.slot)});
  $("skillList").addEventListener("click",e=>{const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
  $("targetList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;renderTargets();assignThread()}});
@@ -518,6 +540,13 @@ function bind(){
  $("overclockBtn").onclick=()=>{if(!isPlanningPhase(phase)||!selectedThread?.ego)return;overclockSelected=!overclockSelected;render();};$("guardBtn").onclick=()=>defenseAction("GUARD");$("powerGuardBtn").onclick=()=>defenseAction("POWER GUARD");$("evadeBtn").onclick=()=>defenseAction("EVADE");$("counterBtn").onclick=()=>defenseAction("COUNTER");$("clashCounterBtn").onclick=()=>defenseAction("CLASH COUNTER");$("commitBtn").onclick=commitTurn;$("undoBtn").onclick=undo;$("resetBtn").onclick=resetPlan;
  $("clashNext").onclick=()=>{$("clashView").classList.remove("open")};
 }
-bind();beginTurn();log("Encounter loaded. Select a dashboard slot to plan your first THREAD.");
+bind();renderPartyPicker();
+if(party.length){beginTurn();log("Encounter loaded. Select a dashboard slot to plan your first THREAD.");}
+else{
+ phase="COMPLETE";render();
+ $("phaseTitle").textContent="No companions";
+ $("phaseHint").textContent="Summon a companion, then return here to build your party.";
+ log("<b>NO PLAYABLE PARTY</b> · Open Summons and obtain at least one companion.");
+}
 </script>
 </body></html>

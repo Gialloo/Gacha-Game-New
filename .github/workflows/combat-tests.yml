@@ -6,6 +6,10 @@ on:
       - "combat.html"
       - "combat-engine.js"
       - "combat-engine.test.js"
+      - "character-catalog.js"
+      - "character-catalog.test.js"
+      - "party-storage.js"
+      - "party-storage.test.js"
       - "package.json"
       - ".github/workflows/combat-tests.yml"
   pull_request:
@@ -13,6 +17,10 @@ on:
       - "combat.html"
       - "combat-engine.js"
       - "combat-engine.test.js"
+      - "character-catalog.js"
+      - "character-catalog.test.js"
+      - "party-storage.js"
+      - "party-storage.test.js"
       - "package.json"
       - ".github/workflows/combat-tests.yml"
 jobs:
