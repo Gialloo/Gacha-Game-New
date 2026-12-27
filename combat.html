@@ -976,7 +976,7 @@ function bind(){
  enableBattlefieldKeyboard($("allyField"));
  enableBattlefieldKeyboard($("enemyField"));
  $("clashView").addEventListener("keydown",e=>{
-  if(e.key==="Tab"){e.preventDefault();$("clashNext").focus();}
+  if(e.key==="Tab"){e.preventDefault();if($("clashNext").disabled)$("clashView").focus();else $("clashNext").focus();}
   if(e.key==="Escape"&&!$("clashNext").disabled){e.preventDefault();$("clashNext").click();}
  });
 
