@@ -294,8 +294,13 @@
           </div>`).join("")}</div>`;
         $("results").scrollIntoView({ behavior: "smooth", block: "nearest" });
       };
-      const pull = (count, free = false) => {
+      const performPull = (count, free = false) => {
+        const latest = loadGachaSave(localStorage, characters, storageKey, initial);
+        state = latest.state;
+        saveSafe = latest.safeToWrite;
+        saveWarning = latest.warning;
         if (!saveSafe) {
+          update();
           $("toast").textContent = saveWarning || "Saving is disabled to protect your existing progress.";
           return;
         }
@@ -306,6 +311,7 @@
         } else {
           const cost = count * SUMMON_RULES.costPerSummon;
           if (state.gems < cost) {
+            update();
             $("toast").textContent = "Not quite enough Star Shards for that summon.";
             return;
           }
@@ -322,6 +328,29 @@
         $("toast").textContent = "";
         renderResults(pulls);
       };
+      const pull = (count, free = false) => {
+        if (navigator.locks?.request) {
+          $("singleBtn").disabled = true;
+          $("tenBtn").disabled = true;
+          $("freeBtn").disabled = true;
+          navigator.locks.request("astral-atelier-save-v1", { mode: "exclusive" }, () => performPull(count, free))
+            .catch(error => {
+              $("toast").textContent = "The save is busy or unavailable. Please try again.";
+              update();
+            });
+          return;
+        }
+        performPull(count, free);
+      };
+      window.addEventListener("storage", event => {
+        if (event.key !== storageKey && event.key !== storageKey + ":backup") return;
+        const latest = loadGachaSave(localStorage, characters, storageKey, initial);
+        state = latest.state;
+        saveSafe = latest.safeToWrite;
+        saveWarning = latest.warning;
+        update();
+        if (saveWarning) $("toast").textContent = saveWarning;
+      });
       $("singleBtn").addEventListener("click", () => pull(1));
       $("tenBtn").addEventListener("click", () => pull(10));
       $("freeBtn").addEventListener("click", () => pull(1, true));
