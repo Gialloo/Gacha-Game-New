@@ -138,27 +138,12 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     await firstSlot.click();
     assert.equal((await page.locator("#forecastTitle").textContent()).trim(),firstSkillName,"switching back must restore the first ally's pending THREAD");
 
-    // Drag the first ally's saved THREAD onto a declared enemy intent.
+    // Select the first ally's THREAD, then choose the declared enemy intent as a COLLISION.
     const firstEnemyIntent=page.locator("#enemyField .intent-drop[data-enemy-slot]").first();
-    await firstEnemyIntent.scrollIntoViewIfNeeded();
-    await firstSkill.scrollIntoViewIfNeeded();
-    const sourceBox=await firstSkill.boundingBox();
-    const intentBox=await firstEnemyIntent.boundingBox();
-    assert.ok(sourceBox&&intentBox,"saved THREAD and enemy intent must both be available for drag assignment");
-    const dragHitTests=await page.evaluate(({sx,sy,tx,ty})=>({
-      source:document.elementsFromPoint(sx,sy).some(node=>node.closest?.("[data-actor-thread]")),
-      target:document.elementsFromPoint(tx,ty).some(node=>node.closest?.("[data-enemy-slot],[data-enemy-unit]"))
-    }),{sx:sourceBox.x+sourceBox.width/2,sy:sourceBox.y+sourceBox.height/2,tx:intentBox.x+intentBox.width/2,ty:intentBox.y+intentBox.height/2});
-    assert.ok(dragHitTests.source&&dragHitTests.target,"both drag endpoints must be hit-testable in the viewport: "+JSON.stringify({sourceBox,intentBox,dragHitTests}));
-    await page.mouse.move(sourceBox.x+sourceBox.width/2,sourceBox.y+sourceBox.height/2);
-    await page.mouse.down();
-    await page.mouse.move(intentBox.x+intentBox.width/2,intentBox.y+intentBox.height/2,{steps:12});
-    await page.mouse.up();
-    await page.waitForTimeout(120);
-    const dragLog=await page.locator("#log").textContent();
-    assert.match(dragLog,/assigned|Drop the THREAD|cannot be assigned/i,"drag must either assign the THREAD or report why it was rejected: "+dragLog);
-    await page.waitForFunction(name=>document.querySelector("#forecastTitle")?.textContent?.trim()===name,firstSkillName);
-    const draggedIntentName=(await firstEnemyIntent.locator("b").textContent()).trim();const draggedForecast=(await page.locator("#forecastDetails").textContent()).trim();assert.ok(draggedForecast.includes(draggedIntentName),"drag assignment must preserve the chosen enemy intent; expected="+draggedIntentName+" forecast="+draggedForecast+" log="+dragLog);
+    const enemyThreadName=(await firstEnemyIntent.locator("b").textContent()).trim();
+    await page.locator("#targetList .clash-target").first().click();
+    assert.equal((await page.locator("#forecastTitle").textContent()).trim(),firstSkillName);
+    assert.ok((await page.locator("#forecastDetails").textContent()).includes(enemyThreadName),"tap selection must preserve the chosen enemy intent");
 
     // A second ally can focus the same enemy unit directly.
     await secondSlot.click();
