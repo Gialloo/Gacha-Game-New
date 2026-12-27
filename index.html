@@ -246,7 +246,7 @@
         { id: "bloom", name: "Bloom", title: "Petal Dancer", rarity: "Rare", emoji: "🐰" },
         { id: "nix", name: "Nix", title: "Little Tidecaller", rarity: "Rare", emoji: "🦦" }
       ];
-      const initial = { gems: 3200, dust: 0, legendPity: 0, epicPity: 0, owned: {}, freeUsed: false };
+      const initial = { gems: 3200, dust: 0, legendPity: 0, epicPity: 0, owned: {}, freeUsed: false, campaignClears: [] };
       const storageKey = "astral-atelier-save-v1";
       const loadedSave = loadGachaSave(localStorage, characters, storageKey, initial);
       let state = loadedSave.state;
