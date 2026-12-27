@@ -134,3 +134,11 @@ test("combat uses the approved DarkTales left-allies, right-enemies battlefield 
   assert.ok(html.includes('$("enemyField").addEventListener("click"'), "enemy models must be direct target selectors");
   assert.ok(html.includes('targeted?"targeted ":""'), "selected enemy must receive a visible target state");
 });
+
+
+test("summon screen does not promise a non-existent featured banner or cross-banner pity", () => {
+  assert.ok(gachaIndex.includes("STANDARD SUMMONS · PROTOTYPE"));
+  assert.ok(gachaIndex.includes("one summon pool"));
+  assert.ok(!gachaIndex.includes("LIMITED · FEATURED"));
+  assert.ok(!gachaIndex.includes("carry over between banners"));
+});
