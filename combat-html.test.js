@@ -288,3 +288,16 @@ test("combat deck includes a concise accessible first-turn guide", () => {
   ]) assert.ok(html.includes(phrase), "quick guide is missing: " + phrase);
   assert.ok(html.includes(".combat-guide summary{min-height:40px"), "mobile guide summary must remain a comfortable touch target");
 });
+
+
+test("combat HUD has strong visual hierarchy, icon-led THREAD cards and tactical button glyphs", () => {
+  const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
+  assert.ok(style.includes(".stage-head{\n height:42px"), "battlefield header must read as the primary scene frame");
+  assert.ok(style.includes(".actor-thread-glyph{\n grid-column:1;grid-row:1/3"), "THREAD cards must lead with a prominent ability glyph");
+  assert.ok(style.includes("#commitBtn:before{content:\"✦\""), "commit action must have a distinct primary-action icon");
+  assert.ok(style.includes("#guardBtn:before{content:\"◈\""), "defense controls must use recognizable action glyphs");
+  assert.ok(style.includes(".target.focus-target{border-left:3px solid #a8bf91}"), "direct FOCUS targets must remain visually distinct");
+  assert.ok(style.includes(".target.clash-target{border-left:3px solid #d27678}"), "COLLISION targets must remain visually distinct");
+  assert.ok(style.includes(".actor-row.active{\n border-color:#e6c27d"), "active ally must have a high-contrast focus state");
+  assert.ok(style.includes(".commit-btn{\n min-height:48px"), "primary turn action must be prominent and touch-friendly");
+});
