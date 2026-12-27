@@ -626,12 +626,18 @@ function renderDashboard(){
 function renderSkills(){
  if(!selectedSlot){$("skillList").innerHTML='<div style="font-size:8px;color:#aaa">Select a unit slot to view its THREADs.</div>';return}
  const u=unitById(selectedSlot.unitId),chosen=selectedAction();
- $("skillList").innerHTML=u.threads.map(t=>'<button class="skill '+(selectedThread?.id===t.id?"selected":"")+'" data-thread="'+t.id+'"><span class="rank">'+t.rank+'</span><span><strong>'+t.name+'</strong><small>'+t.description+' · '+t.type+' · '+t.affinity+'</small></span><span class="coins">'+t.basePower+' POWER<br>'+t.bits.length+' BIT</span></button>').join("");
+ $("skillList").innerHTML=u.threads.map(t=>{
+  const assigned=chosen?.thread?.id===t.id,active=selectedThread?.id===t.id;
+  const glyph=({ATTACK:"⚔",SLASH:"⚔",PIERCE:"➶",BLUNT:"✦",GUARD:"⬡",EGO:"✧"})[t.type]??(t.ego?"✧":"◈");
+  return '<button class="skill '+(active?"selected ":"")+(assigned?"assigned":"")+'" data-thread="'+t.id+'" aria-pressed="'+(active||assigned)+'"><span class="rank skill-glyph" aria-hidden="true">'+glyph+'</span><span><strong>'+t.name+(assigned?' <em class="assigned-mark">ASSIGNED</em>':'')+'</strong><small>'+t.description+' · '+t.type+' · '+t.affinity+'</small></span><span class="coins">'+t.basePower+' POWER<br>'+t.bits.length+' BIT</span></button>';
+ }).join("");
 }
 function renderTargets(){
  const choices=enemies.filter(unit=>unit.hp>0).flatMap(unit=>{
   const actions=enemyPlan.filter(action=>action.unitId===unit.id&&!action.resolved);
-  return actions.length?actions.map(action=>({id:action.slotId,label:unit.name+" · "+action.thread.name+" · SPD "+action.speed+" · → "+(unitById(action.targetId)?.name??"—")})):[{id:"unit:"+unit.id,label:unit.name+" · NO ACTIVE THREAD · UNOPPOSED"}];
+  const unitChoice={id:"unit:"+unit.id,label:"TARGET UNIT · "+unit.name+" · UNOPPOSED"};
+  const intentChoices=actions.map(action=>({id:action.slotId,label:"CLASH · "+unit.name+" · "+action.thread.name+" · SPD "+action.speed}));
+  return [unitChoice,...intentChoices];
  });
  $("targetList").innerHTML=choices.map(choice=>'<button class="target '+(selectedTarget===choice.id?"selected":"")+'" data-target="'+choice.id+'">'+choice.label+'</button>').join("")||"No living enemies available";
 }
@@ -666,7 +672,7 @@ function render(){
  $("turnLabel").textContent="TURN "+String(turn).padStart(2,"0")+" · "+phase;
  $("phaseTitle").textContent=phase==="PLANNING"?"PLANNING PHASE":phase==="RESOLVING"?"COLLISION IN PROGRESS":"ENCOUNTER COMPLETE";
  $("phaseCount").textContent="TURN "+String(turn).padStart(2,"0");
- $("phaseHint").textContent=phase==="PLANNING"?(requiredSlots.length?"Drag a THREAD onto an enemy intent (or an unopposed enemy) for each ally slot. "+plan.length+"/"+requiredSlots.length+" assigned.":"No ally actions available. Commit to resolve the enemy turn."):"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
+ $("phaseHint").textContent=phase==="PLANNING"?(requiredSlots.length?"Choose a THREAD, then target an enemy unit or one of its intents. Assigned actions stay saved when you switch slots. "+plan.length+"/"+requiredSlots.length+" assigned.":"No ally actions available. Commit to resolve the enemy turn."):"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
  renderField();renderDashboard();renderSkills();renderTargets();renderResources();renderForecast();
  $("commitBtn").disabled=!isPlanningPhase(phase)||!isPlanComplete();
  $("overclockBtn").disabled=!isPlanningPhase(phase)||!selectedSlot||!selectedThread?.ego;
@@ -680,7 +686,11 @@ function chooseSlot(id){
  const unit=party.find(u=>u.slots.some(s=>s.id===id))||party.find(u=>u.id===id.split("-slot-")[0]);
  if(!isUnitCommandable(unit))return;
  const slot=unit.slots.find(s=>s.id===id)||unit.slots[0];
- selectedSlot={unitId:unit.id,slotId:slot.id};selectedThread=null;selectedTarget=null;overclockSelected=false;
+ const committed=plan.find(a=>a.slotId===slot.id);
+ selectedSlot={unitId:unit.id,slotId:slot.id};
+ selectedThread=committed?.thread??null;
+ selectedTarget=committed?(committed.targetSlotId??("unit:"+committed.targetId)):null;
+ overclockSelected=Boolean(committed?.thread?.overclock);
  render();
 }
 function chooseThread(id){
@@ -1163,7 +1173,7 @@ function bind(){
  $("skillList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
  $("targetList").addEventListener("click",e=>{if(!isPlanningPhase(phase))return;const b=e.target.closest("[data-target]");if(b){selectedTarget=b.dataset.target;renderTargets();assignThread()}});
  const selectAllyFieldUnit=f=>{if(!isPlanningPhase(phase)||!f)return;const u=party.find(x=>x.id===f.dataset.unit);if(u?.hp>0&&u.slots[0])chooseSlot(u.slots[0].id);};
- const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find(u=>u.id===f.dataset.unit&&u.hp>0);if(!unit)return;const action=enemyPlan.find(a=>a.unitId===unit.id&&!a.resolved);selectedTarget=action?.slotId??("unit:"+unit.id);renderTargets();renderField();renderForecast();if(selectedSlot&&selectedThread)assignThread();};
+ const selectEnemyFieldUnit=f=>{if(!f||!isPlanningPhase(phase))return;const unit=enemies.find(u=>u.id===f.dataset.unit&&u.hp>0);if(!unit)return;selectedTarget="unit:"+unit.id;renderTargets();renderField();renderForecast();if(selectedSlot&&selectedThread)assignThread();};
  const activateWithKeyboard=(e,fn)=>{if(e.key!=="Enter"&&e.key!==" ")return;const f=e.target.closest('[role="button"][data-unit]');if(!f)return;e.preventDefault();fn(f);};
  $("allyField").addEventListener("click",e=>selectAllyFieldUnit(e.target.closest("[data-unit]")));
  $("allyField").addEventListener("keydown",e=>activateWithKeyboard(e,selectAllyFieldUnit));
