@@ -140,7 +140,7 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
 
     // Two different allies can now focus the same enemy unit with separate actions.
     const focusTarget=page.locator("#targetList .focus-target").first();
-    const sharedTargetName=(await focusTarget.locator("small").textContent()).trim();
+    const sharedTargetName=(await focusTarget.locator("small").textContent()).trim().replace(/ · UNOPPOSED$/,"");
     await focusTarget.click();
     await secondSlot.click();
     await page.locator("#targetList .focus-target").first().click();
