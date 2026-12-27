@@ -1,5 +1,7 @@
 import { makeRandom, resolveOneSidedAttack, resolveCollision, createUnitState } from "../combat-engine.js";
 import { CHARACTER_CATALOG } from "../character-catalog.js";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const CORRUZIONE_LEVELS = [0, 25, 50, 75, 100];
 const seedFor = (text, sample) => {
@@ -84,7 +86,7 @@ function printReport(report) {
   }
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const attackSamples = Math.max(1, Number(process.env.ATTACK_SAMPLES) || 1000);
   const collisionSamples = Math.max(1, Number(process.env.COLLISION_SAMPLES) || 200);
   printReport(runCombatDiagnostics({ attackSamples, collisionSamples }));
