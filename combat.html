@@ -91,6 +91,31 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .slot b{display:block;font-size:8px;overflow-wrap:anywhere}.slot small{display:block;color:#b9acaa;font-size:7px;margin-top:3px;overflow-wrap:anywhere}
 .actor-threads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:3px}
 .actor-thread{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:45px;padding:5px 4px;text-align:left;border:1px solid #655159;border-left:2px solid #9a5556;background:linear-gradient(145deg,#39262d,#171318);color:#f2e7d9}
+.actor-thread{position:relative;align-items:flex-start;overflow:hidden;border-radius:4px;transition:transform .12s,border-color .12s,background .12s}
+.actor-thread:active{transform:translateY(1px)}
+.actor-thread-glyph{display:grid;place-items:center;width:22px;height:22px;border:1px solid #b89767;border-radius:50%;background:radial-gradient(circle at 30% 25%,#70515a,#241c25 75%);color:#f1d49b;font:16px Georgia;flex:0 0 auto}
+.actor-thread.has-assignment:after{content:"•";position:absolute;right:4px;top:2px;color:#b8d3a2;font-size:15px}
+.actor-thread b{font-size:8px;line-height:1.15;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.actor-thread small{font-size:7px;color:#d4b98e;line-height:1.1}
+.slot{position:relative;border-radius:3px;transition:border-color .12s,background .12s}
+.slot-index{display:inline-grid;place-items:center;width:14px;height:14px;margin:0 auto 2px;border:1px solid #8a7358;border-radius:50%;font:8px Georgia;color:#d8bd8b}
+.slot.filled{border-color:#899b7a;background:linear-gradient(145deg,#30382e,#211e25)}
+.slot.filled .slot-index{border-color:#a9bd91;color:#d3e2c2}
+.actor-head strong{letter-spacing:.04em}
+.fighter-name{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.focus-mark{padding:2px 4px;border:1px solid #e6c88e;background:#6c3e3b;color:#ffe9bb;font:700 7px Arial;letter-spacing:.1em}
+.target{display:flex;align-items:center;gap:7px;min-width:0;border-radius:4px;text-align:left}
+.target-glyph{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border:1px solid #927653;border-radius:50%;font:16px Georgia;color:#f0d39a}
+.target-copy{display:grid;gap:2px;min-width:0}
+.target-copy b{font:700 7px Arial;letter-spacing:.12em;color:#d8bc8d}
+.target-copy small{font:8px Arial;color:#e5d9cd;overflow-wrap:anywhere}
+.target.focus-target{border-left:2px solid #9aaf89}
+.target.clash-target{border-left:2px solid #b96c70}
+.target.focus-target .target-glyph{color:#c3d6b2;border-color:#839b77}
+.target.clash-target .target-glyph{color:#e8a4a0;border-color:#a65d62}
+.target.selected{background:#46333a;box-shadow:inset 0 0 0 1px var(--gold)}
+.empty-command{padding:12px;border:1px dashed #66545a;color:#a99da0;font-size:9px;letter-spacing:.12em;text-align:center}
+
 .actor-thread b{font-size:7px;line-height:1.2;overflow-wrap:anywhere}.actor-thread small{font-size:6px;color:#d4b98e;line-height:1.2}
 .actor-thread.selected{border-color:#edcf91;background:linear-gradient(145deg,#684047,#292027);box-shadow:inset 0 0 0 1px #edcf9140}
 .command-columns{display:none}
@@ -224,7 +249,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  .actor-head{grid-column:1/-1;grid-row:1;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:4px;min-height:0;white-space:nowrap}.actor-head strong{font-size:11px;line-height:1.15}.actor-head span{font-size:9px;line-height:1.1}
  .slots{grid-column:1/4;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:2px;margin:0;min-height:44px}.slot{min-width:44px;min-height:44px;padding:2px;text-align:center;overflow:hidden}.slot b{font-size:9px;line-height:1.1}.slot small{font-size:8px;margin-top:1px}
  .actor-threads{grid-column:4;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:44px;gap:2px;margin:0;min-height:44px}
- .actor-thread{min-width:0;min-height:44px;height:44px;padding:2px;align-items:center;justify-content:center;text-align:center;gap:1px;overflow:hidden;white-space:normal}.actor-thread b{font-size:12px;line-height:1.05;overflow-wrap:anywhere}.actor-thread small{display:none;font-size:9px;line-height:1.1}
+ .actor-thread{min-width:0;min-height:44px;height:44px;padding:2px;align-items:center;justify-content:center;text-align:center;gap:1px;overflow:hidden;white-space:normal}.actor-thread-glyph{width:20px;height:20px;font-size:14px}.actor-thread b{font-size:8px;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.actor-thread small{display:block;font-size:7px;line-height:1.05;white-space:nowrap}
  .defense-actions{height:44px;min-height:44px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:0 0 2px;margin:2px 0 0;scrollbar-width:thin}.defense-actions .btn{flex:0 0 auto;min-height:44px;padding:5px 8px;font-size:9px}
  .command-footer{min-height:38px;gap:5px;margin:0;padding:4px 0 0;border-top:1px solid #ffffff20}.command-utility{gap:3px}.command-utility .btn{min-height:44px;padding:5px 6px;font-size:9px}.commit-btn{min-height:44px;padding:5px 8px;font-size:11px}
  .mobile-return{display:block;min-height:44px;margin-top:12px;padding:12px;border:1px solid #8a7358;background:#2c252b;color:#f2e7d9;text-align:center;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.06em}
@@ -601,7 +626,7 @@ function renderAttackLinks(){
  svg.innerHTML='<defs><marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#8fb9d0"/></marker><marker id="arrow-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#d46a70"/></marker><marker id="arrow-gold" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#e6c88e"/></marker></defs>'+paths.join("");
 }
 function fighterHTML(u,ally){
- const dead=u.hp<=0,selected=selectedSlot&&selectedSlot.unitId===u.id,targeted=!ally&&enemyPlan.some(a=>a.unitId===u.id&&a.slotId===selectedTarget);
+ const dead=u.hp<=0,selected=selectedSlot&&selectedSlot.unitId===u.id,targeted=!ally&&(selectedTarget==="unit:"+u.id||enemyPlan.some(a=>a.unitId===u.id&&a.slotId===selectedTarget));
  const pct=Math.max(0,u.hp/u.maxHp*100),tags=[u.staggered?"STAGGER "+u.staggerLevel:"",u.panicked?"PANIC":u.corroded?"CORRODED":u.lowMorale?"LOW MORALE":"", "CORR "+u.corruzione,...Object.entries(u.statuses??{}).map(([id,s])=>id+" "+s.potency+"/"+s.count)].filter(Boolean).join(" · ");
  const thresholdMarks=(u.staggerThresholds??[]).map(v=>'<i style="left:'+Math.max(0,Math.min(100,v/u.maxHp*100))+'%"></i>').join("");
  const intents=(ally?plan:enemyPlan).filter(a=>a.unitId===u.id);
@@ -610,26 +635,34 @@ function fighterHTML(u,ally){
   :intents.length
    ?intents.map(a=>'<div class="intent-drop" data-enemy-slot="'+a.slotId+'" role="button" tabindex="0" aria-label="Drop a THREAD to intercept '+a.thread.name+'"><b>'+a.thread.name+'</b><small>SPD '+a.speed+' · TARGET '+(unitById(a.targetId)?.name??'—')+'</small></div>').join('')
    :'<div class="intent-drop unopposed" data-enemy-unit="'+u.id+'" role="button" tabindex="0">NO ACTIVE THREAD · UNOPPOSED</div>';
- return '<div class="fighter '+(ally?"ally ":"enemy-fighter ")+(dead?"dead pose-defeat ":u.staggered?"pose-stagger ":phase==="COMPLETE"&&ally?"pose-victory ":"")+(selected?"selected ":"")+(targeted?"targeted ":"")+'" data-unit="'+u.id+'" role="'+(ally?"button":"group")+'" tabindex="'+(ally&&!dead?0:-1)+'" aria-label="'+(ally?"Select ally ":"Enemy ")+u.name+", "+u.hp+" of "+u.maxHp+" HP"+'" aria-pressed="'+(selected||targeted?"true":"false")+'" aria-disabled="'+(dead?"true":"false")+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name">'+u.name+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold">'+thresholdMarks+'</div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent '+(ally?"ally-intents":"enemy-intents")+'">'+intentMarkup+'</div><div class="fighter-tags">'+tags+'</div></div></div>';
+ return '<div class="fighter '+(ally?"ally ":"enemy-fighter ")+(dead?"dead pose-defeat ":u.staggered?"pose-stagger ":phase==="COMPLETE"&&ally?"pose-victory ":"")+(selected?"selected ":"")+(targeted?"targeted ":"")+'" data-unit="'+u.id+'" role="'+(ally?"button":"group")+'" tabindex="'+(ally&&!dead?0:-1)+'" aria-label="'+(ally?"Select ally ":"Enemy ")+u.name+", "+u.hp+" of "+u.maxHp+" HP"+'" aria-pressed="'+(selected||targeted?"true":"false")+'" aria-disabled="'+(dead?"true":"false")+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name"><span>'+u.name+'</span>'+(targeted?'<em class="focus-mark">FOCUS</em>':'')+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold">'+thresholdMarks+'</div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent '+(ally?"ally-intents":"enemy-intents")+'">'+intentMarkup+'</div><div class="fighter-tags">'+tags+'</div></div></div>';
 }
 function unitById(id){return [...party,...enemies].find(u=>u.id===id)}
 function slotsFor(u){return u.slots.length?u.slots:[{id:u.id+"-slot-1",index:0}]}
 function selectedAction(){return plan.find(a=>a.slotId===selectedSlot?.slotId)}
 function requiredPlanSlotIds(){return party.filter(isUnitCommandable).flatMap(u=>u.slots.map(s=>s.id))}
 function isPlanComplete(){return isActionPlanComplete(requiredPlanSlotIds(),plan)}
+function threadGlyph(t){
+ const type=String(t.type??"").toUpperCase();
+ if(t.ego||type==="EGO")return "✧";
+ if(type.includes("GUARD")||type.includes("DEFENSE"))return "⬡";
+ if(type.includes("PIERCE"))return "➶";
+ if(type.includes("BLUNT"))return "✹";
+ if(type.includes("SLASH")||type.includes("ATTACK"))return "⚔";
+ return ({FERAL:"♜",VOLT:"ϟ",PYRIC:"♨",TOXIC:"☠",SPORE:"❋",MINERAL:"◆"})[t.affinity]??"◈";
+}
 function renderDashboard(){
  const resonance=calculateResonance(plan).bonuses;
  const sorted=party.filter(isUnitCommandable).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
  $("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))";
- $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+'" data-slot="'+s.id+'"><b>'+(a?a.thread.name:"EMPTY SLOT")+'</b><small>'+(a?a.thread.rank+" · "+a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):"Choose THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>'<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" aria-label="Drag '+t.name+' to an enemy declared action"><b>'+t.name+'</b><small>'+t.rank+' · '+t.basePower+' POWER · '+t.bits.length+' BIT</small></button>').join("")+'</div></div>').join("");
+ $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+(a?" filled":"")+'" data-slot="'+s.id+'" aria-label="'+u.name+' slot '+(i+1)+': '+(a?a.thread.name+" targeting "+a.targetName:"empty, choose THREAD")+'"><span class="slot-index">'+(i+1)+'</span><b>'+(a?a.thread.name:"AWAITING")+'</b><small>'+(a?a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):"SELECT THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>{const assigned=plan.some(a=>a.unitId===u.id&&a.thread.id===t.id);return '<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+(assigned?" has-assignment":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" aria-label="Select '+t.name+', '+t.basePower+' power, '+t.bits.length+' BIT"><span class="actor-thread-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><b>'+t.name+'</b><small>'+t.basePower+' PWR · '+t.bits.length+' BIT</small></button>'}).join("")+'</div></div>').join("");
 }
 function renderSkills(){
- if(!selectedSlot){$("skillList").innerHTML='<div style="font-size:8px;color:#aaa">Select a unit slot to view its THREADs.</div>';return}
+ if(!selectedSlot){$("skillList").innerHTML='<div class="empty-command">SELECT AN ALLY SLOT TO DEPLOY A THREAD</div>';return}
  const u=unitById(selectedSlot.unitId),chosen=selectedAction();
  $("skillList").innerHTML=u.threads.map(t=>{
   const assigned=chosen?.thread?.id===t.id,active=selectedThread?.id===t.id;
-  const glyph=({ATTACK:"⚔",SLASH:"⚔",PIERCE:"➶",BLUNT:"✦",GUARD:"⬡",EGO:"✧"})[t.type]??(t.ego?"✧":"◈");
-  return '<button class="skill '+(active?"selected ":"")+(assigned?"assigned":"")+'" data-thread="'+t.id+'" aria-pressed="'+(active||assigned)+'"><span class="rank skill-glyph" aria-hidden="true">'+glyph+'</span><span><strong>'+t.name+(assigned?' <em class="assigned-mark">ASSIGNED</em>':'')+'</strong><small>'+t.description+' · '+t.type+' · '+t.affinity+'</small></span><span class="coins">'+t.basePower+' POWER<br>'+t.bits.length+' BIT</span></button>';
+  return '<button class="skill '+(active?"selected ":"")+(assigned?"assigned":"")+'" data-thread="'+t.id+'" aria-pressed="'+(active||assigned)+'"><span class="rank skill-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><span><strong>'+t.name+(assigned?' <em class="assigned-mark">LOCKED</em>':'')+'</strong><small>'+t.description+' · '+t.type+' · '+t.affinity+'</small></span><span class="coins">'+t.basePower+' POWER<br>'+t.bits.length+' BIT</span></button>';
  }).join("");
 }
 function renderTargets(){
@@ -639,7 +672,7 @@ function renderTargets(){
   const intentChoices=actions.map(action=>({id:action.slotId,label:"CLASH · "+unit.name+" · "+action.thread.name+" · SPD "+action.speed}));
   return [unitChoice,...intentChoices];
  });
- $("targetList").innerHTML=choices.map(choice=>'<button class="target '+(selectedTarget===choice.id?"selected":"")+'" data-target="'+choice.id+'">'+choice.label+'</button>').join("")||"No living enemies available";
+ $("targetList").innerHTML=choices.map(choice=>{const clash=!choice.id.startsWith("unit:");return '<button class="target '+(selectedTarget===choice.id?"selected ":"")+(clash?"clash-target":"focus-target")+'" data-target="'+choice.id+'"><span class="target-glyph" aria-hidden="true">'+(clash?"⚔":"◎")+'</span><span class="target-copy"><b>'+(clash?"COLLISION":"FOCUS")+'</b><small>'+choice.label.replace(/^TARGET UNIT · |^CLASH · /,"")+'</small></span></button>'}).join("")||'<div class="empty-command">NO HOSTILE TARGETS</div>';
 }
 function renderResources(){
  $("resources").innerHTML=affinities.map(a=>'<span class="res">'+a+' '+resources[a]+'</span>').join("");
