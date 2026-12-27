@@ -477,3 +477,15 @@ Responsive presentation update:
 - Desktop THREAD cards and slot controls have larger minimum dimensions and readable labels at laptop widths.
 
 Validation now includes a Playwright pointer-drag from an ally THREAD card to a specific enemy intent, checks that the exact opposing THREAD is reflected in the forecast and ally slot, and viewport checks at 390×844 portrait, 844×390 landscape, and 1280×800 desktop. This validates the planning interaction and layout geometry, not physical-device performance or full equivalence of every Limbus mechanic.
+
+
+## 20. First-turn usability pass — 27 Dec 2026
+
+The combat dashboard now includes a collapsed, accessible **HOW TO PLAY · QUICK GUIDE**. It explains:
+- direct THREAD-to-enemy-intent drag planning and the meaning of an unopposed target;
+- the tap-based fallback sequence and the requirement to fill every active ally slot;
+- the core COLLISION exchange loop and the winner's surviving-BIT attack;
+- Undo, Reset and the available defense actions;
+- touch, mouse and keyboard interaction.
+
+The guide is intentionally collapsed so it does not consume battlefield or command-deck space by default. It describes only the current prototype behaviour; it does not claim complete Limbus Company parity.
