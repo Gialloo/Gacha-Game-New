@@ -476,8 +476,8 @@ body{background:#09080b;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 @keyframes bit-flip{0%{transform:rotate(45deg) scale(.5) rotateY(90deg);opacity:0}65%{transform:rotate(45deg) scale(1.12) rotateY(-8deg);opacity:1}100%{transform:rotate(45deg) scale(1) rotateY(0)}}
 
 
-.attack-links{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
-.attack-links path{filter:drop-shadow(0 0 5px currentColor);transition:opacity .2s}
+.attack-links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.side,.arena-mid{z-index:2}.attack-links path{filter:drop-shadow(0 0 5px currentColor);transition:opacity .2s}
 @media(max-width:680px){.attack-links{opacity:.82}.attack-links path{stroke-width:3}}
 
 </style>
@@ -617,7 +617,7 @@ function renderAttackLinks(){
   const isEnemy=enemies.includes(actor),from=position(actor,isEnemy),to=position(target,!isEnemy);
   const reciprocal=(isEnemy?plan:enemyPlan).some(other=>other.unitId===target.id&&other.targetId===actor.id&&!other.resolved);
   const color=reciprocal?"#e6c88e":isEnemy?"#d46a70":"#8fb9d0";
-  const opacity=action.resolved?.22:action.slotId===selectedSlot?.slotId?.95:.62;
+  const opacity=action.resolved ? .22 : (action.slotId===selectedSlot?.slotId ? .95 : .62);
   const curve=isEnemy?174:126;
   paths.push('<path d="M '+from+' 206 Q 500 '+curve+' '+to+' 206" fill="none" stroke="'+color+'" stroke-width="'+(reciprocal?3.5:2.5)+'" stroke-linecap="round" stroke-dasharray="'+(action.resolved?"4 8":"none")+'" opacity="'+opacity+'" marker-end="url(#arrow-'+(reciprocal?"gold":isEnemy?"red":"blue")+')"/>');
  }
