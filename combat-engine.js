@@ -47,7 +47,7 @@ function loseClashCoin(loser,winner) {
   const bit=candidates[0];
   if(bit.unbreakable){
     bit.cracked=true; bit.fixedPower=1;
-    if(winner.bits.some(b=>b.excision&&!b.destroyed)) {
+    if(winner.bits.some(b=>b.excision&&!b.cracked&&!b.destroyed)) {
       bit.destroyed=true;
       return {id:bit.id,type:"EXCISED"};
     }
