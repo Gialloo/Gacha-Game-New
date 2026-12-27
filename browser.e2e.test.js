@@ -43,6 +43,16 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
       return Number(save.owned?.kip || 0) === 1;
     });
     assert.equal(await page.locator("#ownedCount").textContent(), "1");
+    // Add a second owned companion as a deterministic test fixture so the browser
+    // test can exercise switching between two independent ally slots.
+    await page.evaluate(() => {
+      const key="astral-atelier-save-v1";
+      const save=JSON.parse(localStorage.getItem(key)||"{}");
+      save.owned={...(save.owned||{}),fern:1};
+      localStorage.setItem(key,JSON.stringify(save));
+    });
+    await page.reload({waitUntil:"load"});
+    assert.equal(await page.locator("#ownedCount").textContent(), "2");
 
     await page.locator('a[href="./combat.html"]').click();
     await page.waitForURL("**/combat.html");
@@ -58,21 +68,25 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     });
     await page.locator("#rosterToggle").click();
     const kipChoice = page.locator('#partyRoster [data-party-id="kip"]');
+    const fernChoice = page.locator('#partyRoster [data-party-id="fern"]');
     await kipChoice.waitFor({ state: "visible" });
     assert.equal(await kipChoice.isChecked(), true);
+    assert.equal(await fernChoice.isChecked(), true);
     assert.equal(await page.locator("#applyPartyBtn").isEnabled(), true);
     assert.equal(await page.locator("#applyPartyBtn").isVisible(), true, "responsive mobile layout must expose party deployment");
 
     await page.locator("#applyPartyBtn").click();
     await page.waitForFunction(() => {
-      return JSON.stringify(JSON.parse(localStorage.getItem("astral-atelier-party-v1") || "[]")) === JSON.stringify(["kip"]);
+      const party=JSON.parse(localStorage.getItem("astral-atelier-party-v1") || "[]");
+      return party.length===2&&party.includes("kip")&&party.includes("fern");
     });
     // The app may reload immediately after saving; an explicit reload also verifies persistence
     // without making the test depend on catching the exact navigation event.
     await page.reload({ waitUntil: "load" });
     assert.equal(await page.locator('#allyField [data-unit="kip"]').count(), 1);
-    assert.equal(await page.locator("#dashboard [data-slot]").count(), 1);
-    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-party-v1") || "[]")), ["kip"]);
+    assert.equal(await page.locator('#allyField [data-unit="fern"]').count(), 1);
+    assert.equal(await page.locator("#dashboard [data-slot]").count(), 2);
+    assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-party-v1") || "[]")).then(ids=>ids.length)), 2);
     const battlefieldGeometry = await page.evaluate(() => {
       const rect = selector => {
         const r = document.querySelector(selector).getBoundingClientRect();
@@ -109,6 +123,31 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     assert.equal(mobileHud.partyDisplay,"none","roster panel must not occupy combat HUD space until opened");
     assert.equal(mobileHud.logDisplay,"none","log panel must not occupy combat HUD space until opened");
     assert.ok(mobileHud.actorRows.every((row,i,rows)=>i===0||rows[i-1].bottom<=row.top+1),"ally command rows must not overlap");
+
+    // An uncommitted THREAD draft must survive switching to another ally.
+    const actorRows=page.locator("#dashboard .actor-row");
+    const firstSkill=actorRows.nth(0).locator("[data-actor-thread]").first();
+    const secondSkill=actorRows.nth(1).locator("[data-actor-thread]").first();
+    const firstSkillName=(await firstSkill.locator("b").textContent()).trim();
+    await firstSkill.click();
+    await secondSkill.click();
+    const firstSlot=actorRows.nth(0).locator("[data-slot]").first();
+    const secondSlot=actorRows.nth(1).locator("[data-slot]").first();
+    assert.ok((await firstSlot.getAttribute("class")).includes("drafted"),"the first ally's unfinished slot must remain visibly drafted");
+    assert.ok((await secondSlot.getAttribute("class")).includes("drafted"),"the second ally's unfinished slot must remain visibly drafted");
+    await firstSlot.click();
+    assert.equal((await page.locator("#forecastTitle").textContent()).trim(),firstSkillName,"switching back must restore the first ally's pending THREAD");
+
+    // Two different allies can now focus the same enemy unit with separate actions.
+    const focusTarget=page.locator("#targetList .focus-target").first();
+    const sharedTargetName=(await focusTarget.locator("small").textContent()).trim();
+    await focusTarget.click();
+    await secondSlot.click();
+    await page.locator("#targetList .focus-target").first().click();
+    const assignedTargets=await page.locator("#dashboard .slot.filled small").evaluateAll(nodes=>nodes.map(node=>node.textContent.trim()));
+    assert.equal(assignedTargets.length,2,"both ally slots must have committed actions");
+    assert.ok(assignedTargets.every(name=>name===sharedTargetName),"both ally actions must retain the same enemy target");
+
     await page.setViewportSize({ width: 390, height: 667 });
     const shortHud = await page.evaluate(() => ({height:window.innerHeight,scroll:document.documentElement.scrollHeight,threads:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}}),commit:(()=>{const r=document.querySelector("#commitBtn").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}})()}));
     assert.ok(shortHud.scroll>=shortHud.height-1&&shortHud.threads.every(x=>x.height>=60)&&shortHud.commit.height>=44,"short portrait screens must scroll instead of clipping the HUD: "+JSON.stringify(shortHud));
