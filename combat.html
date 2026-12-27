@@ -941,6 +941,7 @@ async function resolveAction(action){
  if(!action.thread.ego&&!enemies.includes(actor)&&action.thread.affinity)generateAffinityResource(resources,action.thread.affinity,1);
  if(ownDefense==="GUARD"&&(!action.thread.clashable||!opposingAction||opposingAction.thread.corrosion)){
   const guard=resolveGuard(actor,action.thread,random);
+  const guardPose=document.querySelector('[data-unit="'+actor.id+'"]');guardPose?.classList.add("pose-guard");await wait(520);guardPose?.classList.remove("pose-guard");
   log("<b>"+actor.name+"</b> gains "+guard.shieldGained+" Shield.");
   action.resolved=true;return;
  }
@@ -966,6 +967,8 @@ async function resolveAction(action){
   const defenderClashLevel=calculateClashPowerModifier(defender,actor,opposingAction.thread,action.thread,defenderBonus);
   const actorDamageLevel=calculateLevelPower(actor,defender,action.thread,actorBonus,opposingAction.thread.defense==="GUARD"?(opposingAction.thread.defenseLevel??0):0);
   const defenderDamageLevel=calculateLevelPower(defender,actor,opposingAction.thread,defenderBonus,action.thread.defense==="GUARD"?(action.thread.defenseLevel??0):0);
+  if(action.thread.ego)await playEgoCinematic(actor,action.thread);
+  if(opposingAction.thread.ego)await playEgoCinematic(defender,opposingAction.thread);
   const result=resolveCollision({attacker:actor,defender,attackerThread:action.thread,defenderThread:opposingAction.thread,random,
    attackerModifiers:{basePower:actorClashLevel},defenderModifiers:{basePower:defenderClashLevel},
    beforeAttack:({attackerThread,defenderThread})=>{
@@ -1024,6 +1027,7 @@ async function resolveAction(action){
   }
   if(target&&target.hp>0){
    const levelBonus=calculateLevelPower(actor,target,action.thread,enemies.includes(actor)?0:(calculateResonance(plan).bonuses[action.slotId]??0),target.pendingEvade?.thread.defenseLevel??0);
+   if(action.thread.ego)await playEgoCinematic(actor,action.thread);
    await playBattleBeat(actor,target,"strike");
    const attack=resolveOneSidedAttack(actor,action.thread,random);
    let total=0,evade=target.pendingEvade;
