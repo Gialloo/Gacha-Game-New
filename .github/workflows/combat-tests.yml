@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "combat.html"
+      - "combat-renderer.js"
       - "combat-engine.js"
       - "combat-engine.test.js"
       - "character-catalog.js"
@@ -32,3 +33,4 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - run: node --check combat-renderer.js
