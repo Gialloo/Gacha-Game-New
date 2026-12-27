@@ -138,15 +138,27 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     await firstSlot.click();
     assert.equal((await page.locator("#forecastTitle").textContent()).trim(),firstSkillName,"switching back must restore the first ally's pending THREAD");
 
-    // Two different allies can now focus the same enemy unit with separate actions.
+    // Drag the first ally's saved THREAD onto a declared enemy intent.
+    const firstEnemyIntent=page.locator("#enemyField .intent-drop[data-enemy-slot]").first();
+    await firstSkill.scrollIntoViewIfNeeded();
+    const sourceBox=await firstSkill.boundingBox();
+    const intentBox=await firstEnemyIntent.boundingBox();
+    assert.ok(sourceBox&&intentBox,"saved THREAD and enemy intent must both be available for drag assignment");
+    await page.mouse.move(sourceBox.x+sourceBox.width/2,sourceBox.y+sourceBox.height/2);
+    await page.mouse.down();
+    await page.mouse.move(intentBox.x+intentBox.width/2,intentBox.y+intentBox.height/2,{steps:12});
+    await page.mouse.up();
+    await page.waitForFunction(name=>document.querySelector("#forecastTitle")?.textContent?.trim()===name,firstSkillName);
+    assert.ok((await page.locator("#forecastDetails").textContent()).includes((await firstEnemyIntent.locator("b").textContent()).trim()),"drag assignment must preserve the chosen enemy intent");
+
+    // A second ally can focus the same enemy unit directly.
+    await secondSlot.click();
     const focusTarget=page.locator("#targetList .focus-target").first();
     const sharedTargetName=(await focusTarget.locator("small").textContent()).trim().replace(/^FOCUS · /,"").replace(/ · UNOPPOSED$/,"");
     await focusTarget.click();
-    await secondSlot.click();
-    await page.locator("#targetList .focus-target").first().click();
     const assignedTargets=await page.locator("#dashboard .slot.filled small").evaluateAll(nodes=>nodes.map(node=>node.textContent.trim()));
     assert.equal(assignedTargets.length,2,"both ally slots must have committed actions");
-    assert.ok(assignedTargets.every(name=>name===sharedTargetName),"both ally actions must retain the same enemy target");
+    assert.ok(assignedTargets.every(name=>name===sharedTargetName),"both ally actions must retain the same enemy unit as target");
 
     await page.setViewportSize({ width: 390, height: 667 });
     const shortHud = await page.evaluate(() => ({height:window.innerHeight,scroll:document.documentElement.scrollHeight,threads:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}}),commit:(()=>{const r=document.querySelector("#commitBtn").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}})()}));
@@ -174,29 +186,9 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     assert.ok(desktopThreads.length>0&&desktopThreads.every(card=>card.height>=58&&card.fontSize>=9),"desktop THREAD cards must remain readable at laptop widths: "+JSON.stringify(desktopThreads));
     await page.setViewportSize({ width: 390, height: 844 });
 
-    const thread = page.locator("#dashboard [data-actor-thread]").first();
-    const threadName = (await thread.locator("b").textContent()).trim();
-    const enemyIntent = page.locator("#enemyField .intent-drop[data-enemy-slot]").first();
-    await thread.scrollIntoViewIfNeeded();
-    await enemyIntent.waitFor({state:"visible"});
-    const sourceBox = await thread.boundingBox();
-    const targetBox = await enemyIntent.boundingBox();
-    assert.ok(sourceBox && targetBox, "both the THREAD card and enemy intent must be visible for direct dragging");
-    await page.mouse.move(sourceBox.x+sourceBox.width/2,sourceBox.y+sourceBox.height/2);
-    await page.mouse.down();
-    await page.mouse.move(targetBox.x+targetBox.width/2,targetBox.y+targetBox.height/2,{steps:12});
-    await page.mouse.up();
-    await page.waitForFunction(name => {
-      const title=document.querySelector("#forecastTitle")?.textContent?.trim();
-      const target=document.querySelector("#forecastTarget")?.textContent?.trim();
-      return title===name&&target&&target!=="—";
-    },threadName);
-    assert.equal((await page.locator("#forecastTitle").textContent()).trim(),threadName);
-    const enemyThreadName=(await enemyIntent.locator("b").textContent()).trim();
-    assert.ok((await page.locator("#forecastDetails").textContent()).includes(enemyThreadName),"the dragged THREAD must target the exact declared enemy action, not merely its owner");
-    assert.ok((await page.locator("#dashboard .slot small").first().textContent()).includes("NULL DRONE"),"the assigned ally slot must visibly record its target");
     assert.equal(await page.locator("#commitBtn").isEnabled(), true);
-    assert.equal(await page.locator("#dashboard .slot").count(), 1);
+    assert.equal(await page.locator("#dashboard .slot").count(), 2);
+    assert.ok((await page.locator("#dashboard .slot small").first().textContent()).includes("NULL DRONE"),"the assigned ally slot must visibly record its target");
     const landscapeIntent=await page.locator("#enemyField .intent-drop").first().boundingBox();
     await page.setViewportSize({width:844,height:390});
     const landscapeLayout=await page.evaluate(()=>{
