@@ -206,6 +206,8 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
           };check();
         }));
         assert.deepEqual(clashSeen,{open:true,leftVisible:true,rightVisible:true,leftActive:true,rightActive:true,resultsVisible:true},"both combatants must be visible and animated while clash results are displayed");
+        await page.waitForFunction(() => { const message=document.querySelector("#clashMessage")?.textContent??""; return !message.startsWith("Exchange "); });
+        await page.locator("#clashNext").click();
       }
       const expectedTurn = String(turn + 2).padStart(2, "0");
       await page.waitForFunction(expected => {
