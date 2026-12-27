@@ -49,6 +49,7 @@ jobs:
           cp preview-source/party-storage.js site/preview/party-storage.js
           cp preview-source/gacha-storage.js site/preview/gacha-storage.js
           cp preview-source/gacha-storage.js site/gacha-storage.js
+          cp preview-source/gacha-mechanics.js site/gacha-mechanics.js
           cp preview-source/encounter-progression.js site/preview/encounter-progression.js
           cp preview-source/combat-renderer.js site/preview/combat-renderer.js
           cp preview-source/combat-renderer-boot.js site/preview/combat-renderer-boot.js
@@ -61,6 +62,9 @@ jobs:
           test -s site/preview/combat-engine.js
           test -s site/preview/gacha-storage.js
           test -s site/gacha-storage.js
+          test -s site/gacha-mechanics.js
+          grep -q 'from "./gacha-storage.js"' site/index.html
+          grep -q 'from "./gacha-mechanics.js"' site/index.html
           test -s site/preview/encounter-progression.js
 
       - name: Configure GitHub Pages
