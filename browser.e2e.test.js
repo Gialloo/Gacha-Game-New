@@ -114,6 +114,11 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
     page.on("pageerror", error => pageErrors.push(error.message));
     page.on("console", message => { if (message.type() === "error") pageErrors.push(message.text()); });
     await page.addInitScript(() => {
+      const nativeGetContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        if (type === "webgl" || type === "webgl2" || type === "experimental-webgl") return null;
+        return nativeGetContext.call(this, type, ...args);
+      };
       if (!localStorage.getItem("astral-atelier-e2e-seeded")) {
         localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
           schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
