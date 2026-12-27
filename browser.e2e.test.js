@@ -114,11 +114,14 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
     page.on("pageerror", error => pageErrors.push(error.message));
     page.on("console", message => { if (message.type() === "error") pageErrors.push(message.text()); });
     await page.addInitScript(() => {
-      localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
-        schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
-        owned: { luna: 1, sol: 1, pippin: 1 }, freeUsed: true, campaignClears: []
-      }));
-      localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna", "sol", "pippin"]));
+      if (!localStorage.getItem("astral-atelier-e2e-seeded")) {
+        localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
+          schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
+          owned: { luna: 1, sol: 1, pippin: 1 }, freeUsed: true, campaignClears: []
+        }));
+        localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna", "sol", "pippin"]));
+        localStorage.setItem("astral-atelier-e2e-seeded", "1");
+      }
       Math.random = () => 0;
       const nativeTimeout = window.setTimeout.bind(window);
       window.setTimeout = (callback, ms, ...args) => nativeTimeout(callback, Math.min(Number(ms) || 0, 10), ...args);
