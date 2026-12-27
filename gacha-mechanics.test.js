@@ -65,7 +65,11 @@ test("duplicate conversion uses the existing rarity-specific Stardust values", (
   }
 });
 
-test("summon resolution fails clearly when the required rarity pool is missing", () => {
+test("summon resolution fails clearly without partially mutating pity when a rarity pool is missing", () => {
   assert.throws(() => summonOne(state(), [], sequence(0, 0)), /non-empty character catalog/);
-  assert.throws(() => summonOne(state(), [{ id: "only-rare", rarity: "Rare" }], sequence(0, 0)), /no Legendary entries/);
+  const save = state({ legendPity: 17, epicPity: 4 });
+  assert.throws(() => summonOne(save, [{ id: "only-rare", rarity: "Rare" }], sequence(0, 0)), /no Legendary entries/);
+  assert.equal(save.legendPity, 17);
+  assert.equal(save.epicPity, 4);
+  assert.deepEqual(save.owned, {});
 });
