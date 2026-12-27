@@ -164,7 +164,7 @@ test("Commit requires an explicit THREAD and target for every active ally slot",
   assert.ok(html.includes("plan.length===ids.length&&ids.every(id=>plan.some(a=>a.slotId===id))"));
   assert.ok(html.includes("if(!isPlanComplete())"));
   assert.ok(!html.includes("// Fill unassigned slots with the first THREAD"));
-  assert.ok(html.includes("plan.length+"/"+requiredSlots.length+" assigned."));
-  assert.ok(html.includes("BIT 1 "+bitOneChance(actor.corruzione)+"% · CORR "+actor.corruzione"));
+  assert.ok(html.includes('plan.length+"/"+requiredSlots.length+" assigned."'));
+  assert.ok(html.includes('BIT 1 "+bitOneChance(actor.corruzione)+"% · CORR "+actor.corruzione'));
   assert.ok(html.includes("thread.description"));
 });
