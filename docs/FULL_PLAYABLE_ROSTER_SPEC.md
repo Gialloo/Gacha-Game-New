@@ -31,13 +31,13 @@ The current three kits (Luna, Mira, Pippin) are the compatibility baseline, not 
 | Luna | Legendary | Precision finisher | Mark a priority target with Rupture, then cash in with a high-impact multi-BIT finisher. |
 | Sol | Legendary | Aggressive ignition | Build pressure through Burn and convert sustained offense into a costly EGO burst. |
 | Mira | Epic | Mental pressure / control | Apply Sinking and weaken enemy consistency before winning decisive COLLISIONs. |
-| Orin | Epic | Tempo controller | Use speed and interception to redirect hostile actions and create safe attack windows. |
+| Orin | Epic | Speed / tempo controller | High speed and an offense-level edge help it act early and contest priority COLLISIONs. |
 | Vesper | Epic | Risk / Corruzione specialist | Trade personal Corruzione for high ceiling, with an EGO whose use demands careful timing. |
-| Pippin | Rare | Defensive anchor | Guard allies, punish attackers with Counter, and turn survival into team tempo. |
-| Fern | Rare | Attrition / sustain | Stabilize the party while applying repeatable Rupture pressure; no infinite healing loop. |
-| Kip | Rare | Speed skirmisher | Exploit speed order and target changes to remove vulnerable threats before they act. |
+| Pippin | Rare | Defensive anchor | Bulwark Stance converts its defensive THREAD into a shield; durable HP and resistances support the frontline. |
+| Fern | Rare | Rupture attrition | Reapply Rupture and pressure enemy HP over repeated hits; no healing mechanic is claimed. |
+| Kip | Rare | Speed / Excision skirmisher | Use high speed and an Excision BIT to threaten Unbreakable defenses. |
 | Bloom | Rare | Resonance support | Coordinate affinity sequences and improve the value of allies' THREAD resolution. |
-| Nix | Rare | Evasive disruptor | Avoid or blunt incoming attacks, then punish exposed targets with precise multi-BIT attacks. |
+| Nix | Rare | Evasive disruptor | Undertow is an EVADE THREAD; use its defense window to avoid a hostile action before striking. |
 
 ## Kit design constraints
 
