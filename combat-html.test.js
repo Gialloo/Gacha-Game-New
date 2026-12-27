@@ -45,6 +45,8 @@ test("combat HUD keeps every required interaction hook unique", () => {
 test("mobile landscape HUD keeps readable controls inside explicit layout rows", () => {
   const mobile = html.slice(html.indexOf("@media(orientation:portrait) and (max-width:700px){"));
   assert.ok(mobile.includes("grid-template-rows:minmax(0,1.12fr) auto minmax(0,.95fr)"), "mobile viewport must allocate stage, tactical bar, and command deck rows");
+  assert.ok(mobile.includes(".party-box .party-controls{display:flex"), "party deployment must remain available in the rotated portrait-phone layout");
+  assert.ok(mobile.includes(".party-box .party-controls button{width:100%;min-height:24px"), "party deployment button must remain touch-accessible in the narrow mobile roster panel");
   assert.ok(mobile.includes(".defense-actions .btn{flex:0 0 auto"), "defense controls must remain usable in a horizontal scroll row");
   assert.ok(mobile.includes(".actor-thread b{font-size:6px"), "THREAD labels must not collapse to unreadable microtext");
   assert.ok(mobile.includes(".fighter-name{font-size:7px"), "fighter names must remain legible on phone landscape");
