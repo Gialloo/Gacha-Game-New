@@ -161,6 +161,6 @@ test("planning forecast exposes estimated power ranges and current BIT odds", ()
   assert.match(html, /estimateThreadPower/);
   assert.match(html, /BIT 1/);
   assert.match(html, /expectedSlotIds/);
-  assert.match(html, /enableBattlefieldKeyboard/);
+  assert.match(html, /activateWithKeyboard/);
   assert.match(html, /aria-labelledby="clashDialogTitle"/);
 });
