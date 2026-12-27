@@ -118,31 +118,14 @@ button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.35;cur
 <script type="module">
 import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset, isPlanningPhase } from "./combat-engine.js";
 import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
+import { readGachaSave, getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
 
 const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
 const gachaStorageKey="astral-atelier-save-v1";
 const partyStorageKey="astral-atelier-party-v1";
-function readGachaSave(){
- try{
-  const parsed=JSON.parse(localStorage.getItem(gachaStorageKey)||"null");
-  return parsed&&typeof parsed==="object"?parsed:{};
- }catch(error){console.warn("Could not read the summon save.",error);return {};}
-}
-const gachaSave=readGachaSave();
-const ownedCharacterIds=CHARACTER_CATALOG
- .filter(c=>Number.isSafeInteger(gachaSave.owned?.[c.id])&&gachaSave.owned[c.id]>0)
- .map(c=>c.id);
-function readSelectedParty(){
- try{
-  const saved=JSON.parse(localStorage.getItem(partyStorageKey)||"null");
-  if(Array.isArray(saved)){
-   const valid=[...new Set(saved)].filter(id=>ownedCharacterIds.includes(id)).slice(0,3);
-   if(valid.length)return valid;
-  }
- }catch(error){console.warn("Could not read the saved party.",error);}
- return ownedCharacterIds.slice(0,3);
-}
-const selectedPartyIds=readSelectedParty();
+const gachaSave=readGachaSave(localStorage,gachaStorageKey);
+const ownedCharacterIds=getOwnedCharacterIds(gachaSave,CHARACTER_CATALOG);
+const selectedPartyIds=readSelectedParty(localStorage,partyStorageKey,ownedCharacterIds,3);
 const party=selectedPartyIds.map((id,index)=>{
  const definition=getCharacterDefinition(id);
  return createUnitState({...definition,deploymentOrder:index});
@@ -547,8 +530,8 @@ function bind(){
  $("applyPartyBtn").onclick=()=>{
   const ids=[...$("partyRoster").querySelectorAll("[data-party-id]:checked")].map(x=>x.dataset.partyId);
   if(!ids.length||ids.length>3)return;
-  localStorage.setItem(partyStorageKey,JSON.stringify(ids));
-  window.location.reload();
+  try{saveSelectedParty(localStorage,partyStorageKey,ids,ownedCharacterIds,3);window.location.reload();}
+  catch(error){$("partyHint").textContent=error.message;}
  };
  $("dashboard").addEventListener("click",e=>{const b=e.target.closest("[data-slot]");if(b)chooseSlot(b.dataset.slot)});
  $("skillList").addEventListener("click",e=>{const b=e.target.closest("[data-thread]");if(b)chooseThread(b.dataset.thread)});
