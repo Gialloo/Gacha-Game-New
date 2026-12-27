@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CHARACTER_CATALOG, getCharacterDefinition, validateCharacterCatalog } from "./character-catalog.js";
-import { createUnitState, resolveOneSidedAttack } from "./combat-engine.js";
+import { createUnitState, resolveOneSidedAttack, normalizeThread, useEgo, rollEgoCorrosion } from "./combat-engine.js";
 
 test("the playable catalog covers all ten existing summon IDs", () => {
   assert.deepEqual(CHARACTER_CATALOG.map(c => c.id), [
@@ -32,6 +32,31 @@ test("all ten characters instantiate in the combat engine and resolve every THRE
       assert.ok(result.hits.every(hit => Number.isFinite(hit.finalPower)), definition.id + "/" + thread.id);
     }
   }
+});
+
+
+test("each EGO has a payable cost and a valid Corrosion variant", () => {
+  for (const character of CHARACTER_CATALOG) {
+    const unit = createUnitState({ ...character });
+    const ego = character.threads.find(t => t.ego);
+    const pool = { ...ego.cost };
+    assert.doesNotThrow(() => useEgo(unit, pool, ego), character.id);
+    assert.ok(Object.values(pool).every(value => value === 0), character.id);
+    assert.equal(unit.corruzione, Math.min(100, character.corruzione + ego.corruzioneCost));
+    const normalized = normalizeThread(ego.corrosionThread);
+    assert.equal(normalized.bits.length, ego.bits.length, character.id);
+    assert.equal(rollEgoCorrosion({ corruzione: 100 }, ego, () => 0).corroded, true, character.id);
+  }
+});
+
+test("specialist roles use combat mechanics already supported by the engine", () => {
+  const pippin = getCharacterDefinition("pippin");
+  const nix = getCharacterDefinition("nix");
+  const kip = getCharacterDefinition("kip");
+  assert.equal(pippin.threads[0].defense, "GUARD");
+  assert.equal(nix.threads[1].defense, "EVADE");
+  assert.equal(kip.threads[2].bits[0].excision, true);
+  assert.ok(getCharacterDefinition("orin").threads[0].offenseLevel > 0);
 });
 
 test("all character and THREAD identifiers are unique", () => {
