@@ -66,8 +66,10 @@ test("campaign combat UI exposes encounter selection and a persistent first-clea
 
 test("isolated preview deploy copies all campaign runtime modules", () => {
   assert.ok(previewWorkflow.includes("cp preview-source/gacha-storage.js site/preview/gacha-storage.js"));
+  assert.ok(previewWorkflow.includes("cp preview-source/gacha-storage.js site/gacha-storage.js"), "root Gacha page must read and preserve campaign progression");
   assert.ok(previewWorkflow.includes("cp preview-source/encounter-progression.js site/preview/encounter-progression.js"));
   assert.ok(previewWorkflow.includes("test -s site/preview/gacha-storage.js"));
+  assert.ok(previewWorkflow.includes("test -s site/gacha-storage.js"));
   assert.ok(previewWorkflow.includes("test -s site/preview/encounter-progression.js"));
 });
 
