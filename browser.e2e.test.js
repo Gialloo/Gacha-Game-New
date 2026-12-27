@@ -131,6 +131,8 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     assert.ok(desktopGeometry.documentWidth <= desktopGeometry.viewportWidth + 1, "desktop battle layout must not create horizontal page overflow");
     assert.ok(desktopGeometry.allies.right <= desktopGeometry.center.left + 1, "desktop allies must remain left of the central lane");
     assert.ok(desktopGeometry.enemies.left >= desktopGeometry.center.right - 1, "desktop enemies must remain right of the central lane");
+    const desktopThreads=await page.locator("#dashboard [data-actor-thread]").evaluateAll(nodes=>nodes.map(node=>({height:node.getBoundingClientRect().height,fontSize:parseFloat(getComputedStyle(node.querySelector("b")).fontSize)})));
+    assert.ok(desktopThreads.length>0&&desktopThreads.every(card=>card.height>=58&&card.fontSize>=9),"desktop THREAD cards must remain readable at laptop widths: "+JSON.stringify(desktopThreads));
     await page.setViewportSize({ width: 390, height: 844 });
 
     const thread = page.locator("#dashboard [data-actor-thread]").first();
