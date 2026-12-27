@@ -8,7 +8,7 @@ A WebGL presentation layer for the isolated combat preview. Combat engine, party
 - Runtime procedural normal and roughness textures on physical materials.
 - Stylized subsurface approximation through transmission, thickness and sheen.
 - Directional key light, cool rim lighting, hemisphere fill and colored point lights.
-- Reflector-based planar stage reflection, animated water-caustics shader and atmospheric fog particles.
+- Reflector-based planar stage reflection, animated water-caustics shader, raymarched volumetric fog and atmospheric haze particles.
 - Emissive cores/halos and procedurally assembled original 3D puppet silhouettes keyed to fighter names.
 
 ## Limits
