@@ -38,7 +38,7 @@ test("combat HUD keeps every required interaction hook unique", () => {
   assert.ok(html.includes("sprite-attack"), "character attack pose animation must exist");
   assert.ok(html.includes("EGO_CINEMATICS"), "character-specific EGO sequences must exist");
   for (const id of [
-    "turnLabel", "phaseTitle", "phaseCount", "phaseHint", "resources",
+    "turnLabel", "rosterToggle", "logToggle", "clashLeftPortrait", "clashRightPortrait", "partyPanel", "logPanel", "phaseTitle", "phaseCount", "phaseHint", "resources",
     "partyRoster", "partyHint", "applyPartyBtn", "dashboard", "skillList",
     "targetList", "selectionHint", "overclockBtn", "guardBtn", "powerGuardBtn",
     "evadeBtn", "counterBtn", "clashCounterBtn", "commitBtn", "undoBtn",
@@ -47,17 +47,34 @@ test("combat HUD keeps every required interaction hook unique", () => {
   ]) assert.ok(ids.includes(id), "missing combat HUD hook: " + id);
 });
 
-test("mobile portrait keeps the battlefield and command controls in a stable responsive layout", () => {
+test("mobile portrait keeps every THREAD and commit control inside a fixed viewport HUD", () => {
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
-  assert.ok(style.includes("@media(max-width:680px)"), "narrow screens must have a dedicated responsive layout");
-  assert.ok(style.includes(".side{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))"), "mobile teams must stack inside their own left/right battlefield lanes");
-  assert.ok(style.includes(".fighter{display:grid;width:100%;grid-template-columns:42px minmax(0,1fr)"), "mobile fighter cards must fill their team lane instead of inheriting the desktop card width");
-  assert.ok(style.includes(".right{grid-template-columns:100px minmax(0,1fr);grid-template-areas:\"party dashboard\" \"log log\""), "party, command deck, and combat log must retain distinct mobile areas");
-  assert.ok(style.includes(".defense-actions{flex-wrap:nowrap;overflow-x:auto"), "defense controls must remain reachable without compressing");
-  assert.ok(style.includes(".actor-thread b{font-size:6px"), "THREAD labels must remain readable");
-  assert.ok(style.includes(".fighter-name{font-size:7px"), "fighter names must remain readable");
-  assert.ok(!style.includes("rotate(90deg)"), "portrait layout must never rotate the entire page");
-  assert.ok(!style.includes("position:fixed;inset:0 auto auto 0;width:100vh"), "mobile layout must not fake a landscape viewport");
+  assert.ok(style.includes("@media(max-width:680px)"));
+  assert.ok(style.includes("height:calc(100dvh - 44px)"));
+  assert.ok(style.includes("display:flex;flex-direction:column;overflow:hidden;padding:5px;gap:5px"), "mobile viewport must allocate space through a constrained flex stack");
+  assert.ok(style.includes(".right{display:block;flex:1 1 0;min-height:0;height:auto;overflow:hidden}"), "the command deck must consume only the remaining viewport height");
+  assert.ok(style.includes(".dashboard-box{position:fixed;left:5px;right:5px;top:max(calc(30dvh + 107px),333px);bottom:5px;height:auto"), "command deck must be pinned inside the visible mobile viewport");
+  assert.ok(style.includes("display:flex;flex-direction:column;overflow:hidden;padding:5px;gap:5px"));
+  assert.ok(style.includes(".actor-threads{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(44px,1fr))"));
+  assert.ok(html.includes('$("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))"'), "command deck rows must adapt to the actual number of deployed allies");
+  assert.ok(style.includes(".commit-btn{min-height:44px"), "the primary action must meet the 44px touch target");
+  assert.ok(style.includes(".party-box,.logbox{display:none}"));
+  assert.ok(style.includes(".party-box.mobile-open,.logbox.mobile-open{display:block;position:fixed"));
+  assert.ok(html.includes("class=\"mobile-return\""), "the roster overlay must keep the return-to-summons path accessible");
+  assert.ok(style.includes(".top-tool{min-height:44px;min-width:56px"), "mobile overlay controls must meet a usable touch target");
+  assert.ok(style.includes(".actor-thread b{font-size:10px"), "THREAD names must use readable mobile type");
+  assert.ok(style.includes(".defense-actions .btn{flex:0 0 auto;min-height:40px"), "secondary action controls must remain comfortably tappable");
+  assert.ok(style.includes(".fighter-name{font-size:10px"), "fighter names must use readable mobile type");
+  assert.ok(!style.includes("rotate(90deg)"));
+  assert.ok(!style.includes("position:fixed;inset:0 auto auto 0;width:100vh"));
+});
+
+test("clash character portraits and clash results are visible and animated at the same time", () => {
+  assert.ok(html.includes('id="clashLeftPortrait"') && html.includes('id="clashRightPortrait"'));
+  assert.ok(html.includes('classList.add("active")'));
+  assert.ok(html.includes('const characterBeat=playBattleBeat(a,d,"clash")'));
+  assert.ok(html.includes('await Promise.all([wait(750),characterBeat])'));
+  assert.ok(!html.includes('await playBattleBeat(collisionWinner,collisionLoser,"clash")'));
 });
 
 test("campaign combat UI exposes encounter selection and a persistent first-clear result", () => {
