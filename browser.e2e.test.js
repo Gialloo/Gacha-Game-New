@@ -31,8 +31,11 @@ test("mobile browser: summon, persist an owned party, and plan a THREAD target",
     await waitForServer(server);
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-    // 0.999 yields a Rare result and selects Kip, the last Rare catalog entry.
-    await page.addInitScript(() => { Math.random = () => 0.999; });
+    // First roll guarantees Rare; the second chooses Kip (index 2 of 5 Rare entries).
+    await page.addInitScript(() => {
+      let calls = 0;
+      Math.random = () => calls++ === 0 ? 0.999 : 0.4;
+    });
     await page.goto(BASE_URL, { waitUntil: "networkidle" });
     await page.locator("#freeBtn").click();
     await page.waitForFunction(() => {
