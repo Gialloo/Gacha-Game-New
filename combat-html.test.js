@@ -142,3 +142,17 @@ test("summon screen does not promise a non-existent featured banner or cross-ban
   assert.ok(!gachaIndex.includes("LIMITED · FEATURED"));
   assert.ok(!gachaIndex.includes("carry over between banners"));
 });
+
+ 
+test("combat targets are keyboard-operable and the collision dialog has accessible focus semantics", () => {
+  assert.ok(html.includes('role="button" tabindex="'), "fighter targets must expose keyboard button semantics");
+  assert.ok(html.includes('aria-labelledby="clashTitle" aria-describedby="clashMessage"'));
+  assert.ok(html.includes('aria-hidden="true" aria-labelledby="clashTitle"'));
+  assert.ok(html.includes('clashCard.focus({preventScroll:true})'));
+  assert.ok(html.includes('id="phaseTitle" tabindex="-1"'));
+  assert.ok(html.includes('focusReturn.focus({preventScroll:true})'));
+  assert.ok(html.includes('clashNext.addEventListener("click",finish)'));
+  assert.ok(html.includes('setTimeout(finish,prefersReducedMotion?900:1800)'), "collision result must auto-advance while remaining skippable");
+  assert.ok(html.includes('if(e.key==="Tab")') && html.includes('if(e.key==="Escape"'), "collision dialog must trap focus and support Escape");
+  assert.ok(html.includes('const prefersReducedMotion=typeof window!=="undefined"?(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false):false'));
+});
