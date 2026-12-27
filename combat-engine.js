@@ -424,3 +424,8 @@ export function isActionPlanComplete(requiredSlotIds, actions) {
   const assignedIds = new Set(assigned.map(action => action.slotId));
   return assignedIds.size === required.size && [...required].every(id => assignedIds.has(id));
 }
+
+/** A unit can receive a manual THREAD assignment only while alive and able to act. */
+export function isUnitCommandable(unit) {
+  return Boolean(unit && unit.hp > 0 && !unit.panicked && !unit.corroded && !unit.staggered);
+}
