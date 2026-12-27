@@ -43,7 +43,7 @@ Character identities and authored kits are original Astral Atelier content. Pack
 
 ## Validation status
 
-- The latest verified code CI run (#52179702992, commit `c349052`) passed **106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test, and 9 Playwright E2E scenarios**.
+- The latest verified code CI run (#52179939408, commit `24cdeb2) passed **106 Node tests, 18 HTML/UI contract tests, 1 deployment contract test, and 9 Playwright E2E scenarios**.
 - The mobile browser journey covers summon → ownership → party deployment → reload persistence → THREAD selection → enemy-intent targeting, including portrait/landscape viewport checks and keyboard selection.
 - Campaign E2E completes all three ordered encounters in one browser session, verifies each +160 Star Shards first-clear reward, and confirms all clear records and the final 3,680-Star-Shard balance persist across encounter navigation. A separate first-clear test still checks the initial unlock transition.
 - The full-campaign test uses a test-only weak-enemy fixture to isolate progression and save integrity; it is not evidence of encounter balance.
