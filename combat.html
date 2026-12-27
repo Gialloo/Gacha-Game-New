@@ -1075,7 +1075,7 @@ function bind(){
   if(!slot)return;
   pointerDrag={pointerId:e.pointerId,unitId:unit.id,slotId:slot.id,threadId:card.dataset.actorThread,startX:e.clientX,startY:e.clientY,moved:false,ghost:null};
  });
- document.addEventListener("pointermove",e=>{
+ document.addEventListener?.("pointermove",e=>{
   if(!pointerDrag||e.pointerId!==pointerDrag.pointerId)return;
   const dx=e.clientX-pointerDrag.startX,dy=e.clientY-pointerDrag.startY;
   if(!pointerDrag.moved&&Math.hypot(dx,dy)>7){
@@ -1090,7 +1090,7 @@ function bind(){
   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".intent-drop");
   target?.classList.add("drag-over");
  });
- document.addEventListener("pointerup",e=>{
+ document.addEventListener?.("pointerup",e=>{
   if(!pointerDrag||e.pointerId!==pointerDrag.pointerId)return;
   const drag=pointerDrag;pointerDrag=null;drag.ghost?.remove();
   document.querySelectorAll(".intent-drop.drag-over").forEach(node=>node.classList.remove("drag-over"));
