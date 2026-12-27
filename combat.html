@@ -1281,14 +1281,14 @@ function finishEncounter(victory){
   copy="Your team was defeated. No first-clear reward was granted. Adjust your party and try again.";
   rewardText="NO REWARD · RETRY WHEN READY";
  }
- $("phaseTitle").textContent=victory?"VICTORY":"DEFEAT";
- $("phaseHint").textContent=copy;
  $("encounterResultKicker").textContent=kicker;
  $("encounterResultTitle").textContent=title;
  $("encounterResultCopy").textContent=copy;
  $("encounterReward").textContent=rewardText;
  $("encounterResult").hidden=false;
  render();
+ $("phaseTitle").textContent=victory?"VICTORY":"DEFEAT";
+ $("phaseHint").textContent=copy;
 }
 async function commitTurn(){
  if(!isPlanningPhase(phase))return;
