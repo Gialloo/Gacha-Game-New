@@ -555,3 +555,209 @@ test("full campaign: all three first clears and rewards persist across encounter
     if (server.exitCode === null) server.kill("SIGTERM");
   }
 });
+
+
+test("EGO player journey: affinity generation, payment, Corruzione and cinematic resolve", { timeout: 90000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
+    cwd: process.cwd(),
+    stdio: "ignore"
+  });
+  let browser;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+
+    await page.route("**/combat.html*", async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const durableEnemy = source
+        .replace("hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26",
+          "hp:999,maxHp:999,maxSlots:1,speedRange:[1,1],corruzione:50,offense:0,defense:0")
+        .replaceAll("basePower:4,bits:[{coinPower:2},{coinPower:2}]", "basePower:0,bits:[{coinPower:0}]")
+        .replaceAll("basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}]", "basePower:0,bits:[{coinPower:0}]");
+      assert.notEqual(durableEnemy, source, "EGO fixture must weaken the enemy while keeping it alive");
+      await route.fulfill({ response, body: durableEnemy });
+    });
+
+    await page.route("**/character-catalog.js", async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const oneSlotParty = source.replace(/(id:"(?:luna|sol|pippin)", name:"[^"]+")/g, "$1, maxSlots:1");
+      assert.equal((oneSlotParty.match(/maxSlots:1/g) || []).length, 3,
+        "the test party must keep one action slot per ally so the resource sequence is deterministic");
+      await route.fulfill({ response, body: oneSlotParty });
+    });
+
+    await page.addInitScript(() => {
+      localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
+        schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
+        owned: { luna: 1, sol: 1, pippin: 1 }, freeUsed: true, campaignClears: []
+      }));
+      localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna", "sol", "pippin"]));
+      Math.random = () => 0;
+    });
+
+    await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    const lunaThreadByTurn = ["l1", "l3", "l1", "le"];
+    const allyThreads = { sol: "s1", pippin: "p2" };
+
+    for (let turn = 0; turn < 4; turn += 1) {
+      const slots = await page.locator("#dashboard [data-slot]")
+        .evaluateAll(nodes => nodes.map(node => node.dataset.slot));
+      assert.equal(slots.length, 3, "the controlled party should expose exactly one slot per ally");
+
+      for (const slotId of slots) {
+        const unitId = slotId.split("-slot-")[0];
+        const threadId = unitId === "luna" ? lunaThreadByTurn[turn] : allyThreads[unitId];
+        assert.ok(threadId, "each ally must receive a planned THREAD");
+        await page.locator('#dashboard [data-slot="' + slotId + '"]').click();
+        const thread = page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadId + '"]');
+        assert.equal(await thread.isEnabled(), true, unitId + "/" + threadId + " must be available");
+        await thread.click();
+        await page.locator("#targetList [data-target]").first().click();
+      }
+
+      assert.equal(await page.locator("#commitBtn").isEnabled(), true,
+        "all party actions must be explicitly assigned before Commit");
+      if (turn === 3) {
+        const reserves = await page.locator("#resources").textContent();
+        assert.match(reserves, /LUMEN 2/);
+        assert.match(reserves, /PRISM 1/);
+        assert.equal(await page.locator('#dashboard [data-actor-unit="luna"][data-actor-thread="le"]').isEnabled(), true);
+      }
+
+      await page.locator("#commitBtn").click();
+      if (turn === 3) {
+        await page.waitForFunction(() => document.querySelector("#egoCinematic")?.getAttribute("aria-hidden") === "false",
+          null, { timeout: 15000 });
+        assert.equal((await page.locator("#egoCineTitle").textContent()).trim(), "THE LAST VERDICT");
+        await page.waitForFunction(() => document.querySelector("#egoCinematic")?.getAttribute("aria-hidden") === "true",
+          null, { timeout: 15000 });
+      } else {
+        const nextTurn = turn + 2;
+        await page.waitForFunction(label => document.querySelector("#turnLabel")?.textContent?.startsWith(label),
+          "TURN " + String(nextTurn).padStart(2, "0") + " · PLANNING", { timeout: 20000 });
+      }
+    }
+
+    await page.waitForFunction(() => document.querySelector("#turnLabel")?.textContent?.startsWith("TURN 05 · PLANNING"),
+      null, { timeout: 20000 });
+    const reservesAfterEgo = await page.locator("#resources").textContent();
+    assert.match(reservesAfterEgo, /LUMEN 0/);
+    assert.match(reservesAfterEgo, /PRISM 0/);
+    assert.match(await page.locator('#allyField [data-unit="luna"] .fighter-tags').textContent(), /CORR 10/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
+
+
+test("replaying a cleared encounter does not grant another first-clear reward", { timeout: 60000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
+    cwd: process.cwd(), stdio: "ignore"
+  });
+  let browser;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.route("**/combat.html*", async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const replayFixture = source
+        .replace("hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26",
+          "hp:1,maxHp:1,maxSlots:1,speedRange:[1,1],corruzione:50,offense:0,defense:0")
+        .replaceAll("basePower:4,bits:[{coinPower:2},{coinPower:2}]", "basePower:0,bits:[{coinPower:0}]")
+        .replaceAll("basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}]", "basePower:0,bits:[{coinPower:0}]");
+      await route.fulfill({ response, body: replayFixture });
+    });
+    await page.addInitScript(() => {
+      localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
+        schemaVersion: 2, gems: 3360, dust: 0, legendPity: 0, epicPity: 0,
+        owned: { luna: 1, sol: 1, pippin: 1 }, freeUsed: true, campaignClears: ["null-signal"]
+      }));
+      localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna", "sol", "pippin"]));
+      Math.random = () => 0;
+    });
+    await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    const threadByUnit = { luna: "l1", sol: "s1", pippin: "p2" };
+    const slots = await page.locator("#dashboard [data-slot]").evaluateAll(nodes => nodes.map(node => node.dataset.slot));
+    for (const slotId of slots) {
+      const unitId = slotId.split("-slot-")[0];
+      await page.locator('#dashboard [data-slot="' + slotId + '"]').click();
+      await page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadByUnit[unitId] + '"]').click();
+      await page.locator("#enemyField .fighter:not(.dead)").first().click();
+    }
+    await page.locator("#commitBtn").click();
+    await page.locator("#encounterResult").waitFor({ state: "visible", timeout: 15000 });
+    assert.equal((await page.locator("#encounterResultTitle").textContent()).trim(), "ENCOUNTER CLEARED");
+    assert.match(await page.locator("#encounterReward").textContent(), /REPLAY · NO REPEAT REWARD/);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
+    assert.equal(saved.gems, 3360);
+    assert.deepEqual(saved.campaignClears, ["null-signal"]);
+  } finally {
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
+
+test("campaign victory with rejected storage writes grants no reward", { timeout: 60000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
+    cwd: process.cwd(), stdio: "ignore"
+  });
+  let browser;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.route("**/combat.html*", async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const saveFailureFixture = source
+        .replace("hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26",
+          "hp:1,maxHp:1,maxSlots:1,speedRange:[1,1],corruzione:50,offense:0,defense:0")
+        .replaceAll("basePower:4,bits:[{coinPower:2},{coinPower:2}]", "basePower:0,bits:[{coinPower:0}]")
+        .replaceAll("basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}]", "basePower:0,bits:[{coinPower:0}]");
+      await route.fulfill({ response, body: saveFailureFixture });
+    });
+    await page.addInitScript(() => {
+      const nativeSetItem = Storage.prototype.setItem;
+      nativeSetItem.call(localStorage, "astral-atelier-save-v1", JSON.stringify({
+        schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
+        owned: { luna: 1, sol: 1, pippin: 1 }, freeUsed: true, campaignClears: []
+      }));
+      nativeSetItem.call(localStorage, "astral-atelier-party-v1", JSON.stringify(["luna", "sol", "pippin"]));
+      Storage.prototype.setItem = function(key, value) {
+        if (key === "astral-atelier-save-v1" || key === "astral-atelier-save-v1:backup") {
+          throw new Error("simulated storage write rejection");
+        }
+        return nativeSetItem.call(this, key, value);
+      };
+      Math.random = () => 0;
+    });
+    await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    const threadByUnit = { luna: "l1", sol: "s1", pippin: "p2" };
+    const slots = await page.locator("#dashboard [data-slot]").evaluateAll(nodes => nodes.map(node => node.dataset.slot));
+    for (const slotId of slots) {
+      const unitId = slotId.split("-slot-")[0];
+      await page.locator('#dashboard [data-slot="' + slotId + '"]').click();
+      await page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadByUnit[unitId] + '"]').click();
+      await page.locator("#enemyField .fighter:not(.dead)").first().click();
+    }
+    await page.locator("#commitBtn").click();
+    await page.locator("#encounterResult").waitFor({ state: "visible", timeout: 15000 });
+    assert.equal((await page.locator("#encounterResultTitle").textContent()).trim(), "VICTORY · SAVE BLOCKED");
+    assert.match(await page.locator("#encounterReward").textContent(), /NO REWARD SAVED/);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
+    assert.equal(saved.gems, 3200);
+    assert.deepEqual(saved.campaignClears, []);
+  } finally {
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
