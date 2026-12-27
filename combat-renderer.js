@@ -49,7 +49,7 @@ function mat(color,m,o={}){
   shader.vertexShader=shader.vertexShader.replace("#include <common>","#include <common>\nvarying vec2 vErosionUv;");
   shader.vertexShader=shader.vertexShader.replace("#include <uv_vertex>","#include <uv_vertex>\nvErosionUv = uv * 2.0;");
   shader.fragmentShader=shader.fragmentShader.replace("#include <common>","#include <common>\nvarying vec2 vErosionUv;\nuniform sampler2D uErosionMap;");
-  shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nfloat wearMask = texture2D(uErosionMap, vErosionUv).r;\nfloat erodedEdge = smoothstep(0.18, 0.72, wearMask);\ndiffuseColor.rgb *= mix(0.52, 1.06, erodedEdge);\nfloat rim = pow(1.0 - max(dot(normalize(normal), normalize(vViewPosition)), 0.0), 2.5);\nfloat grain = sin(vViewPosition.x * 43.0) * sin(vViewPosition.y * 37.0) * 0.012;\ndiffuseColor.rgb *= 1.0 + grain;\ndiffuseColor.rgb += vec3(0.24, 0.12, 0.10) * rim * 0.42;");
+  shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nfloat wearMask = texture2D(uErosionMap, vErosionUv).r;\nfloat erodedEdge = smoothstep(0.18, 0.72, wearMask);\ndiffuseColor.rgb *= mix(0.52, 1.06, erodedEdge);\nfloat rim = pow(1.0 - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0), 2.5);\nfloat grain = sin(vViewPosition.x * 43.0) * sin(vViewPosition.y * 37.0) * 0.012;\ndiffuseColor.rgb *= 1.0 + grain;\ndiffuseColor.rgb += vec3(0.24, 0.12, 0.10) * rim * 0.42;");
   shader.uniforms.uErosionMap={value:m.er};
  };
  material.customProgramCacheKey=()=>"packet-pbr-erosion-fresnel-v2";
