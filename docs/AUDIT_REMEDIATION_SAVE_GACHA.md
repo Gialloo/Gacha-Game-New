@@ -68,6 +68,8 @@ No new currency, monetization, banner rotation, character kits, status effects, 
 - **KEEP:** first-clear-only campaign rewards, sequential encounter unlocks, verified Gacha save writes, and no reward on defeat.
 - **FIXED:** party selection now verifies the value written to browser storage and attempts to restore the previous selection when a write is rejected or silently fails.
 - **FIXED:** turn-plan validation now counts only required player slots. Forced actions from CORRUZIONE actors are retained in the turn order but no longer make a complete player plan appear incomplete.
+
+- **FIXED:** staggered allies are now excluded from manual THREAD planning and command controls. The resolver already skips their actions; the planner must not demand actions that cannot execute.
 - **TEST REQUIRED:** Playwright defeat path must prove that a defeated party receives no Star Shards and does not unlock the next encounter; the added regression test weakens the test roster to force a deterministic defeat.
 - **TEST REQUIRED:** rerun the full CI suite after these changes and verify the published preview deployment.
 
