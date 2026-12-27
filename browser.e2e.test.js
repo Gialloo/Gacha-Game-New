@@ -488,11 +488,14 @@ test("full campaign: all three first clears and rewards persist across encounter
     });
 
     await page.addInitScript(() => {
-      localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
-        schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
-        owned: { luna: 1, sol: 1, pippin: 1 }, freeUsed: true, campaignClears: []
-      }));
-      localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna", "sol", "pippin"]));
+      if (!sessionStorage.getItem("astral-campaign-e2e-seeded")) {
+        localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
+          schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
+          owned: { luna: 1, sol: 1, pippin: 1 }, freeUsed: true, campaignClears: []
+        }));
+        localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna", "sol", "pippin"]));
+        sessionStorage.setItem("astral-campaign-e2e-seeded", "1");
+      }
       Math.random = () => 0;
     });
 
