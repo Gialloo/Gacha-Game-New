@@ -105,7 +105,7 @@ function makeCloudVolume(){
   transparent:true,depthWrite:false,depthTest:true,side:THREE.BackSide,
   uniforms:{time:{value:0}},
   vertexShader:"varying vec3 vWorld;void main(){vec4 w=modelMatrix*vec4(position,1.0);vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
-  fragmentShader:"varying vec3 vWorld;uniform float time;float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}void main(){vec3 ro=cameraPosition;vec3 rd=normalize(vWorld-ro);float endT=length(vWorld-ro);float alpha=0.0;vec3 cloud=vec3(.57,.53,.62);for(int i=0;i<12;i++){float t=(float(i)+.5)/12.0*endT;vec3 p=ro+rd*t;float bounds=step(-13.8,p.x)*step(p.x,13.8)*step(4.4,p.y)*step(p.y,9.6)*step(-13.8,p.z)*step(p.z,-4.2);float n=n3(p*.32+vec3(time*.012,0.0,-time*.009))*.65+n3(p*.78)*.35;float density=bounds*smoothstep(.48,.78,n)*.12;alpha+=(1.0-alpha)*density;}gl_FragColor=vec4(cloud,alpha);}"
+  fragmentShader:"varying vec3 vWorld;uniform float time;float h3(vec3 p){p=fract(p*.1031);p+=vec3(dot(p,p.yzx+33.33));return fract((p.x+p.y)*p.z);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}void main(){vec3 ro=cameraPosition;vec3 rd=normalize(vWorld-ro);float endT=length(vWorld-ro);float alpha=0.0;vec3 cloud=vec3(.57,.53,.62);for(int i=0;i<12;i++){float t=(float(i)+.5)/12.0*endT;vec3 p=ro+rd*t;float bounds=step(-13.8,p.x)*step(p.x,13.8)*step(4.4,p.y)*step(p.y,9.6)*step(-13.8,p.z)*step(p.z,-4.2);float n=n3(p*.32+vec3(time*.012,0.0,-time*.009))*.65+n3(p*.78)*.35;float density=bounds*smoothstep(.48,.78,n)*.12;alpha+=(1.0-alpha)*density;}gl_FragColor=vec4(cloud,alpha);}"
  }));
 }
 
@@ -163,7 +163,7 @@ export function mountBattleRenderer(){
  const clock=new THREE.Clock();let raf=0;
  function animate(){
   raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();sync();
-  caustics.material.uniforms.time.value=t;waveField.material.uniforms.time.value=t;fogVolume.material.uniforms.time.value=t;cloudVolume.material.uniforms.time.value=t;
+  caustics.material.uniforms.time.value=reducedMotion?0:t;waveField.material.uniforms.time.value=reducedMotion?0:t;fogVolume.material.uniforms.time.value=reducedMotion?0:t;cloudVolume.material.uniforms.time.value=reducedMotion?0:t;
   let activeMotion=false;
   for(const v of fighters.values()){
    const g=v.g,p=g.userData.pose,phase=t*1.7+(v.seed%100)*.07;
@@ -172,11 +172,11 @@ export function mountBattleRenderer(){
    g.rotation.z=p==="stagger"?.19*Math.sin(t*9):p==="defeat"?-.6:p==="strike"?-.12*Math.sin(t*12):0;
    g.rotation.x=p==="guard"?-.12:0;g.userData.core.material.emissiveIntensity=2+Math.sin(phase*1.7)*.8;g.userData.halo.rotation.z=t*.22;
   }
-  motionBlur.uniforms.damp.value=activeMotion?.84:.965;
+  motionBlur.uniforms.damp.value=activeMotion&&!reducedMotion?0.84:0.0;
   haze.children.forEach((p,i)=>{p.position.x+=Math.sin(t*.16+i)*.0018;p.material.opacity=.035+Math.sin(t*.5+i)*.02;});
   composer.render();
  }
- const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const atmosphere=scene.children.find(o=>o.material?.fragmentShader?.includes("float horizon"));if(atmosphere)atmosphere.renderOrder=-100;\n const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(reducedMotion){motionBlur.enabled=false;waveField.material.uniforms.time.value=0;cloudVolume.material.uniforms.time.value=0;fogVolume.material.uniforms.time.value=0;}
  animate();
  window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);ro.disconnect();composer.dispose();renderer.dispose();for(const t of [m.nm,m.rm,m.mm,m.er])t.dispose();},{once:true});
