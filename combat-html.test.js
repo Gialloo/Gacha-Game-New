@@ -88,7 +88,7 @@ test("campaign combat UI exposes encounter selection and a persistent first-clea
   assert.ok(html.includes('id="retryEncounterBtn"'), "completed encounters must offer a retry");
   assert.ok(html.includes('"Continue campaign"'), "a first clear must offer a direct path to the next unlocked encounter");
   assert.ok(html.includes("function finishEncounter(victory)"), "victory and defeat must share a terminal result handler");
-  assert.ok(html.includes("applyEncounterVictory(latestGachaLoad.state,activeEncounterId)"), "first-clear rewards must use the tested progression contract");
+  assert.ok(html.includes("applyEncounterVictory(latest.state,activeEncounterId)"), "first-clear rewards must use the tested progression contract");
   assert.ok(html.includes("saveGachaSave(localStorage,result.state"), "campaign reward and clear state must be persisted through protected Gacha storage");
 });
 
