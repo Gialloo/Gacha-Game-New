@@ -810,7 +810,7 @@ function beginTurn(){
  party.forEach(u=>{if(u.hp>0&&u.slots.length===0)u.slots.push({id:u.id+"-slot-1",index:0})});
  enemies.forEach(u=>{if(u.hp>0&&u.slots.length===0)u.slots.push({id:u.id+"-slot-1",index:0})});
  if(turn>1){growGeneralEncounterSlots(party,turn-1,{maxTotal:12,maxPerUnit:3});growEnemySlots(enemies,{maxPerUnit:2})}
- plan=[];slotDrafts.clear();selectedSlot=null;selectedThread=null;selectedTarget=null;
+ plan=[];slotDrafts.clear();selectedSlot=null;selectedThread=null;selectedTarget=null;overclockSelected=false;
  for(const u of party.filter(u=>u.hp>0&&u.corroded))for(const slot of u.slots){
   const target=pickIndiscriminateTarget();
   plan.push({unitId:u.id,slotId:slot.id,slotIndex:slot.index,speed:u.speed+(slot.speedModifier??0),thread:u.forcedCorrosionThread,targetId:target?.id??null,targetName:target?.name??"",targetSlotId:null,resolved:false,forced:true});
