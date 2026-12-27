@@ -174,8 +174,8 @@ test("combat planning inputs are inert during turn resolution", () => {
   assert.match(html,/function chooseThread\\(id\\)\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\|\\|!selectedSlot\\)return;/);
   assert.match(html,/function assignThread\\(\\)\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\|\\|!selectedSlot/);
   assert.match(html,/function defenseAction\\(type="GUARD"\\)\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\|\\|!selectedSlot\\)return;/);
-  assert.ok(html.includes('if(!isPlanningPhase(phase))return;\\n  const slot='), "dashboard clicks must be ignored outside planning");
-  assert.ok(html.includes('if(!isPlanningPhase(phase))return;const b='), "THREAD clicks must be ignored outside planning");
+  assert.match(html,/\\$\\("dashboard"\\)\\.addEventListener\\("click",e=>\\{\\s*if\\(!isPlanningPhase\\(phase\\)\\)return;/);
+  assert.match(html,/\\$\\("skillList"\\)\\.addEventListener\\("click",e=>\\{if\\(!isPlanningPhase\\(phase\\)\\)return;/);
 });
 
 test("campaign rewards share the summon transaction lock and combat errors fail safely", () => {
