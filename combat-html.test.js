@@ -240,6 +240,8 @@ test("multiple ally slots can independently target the same enemy unit", () => {
 test("THREAD drag drop hit-testing searches through layered battlefield elements", () => {
   assert.ok(html.includes('document.elementsFromPoint(e.clientX,e.clientY).map(node=>node.closest?.(".intent-drop")).find(Boolean)'), "drag hover must resolve an intent beneath decorative layers");
   assert.ok(html.includes('document.elementsFromPoint(e.clientX,e.clientY).map(node=>node.closest?.("[data-enemy-slot],[data-enemy-unit]")).find(Boolean)'), "drag release must resolve the actual enemy intent or unit target");
+  assert.ok(html.includes('pointerDrag.targetId=target?.dataset.enemySlot??(target?.dataset.enemyUnit?("unit:"+target.dataset.enemyUnit):null)'), "drag must remember the last valid intent while hovering");
+  assert.ok(html.includes('drop?.dataset.enemyUnit?("unit:"+drop.dataset.enemyUnit):drag.targetId'), "drag release must use the last valid hovered target if overlays obscure pointerup hit-testing");
 });
 
 test("combat commands use a consistent icon language and distinguish focus from COLLISION", () => {
