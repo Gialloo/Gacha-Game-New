@@ -37,6 +37,24 @@ export function readSelectedParty(storage, key, ownedIds, limit = 3) {
 export function saveSelectedParty(storage, key, ids, ownedIds, limit = 3) {
   const valid = sanitizePartyIds(ids, ownedIds, limit);
   if (!valid.length) throw new Error("Select at least one owned companion.");
-  storage.setItem(key, JSON.stringify(valid));
+  const serialized = JSON.stringify(valid);
+  const previous = storage.getItem(key);
+  try {
+    storage.setItem(key, serialized);
+    if (storage.getItem(key) !== serialized) {
+      if (previous === null) {
+        try { storage.removeItem?.(key); } catch {}
+      } else {
+        try { storage.setItem(key, previous); } catch {}
+      }
+      throw new Error("The party selection could not be verified. Your previous selection was preserved where possible.");
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("could not be verified")) throw error;
+    if (previous !== null) {
+      try { storage.setItem(key, previous); } catch {}
+    }
+    throw new Error("Browser storage rejected the party selection. Your previous selection was preserved where possible.");
+  }
   return valid;
 }

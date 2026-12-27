@@ -276,3 +276,108 @@ test("campaign first victory persists reward and unlocks the next encounter", { 
   }
 });
 
+
+
+test("campaign defeat grants no reward and does not unlock the next encounter", { timeout: 90000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
+    cwd: process.cwd(),
+    stdio: "ignore"
+  });
+  let browser;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    await page.route("**/combat.html", async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const fragileEnemy = source.replace("hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26", "hp:999,maxHp:999,maxSlots:2,speedRange:[9,9],corruzione:50,offense:999,defense:999");
+      assert.notEqual(fragileEnemy, source, "test fixture must strengthen the enemy");
+      await route.fulfill({ response, body: fragileEnemy });
+    });
+    await page.route("**/character-catalog.js", async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const fragileCatalog = source.replace("hp:130, maxHp:130, speedRange:[3,7]", "hp:1, maxHp:1, speedRange:[1,1]").replace("offense:30, defense:28", "offense:0, defense:0");
+      assert.notEqual(fragileCatalog, source, "test fixture must weaken playable characters");
+      await route.fulfill({ response, body: fragileCatalog });
+    });
+    await page.addInitScript(() => {
+      localStorage.setItem("astral-atelier-save-v1", JSON.stringify({
+        schemaVersion: 2, gems: 3200, dust: 0, legendPity: 0, epicPity: 0,
+        owned: { luna: 1 }, freeUsed: true, campaignClears: []
+      }));
+      localStorage.setItem("astral-atelier-party-v1", JSON.stringify(["luna"]));
+      Math.random = () => 0.999;
+    });
+    await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    await page.locator("#dashboard [data-slot]").first().click();
+    await page.locator("#dashboard [data-actor-thread]").first().click();
+    await page.locator("#targetList [data-target]").first().click();
+    assert.equal(await page.locator("#commitBtn").isEnabled(), true);
+    await page.locator("#commitBtn").click();
+    await page.locator("#encounterResult").waitFor({ state: "visible", timeout: 15000 });
+    assert.equal((await page.locator("#encounterResultTitle").textContent()).trim(), "SIGNAL LOST");
+    assert.match(await page.locator("#encounterReward").textContent(), /NO REWARD/);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
+    assert.equal(saved.gems, 3200);
+    assert.deepEqual(saved.campaignClears, []);
+    await page.goto(BASE_URL + "/combat.html?encounter=echoes-in-static", { waitUntil: "networkidle" });
+    assert.match(await page.locator("#encounterTitle").textContent(), /NULL SIGNAL/, "a locked encounter URL must fall back to the first unlocked encounter");
+    assert.equal(await page.locator("#retryEncounterBtn").textContent(), "Retry encounter");
+  } finally {
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});
+
+
+test("summons from two open tabs preserve the latest currency, pity, free-wish and ownership state", { timeout: 90000 }, async () => {
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
+    cwd: process.cwd(),
+    stdio: "ignore"
+  });
+  let browser, context;
+  try {
+    await waitForServer(server);
+    browser = await chromium.launch({ headless: true });
+    context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    const first = await context.newPage();
+    const second = await context.newPage();
+    await first.addInitScript(() => { Math.random = () => 0; });
+    await second.addInitScript(() => {
+      let calls = 0;
+      Math.random = () => calls++ === 0 ? 0.999 : 0.4;
+      const nativeAdd = window.addEventListener.bind(window);
+      window.addEventListener = (type, listener, options) => {
+        if (type === "storage") return;
+        return nativeAdd(type, listener, options);
+      };
+    });
+    await Promise.all([
+      first.goto(BASE_URL, { waitUntil: "networkidle" }),
+      second.goto(BASE_URL, { waitUntil: "networkidle" })
+    ]);
+    await first.locator("#freeBtn").click();
+    await first.waitForFunction(() => {
+      const save = JSON.parse(localStorage.getItem("astral-atelier-save-v1") || "{}");
+      return save.freeUsed === true && Number(save.owned?.luna || 0) === 1;
+    });
+    await second.locator("#singleBtn").click();
+    await second.waitForFunction(() => {
+      const save = JSON.parse(localStorage.getItem("astral-atelier-save-v1") || "{}");
+      return save.gems === 3040 && save.freeUsed === true && Object.keys(save.owned || {}).length === 2;
+    });
+    const finalSave = await first.evaluate(() => JSON.parse(localStorage.getItem("astral-atelier-save-v1")));
+    assert.equal(finalSave.gems, 3040);
+    assert.equal(finalSave.freeUsed, true);
+    assert.equal(finalSave.owned.luna, 1, "the first tab's companion must not be overwritten by a stale second tab");
+    assert.equal(Object.keys(finalSave.owned).length, 2, "both tab summons must remain in the collection");
+    await first.waitForFunction(() => document.querySelector("#gems")?.textContent?.replaceAll(",", "") === "3040");
+    await first.waitForFunction(() => document.querySelector("#ownedCount")?.textContent === "2");
+  } finally {
+    await context?.close();
+    await browser?.close();
+    if (server.exitCode === null) server.kill("SIGTERM");
+  }
+});

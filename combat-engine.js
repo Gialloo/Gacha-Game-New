@@ -411,3 +411,21 @@ export function raiseStaggerThreshold(target,amount) {
   }
   return {raised:raisedThreshold-previousThreshold,staggeredNow,thresholds:[...thresholds]};
 }
+
+/** Returns true when every required player slot has exactly one planned action.
+ * Forced actions for excluded actors (for example CORRUZIONE) may coexist in the plan.
+ */
+export function isActionPlanComplete(requiredSlotIds, actions) {
+  if (!Array.isArray(requiredSlotIds) || !Array.isArray(actions)) return false;
+  const required = new Set(requiredSlotIds);
+  if (required.size !== requiredSlotIds.length) return false;
+  const assigned = actions.filter(action => required.has(action?.slotId));
+  if (assigned.length !== required.size) return false;
+  const assignedIds = new Set(assigned.map(action => action.slotId));
+  return assignedIds.size === required.size && [...required].every(id => assignedIds.has(id));
+}
+
+/** A unit can receive a manual THREAD assignment only while alive and able to act. */
+export function isUnitCommandable(unit) {
+  return Boolean(unit && unit.hp > 0 && !unit.panicked && !unit.corroded && !unit.staggered);
+}

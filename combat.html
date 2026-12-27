@@ -323,7 +323,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  </div>
 </div>
 <script type="module">
-import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset, isPlanningPhase } from "./combat-engine.js";
+import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset, isPlanningPhase, isActionPlanComplete, isUnitCommandable } from "./combat-engine.js";
 import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
 import { getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
 import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
@@ -467,11 +467,11 @@ function fighterHTML(u,ally){
 function unitById(id){return [...party,...enemies].find(u=>u.id===id)}
 function slotsFor(u){return u.slots.length?u.slots:[{id:u.id+"-slot-1",index:0}]}
 function selectedAction(){return plan.find(a=>a.slotId===selectedSlot?.slotId)}
-function requiredPlanSlotIds(){return alive(party).filter(u=>!u.panicked&&!u.corroded).flatMap(u=>u.slots.map(s=>s.id))}
-function isPlanComplete(){const ids=requiredPlanSlotIds();return plan.length===ids.length&&ids.every(id=>plan.some(a=>a.slotId===id))}
+function requiredPlanSlotIds(){return party.filter(isUnitCommandable).flatMap(u=>u.slots.map(s=>s.id))}
+function isPlanComplete(){return isActionPlanComplete(requiredPlanSlotIds(),plan)}
 function renderDashboard(){
  const resonance=calculateResonance(plan).bonuses;
- const sorted=party.filter(u=>u.hp>0&&!u.panicked&&!u.corroded).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
+ const sorted=party.filter(isUnitCommandable).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
  $("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))";
  $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+'" data-slot="'+s.id+'"><b>'+(a?a.thread.name:"EMPTY SLOT")+'</b><small>'+(a?a.thread.rank+" · "+a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):"Choose THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>'<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'"><b>'+t.name+'</b><small>'+t.rank+' · '+t.basePower+' POWER · '+t.bits.length+' BIT</small></button>').join("")+'</div></div>').join("");
 }
@@ -526,7 +526,7 @@ function render(){
 }
 function chooseSlot(id){
  const unit=party.find(u=>u.slots.some(s=>s.id===id))||party.find(u=>u.id===id.split("-slot-")[0]);
- if(!unit||unit.hp<=0||unit.panicked||unit.corroded)return;
+ if(!isUnitCommandable(unit))return;
  const slot=unit.slots.find(s=>s.id===id)||unit.slots[0];
  selectedSlot={unitId:unit.id,slotId:slot.id};selectedThread=null;selectedTarget=null;overclockSelected=false;
  render();

@@ -60,3 +60,20 @@ This work targets the integrated preview lineage. `main` remains the older Gacha
 ## Non-goals
 
 No new currency, monetization, banner rotation, character kits, status effects, story chapters or art direction are introduced in this technical remediation.
+
+
+## Follow-up — P0/P1 gameplay integrity (27 Dec 2026)
+
+### KEEP / FIXED
+- **KEEP:** first-clear-only campaign rewards, sequential encounter unlocks, verified Gacha save writes, and no reward on defeat.
+- **FIXED:** party selection now verifies the value written to browser storage and attempts to restore the previous selection when a write is rejected or silently fails.
+
+- **FIXED:** Gacha pulls re-read the latest save before mutating it, synchronize open tabs through storage events, and serialize same-origin summon transactions with the Web Locks API where available. A browser E2E test opens two tabs, deliberately suppresses the second tab's storage listener, and verifies that the second summon preserves the first tab's free wish, ownership, and balance.
+- **FIXED:** turn-plan validation now counts only required player slots. Forced actions from CORRUZIONE actors are retained in the turn order but no longer make a complete player plan appear incomplete.
+
+- **FIXED:** staggered allies are now excluded from manual THREAD planning and command controls. The resolver already skips their actions; the planner must not demand actions that cannot execute.
+- **TEST REQUIRED:** Playwright defeat path must prove that a defeated party receives no Star Shards and does not unlock the next encounter; the added regression test weakens the test roster to force a deterministic defeat.
+- **TEST REQUIRED:** rerun the full CI suite after these changes and verify the published preview deployment.
+
+### Scope boundary
+These changes do not alter summon rates, pity, currency values, character ownership, combat damage formulas, or campaign reward amounts. They protect the existing game loop rather than redesigning its economy.
