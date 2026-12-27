@@ -15,9 +15,17 @@ function normalizeSave(value, catalog, initial) {
     : {};
   const finiteNonNegative = (candidate, fallback) =>
     Number.isFinite(candidate) ? Math.max(0, candidate) : fallback;
+  const knownFields = new Set([
+    "schemaVersion", "gems", "dust", "legendPity", "epicPity",
+    "owned", "freeUsed", "campaignClears"
+  ]);
+  const unknownFields = Object.fromEntries(
+    Object.entries(value).filter(([field]) => !knownFields.has(field))
+  );
   return {
     valid: true,
     state: {
+      ...unknownFields,
       gems: finiteNonNegative(value.gems, initial.gems),
       dust: finiteNonNegative(value.dust, initial.dust),
       legendPity: Math.min(59, Math.floor(finiteNonNegative(value.legendPity, 0))),
@@ -90,6 +98,12 @@ export function saveGachaSave(storage, state, catalog, key, safeToWrite = true, 
     }
     const next = JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...normalized.state });
     storage.setItem(key, next);
+    if (storage.getItem(key) !== next) {
+      if (primaryRaw !== null) {
+        try { storage.setItem(key, primaryRaw); } catch {}
+      }
+      return { ok: false, error: "The save could not be verified after writing. Your previous save was preserved where possible." };
+    }
     return { ok: true, error: "" };
   } catch {
     return { ok: false, error: "Browser storage rejected the save. Your previous save was preserved." };
