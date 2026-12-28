@@ -301,3 +301,14 @@ test("combat HUD has strong visual hierarchy, icon-led THREAD cards and tactical
   assert.ok(style.includes(".actor-row.active{\n border-color:#e6c27d"), "active ally must have a high-contrast focus state");
   assert.ok(style.includes(".commit-btn{\n min-height:48px"), "primary turn action must be prominent and touch-friendly");
 });
+
+
+test("command deck exposes accessible turn readiness and explicit selection states", () => {
+  assert.match(html, /id="planProgress" role="progressbar"/);
+  assert.match(html, /id="planProgressFill"/);
+  assert.match(html, /progress\.setAttribute\("aria-valuenow"/);
+  assert.match(html, /data-state=/);
+  assert.match(html, /aria-pressed=/);
+  assert.match(html, /\.plan-progress\[data-complete="true"\]/);
+  assert.ok(html.includes("Touch: use the tap sequence; no dragging is required."));
+});
