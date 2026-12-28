@@ -457,6 +457,20 @@ button,select{font-family:inherit}
 @keyframes hit-white{0%{opacity:0}22%{opacity:.92}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.fighter.impact-flash .fighter-art:before{animation:none;opacity:0}}
 
+
+/* GPU-friendly animation overrides: transforms and opacity only */
+@keyframes sprite-windup{0%,100%{transform:translateX(0);opacity:1}55%{transform:translateX(-7px) scale(.97,1.03);opacity:.88}}
+@keyframes sprite-attack{0%,100%{transform:translateX(0);opacity:1}35%{transform:translate3d(12px,-5px,0) scale(1.05,.97);opacity:.9}}
+@keyframes sprite-hit{0%,100%{transform:translateX(0);opacity:1}25%{transform:translateX(7px) rotate(2deg);opacity:.58}60%{transform:translateX(-4px);opacity:.9}}
+@keyframes sprite-clash{0%,100%{transform:translateX(0);opacity:1}35%{transform:translateX(-9px) scale(.97,1.03);opacity:.72}70%{transform:translateX(6px);opacity:1}}
+@keyframes sprite-guard{0%,100%{transform:translateY(0);opacity:1}35%{transform:translateY(-4px) scale(.95,1.05);opacity:.86}}
+@keyframes sprite-stagger{0%,100%{transform:rotate(0);opacity:1}25%{transform:rotate(6deg) translateX(5px);opacity:.72}60%{transform:rotate(-5deg) translateX(-4px);opacity:.9}}
+@keyframes sprite-victory{0%,100%{transform:translateY(0);opacity:1}35%{transform:translateY(-9px) rotate(-2deg);opacity:.92}}
+@keyframes sprite-defeat{0%{transform:rotate(0);opacity:1}100%{transform:rotate(10deg) translateY(5px);opacity:.55}}
+@keyframes cine-burst{to{transform:translateY(-12px) scale(1.18);opacity:0}}
+@keyframes clash-left{from{transform:translateX(-7px) scale(.97);opacity:.85}to{transform:translateX(8px) scale(1.04);opacity:1}}
+@keyframes clash-right{from{transform:translateX(7px) scale(.97);opacity:.85}to{transform:translateX(-8px) scale(1.04);opacity:1}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <!-- Mobile HUD regression validation -->
