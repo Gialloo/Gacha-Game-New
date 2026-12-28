@@ -280,11 +280,12 @@ test("combat deck includes a concise accessible first-turn guide", () => {
   assert.ok(html.includes('<details class="combat-guide">'), "quick guide must be collapsed by default");
   assert.ok(html.includes("<summary>HOW TO PLAY · QUICK GUIDE</summary>"));
   for (const phrase of [
-    "Drag an ally THREAD onto a red enemy intent",
+    "Tap an ally slot, then tap one of its THREADs",
+    "Choose a red intent for COLLISION",
     "Every active ally slot needs both a THREAD and a target",
     "The losing side cracks a BIT; ties repeat",
     "Use Undo slot or Reset plan",
-    "On touch screens, drag or use the tap sequence"
+    "Touch: use the tap sequence; no dragging is required."
   ]) assert.ok(html.includes(phrase), "quick guide is missing: " + phrase);
   assert.ok(html.includes(".combat-guide summary{min-height:40px"), "mobile guide summary must remain a comfortable touch target");
 });
@@ -300,4 +301,15 @@ test("combat HUD has strong visual hierarchy, icon-led THREAD cards and tactical
   assert.ok(style.includes(".target.clash-target{border-left:3px solid #d27678}"), "COLLISION targets must remain visually distinct");
   assert.ok(style.includes(".actor-row.active{\n border-color:#e6c27d"), "active ally must have a high-contrast focus state");
   assert.ok(style.includes(".commit-btn{\n min-height:48px"), "primary turn action must be prominent and touch-friendly");
+});
+
+
+test("command deck exposes accessible turn readiness and explicit selection states", () => {
+  assert.match(html, /id="planProgress" role="progressbar"/);
+  assert.match(html, /id="planProgressFill"/);
+  assert.match(html, /progress\.setAttribute\("aria-valuenow"/);
+  assert.match(html, /data-state=/);
+  assert.match(html, /aria-pressed=/);
+  assert.match(html, /\.plan-progress\[data-complete="true"\]/);
+  assert.ok(html.includes("Touch: use the tap sequence; no dragging is required."));
 });

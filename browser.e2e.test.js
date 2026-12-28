@@ -153,6 +153,11 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
     const assignedTargets=await page.locator("#dashboard .slot.filled small").evaluateAll(nodes=>nodes.map(node=>node.textContent.trim()));
     assert.equal(assignedTargets.length,2,"both ally slots must have committed actions");
     assert.ok(assignedTargets.every(name=>name===sharedTargetName),"both ally actions must retain the same enemy unit as target");
+    const progress=page.locator("#planProgress");
+    assert.equal(await progress.getAttribute("aria-valuenow"),"2","progress meter must count both assigned ally actions");
+    assert.equal(await progress.getAttribute("aria-valuemax"),"2","progress meter must use the active party slot count");
+    assert.equal(await page.locator("#planProgressLabel").textContent(),"2 / 2");
+    assert.equal(await progress.getAttribute("data-complete"),"true","fully assigned turn must show a ready state");
 
     await page.setViewportSize({ width: 390, height: 667 });
     const shortHud = await page.evaluate(() => ({height:window.innerHeight,scroll:document.documentElement.scrollHeight,threads:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}}),commit:(()=>{const r=document.querySelector("#commitBtn").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}})()}));
