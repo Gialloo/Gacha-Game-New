@@ -656,6 +656,22 @@ body{
  .target-copy small{font-size:10px}
 }
 
+
+/* Command-deck feedback: make turn readiness visible without opening another panel. */
+.plan-progress{display:flex;align-items:center;gap:7px;min-width:94px;justify-content:flex-end;color:#d9c49b}
+.plan-progress-track{display:block;width:48px;height:5px;overflow:hidden;border:1px solid #66574b;background:#100e13}
+.plan-progress-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#9b5558,#e6c88e);transition:width .18s ease}
+.plan-progress b{font:700 8px/1 Arial,sans-serif;letter-spacing:.08em;white-space:nowrap}
+.plan-progress[data-complete="true"] .plan-progress-track i{background:linear-gradient(90deg,#809b79,#c6d6a8)}
+.slot[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #e6c88e,0 0 10px #d7b77c22}
+.actor-thread[aria-pressed="true"]{border-color:#edcf91;background:linear-gradient(145deg,#684047,#292027);box-shadow:inset 0 0 0 1px #edcf9140}
+.target[aria-pressed="true"]{outline:1px solid #e6c88e;outline-offset:1px}
+@media(max-width:680px){
+ .plan-progress{min-width:82px;gap:5px}
+ .plan-progress-track{width:38px;height:6px}
+ .plan-progress b{font-size:9px}
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <!-- Mobile HUD regression validation -->
@@ -685,15 +701,15 @@ body{
  <aside class="right">
   <section class="box party-box" id="partyPanel"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><label class="encounter-picker"><span>Campaign encounter</span><select id="encounterSelect" aria-label="Campaign encounter"></select></label><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div><a class="mobile-return" href="./index.html">RETURN TO SUMMONS ↗</a></section>
   <section class="box dashboard-box">
-   <div class="box-head"><div class="eyebrow">Command deck / Speed order</div><span class="micro-label">DRAG THREAD → INTENT</span></div>
+   <div class="box-head"><div class="eyebrow">Command deck / Speed order</div><div class="plan-progress" id="planProgress" role="progressbar" aria-label="Assigned ally actions" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0 of 0 actions assigned"><span class="plan-progress-track"><i id="planProgressFill"></i></span><b id="planProgressLabel">0 / 0</b></div></div>
    <details class="combat-guide">
     <summary>HOW TO PLAY · QUICK GUIDE</summary>
     <div class="combat-guide-body">
-     <p><b>1 · Choose an action.</b> Drag an ally THREAD onto a red enemy intent. The intent shows the exact enemy action and its Speed. A dashed target is an unopposed attack.</p>
-     <p><b>2 · Assign every slot.</b> You can also tap a slot, choose a THREAD, then tap an enemy intent. Every active ally slot needs both a THREAD and a target before the turn can begin.</p>
+     <p><b>1 · Choose an action.</b> Tap an ally slot, then tap one of its THREADs. Red enemy intents show the exact hostile action and its Speed. A dashed target is an unopposed attack.</p>
+     <p><b>2 · Assign every slot.</b> Choose a red intent for COLLISION, or the green FOCUS target for an unopposed attack. Every active ally slot needs both a THREAD and a target before the turn can begin. Desktop also supports dragging a THREAD onto an intent.</p>
      <p><b>3 · Read the COLLISION.</b> Both THREADs roll their remaining BITs. The losing side cracks a BIT; ties repeat. The winner attacks with its surviving BITs. Unopposed actions attack without a COLLISION.</p>
      <p><b>4 · Adjust before committing.</b> Use Undo slot or Reset plan to change your choices. Guard, Power Guard, Evade and Counter replace the selected slot's attack.</p>
-     <p class="combat-guide-note">On desktop, mouse drag works. On touch screens, drag or use the tap sequence. Keyboard: focus a fighter or enemy intent and press Enter; use Tab to move between controls.</p>
+     <p class="combat-guide-note">Touch: use the tap sequence; no dragging is required. Desktop: click or drag. Keyboard: focus a fighter or enemy intent and press Enter; use Tab to move between controls.</p>
     </div>
    </details>
    <div id="dashboard" class="dashboard"></div>
@@ -912,7 +928,7 @@ function renderDashboard(){
  const resonance=calculateResonance(plan).bonuses;
  const sorted=party.filter(isUnitCommandable).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
  $("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))";
- $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id),draft=slotDrafts.get(s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+(a?" filled":draft?" drafted":"")+'" data-slot="'+s.id+'" aria-label="'+u.name+' slot '+(i+1)+': '+(a?a.thread.name+" targeting "+a.targetName:draft?(draft.thread?.name??"target selected, THREAD pending"):"empty, choose THREAD")+'"><span class="slot-index">'+(i+1)+'</span><b>'+(a?a.thread.name:draft?.thread?.name??"AWAITING")+'</b><small>'+(a?a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):draft?(draft.target?"TARGET SAVED":"DRAFT SAVED"):"SELECT THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>{const assigned=plan.some(a=>a.unitId===u.id&&a.thread.id===t.id),drafted=[...slotDrafts.values()].some(d=>d.thread?.id===t.id);return '<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+(assigned?" has-assignment":"")+(drafted?" has-draft":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" aria-label="Select '+t.name+', '+t.basePower+' power, '+t.bits.length+' BIT"><span class="actor-thread-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><b>'+t.name+'</b><small>'+t.basePower+' PWR · '+t.bits.length+' BIT</small></button>'}).join("")+'</div></div>').join("");
+ $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id),draft=slotDrafts.get(s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+(a?" filled":draft?" drafted":"")+'" data-slot="'+s.id+'" data-state="'+(a?"FILLED":draft?"DRAFT":"EMPTY")+'" aria-pressed="'+(selectedSlot?.slotId===s.id)+'" aria-label="'+u.name+' slot '+(i+1)+': '+(a?a.thread.name+" targeting "+a.targetName:draft?(draft.thread?.name??"target selected, THREAD pending"):"empty, choose THREAD")+'"><span class="slot-index">'+(i+1)+'</span><b>'+(a?a.thread.name:draft?.thread?.name??"AWAITING")+'</b><small>'+(a?a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):draft?(draft.target?"TARGET SAVED":"DRAFT SAVED"):"SELECT THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>{const assigned=plan.some(a=>a.unitId===u.id&&a.thread.id===t.id),drafted=[...slotDrafts.values()].some(d=>d.thread?.id===t.id);return '<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+(assigned?" has-assignment":"")+(drafted?" has-draft":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" aria-pressed="'+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id)+'" aria-label="Select '+t.name+', '+t.basePower+' power, '+t.bits.length+' BIT"><span class="actor-thread-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><b>'+t.name+'</b><small>'+t.basePower+' PWR · '+t.bits.length+' BIT</small></button>'}).join("")+'</div></div>').join("");
 }
 function renderSkills(){
  if(!selectedSlot){$("skillList").innerHTML='<div class="empty-command">SELECT AN ALLY SLOT TO DEPLOY A THREAD</div>';return}
@@ -931,7 +947,7 @@ function renderTargets(){
   // Direct FOCUS remains available as a separate choice for multi-ally focus fire.
   return [...intentChoices,unitChoice];
  });
- $("targetList").innerHTML=choices.map(choice=>{const clash=!choice.id.startsWith("unit:");return '<button class="target '+(selectedTarget===choice.id?"selected ":"")+(clash?"clash-target":"focus-target")+'" data-target="'+choice.id+'"><span class="target-glyph" aria-hidden="true">'+(clash?"⚔":"◎")+'</span><span class="target-copy"><b>'+(clash?"COLLISION":"FOCUS")+'</b><small>'+choice.label.replace(/^TARGET UNIT · |^CLASH · |^FOCUS · /,"")+'</small></span></button>'}).join("")||'<div class="empty-command">NO HOSTILE TARGETS</div>';
+ $("targetList").innerHTML=choices.map(choice=>{const clash=!choice.id.startsWith("unit:");return '<button class="target '+(selectedTarget===choice.id?"selected ":"")+(clash?"clash-target":"focus-target")+'" data-target="'+choice.id+'" aria-pressed="'+(selectedTarget===choice.id)+'"><span class="target-glyph" aria-hidden="true">'+(clash?"⚔":"◎")+'</span><span class="target-copy"><b>'+(clash?"COLLISION":"FOCUS")+'</b><small>'+choice.label.replace(/^TARGET UNIT · |^CLASH · |^FOCUS · /,"")+'</small></span></button>'}).join("")||'<div class="empty-command">NO HOSTILE TARGETS</div>';
 }
 function renderResources(){
  $("resources").innerHTML=affinities.map(a=>'<span class="res">'+a+' '+resources[a]+'</span>').join("");
@@ -961,6 +977,15 @@ function renderForecast(){
 }
 function render(){
  const requiredSlots=requiredPlanSlotIds();
+ const assignedCount=plan.filter(action=>requiredSlots.includes(action.slotId)).length;
+ const totalSlots=requiredSlots.length;
+ const progress=$("planProgress");
+ progress.setAttribute("aria-valuemax",String(totalSlots));
+ progress.setAttribute("aria-valuenow",String(assignedCount));
+ progress.setAttribute("aria-valuetext",assignedCount+" of "+totalSlots+" ally actions assigned");
+ progress.dataset.complete=String(totalSlots===0||assignedCount===totalSlots);
+ $("planProgressLabel").textContent=assignedCount+" / "+totalSlots;
+ $("planProgressFill").style.width=(totalSlots?assignedCount/totalSlots*100:0)+"%";
  $("turnLabel").textContent="TURN "+String(turn).padStart(2,"0")+" · "+phase;
  $("phaseTitle").textContent=phase==="PLANNING"?"PLANNING PHASE":phase==="RESOLVING"?"COLLISION IN PROGRESS":"ENCOUNTER COMPLETE";
  $("phaseCount").textContent="TURN "+String(turn).padStart(2,"0");
