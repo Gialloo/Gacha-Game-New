@@ -30,7 +30,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 #turnLabel{color:#e7d4a9;letter-spacing:.12em}
 .live-dot{width:6px;height:6px;border-radius:50%;background:#91bd94;box-shadow:0 0 9px #91bd94}
 .top-actions{display:flex;align-items:center;gap:5px}
-.top-tool,.top-actions a{width:34px;height:32px;display:grid;place-items:center;padding:0 5px;border:1px solid #4a5b6d;background:#182330;color:#dce5ed;text-decoration:none;font-size:8px;font-weight:800;letter-spacing:.06em}
+.top-tool,.top-actions a{width:34px;height:32px;display:grid;place-items:center;padding:0 5px;border:1px solid #4a5b6d;background:#182330;color:#dce5ed;text-decoration:none;font-size:0;font-weight:800;letter-spacing:.06em}
+#rosterToggle:before{content:"♙";font:17px Arial}#logToggle:before{content:"▤";font:16px Arial}#helpToggle:before{content:"?";font:17px Arial}
 .top-actions a{width:82px;color:#e7cc91;border-color:#90774e}
 .mobile-tools{display:contents}
 .wrap{position:absolute;inset:48px 12px 8px;min-width:0;margin:0;padding:0;display:block}
@@ -122,8 +123,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .actor-actions button:disabled{opacity:.25}
 .actor-thread{position:relative;display:grid;place-items:center;flex:0 0 33px;width:33px;height:33px;min-width:33px;min-height:33px;padding:2px;border:1px solid #627487;border-bottom:2px solid #b18a62;border-radius:3px;background:linear-gradient(145deg,#334151,#182330);color:#f2e7d9;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .12s,border-color .12s,background .12s}
 .actor-thread:active{transform:scale(.94);cursor:grabbing}
-.actor-thread-glyph{display:grid;place-items:center;width:23px;height:23px;border:1px solid #c5a66f;border-radius:50%;background:radial-gradient(circle at 30% 25%,#70515a,#241c25 75%);color:#f1d49b;font:17px Georgia}
-.actor-thread b,.actor-thread small{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.actor-thread-glyph{display:grid;place-items:center;width:23px;height:23px;border:1px solid var(--thread-accent,#c5a66f);border-radius:50%;background:radial-gradient(circle at 30% 25%,#536171,#172330 75%);color:var(--thread-accent,#f1d49b);font:17px Georgia}
+.actor-thread b{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.actor-thread small{position:absolute;right:-3px;bottom:-3px;width:auto;height:auto;padding:1px 3px;margin:0;overflow:visible;clip:auto;white-space:nowrap;border:1px solid #526173;background:#0b1119;color:#f1d49b;font:6px/1.1 Arial}
 .actor-thread:after{pointer-events:none}
 .actor-thread.has-assignment:after{content:"✓";position:absolute;right:1px;top:-3px;color:#c6e1b5;font-size:11px;font-weight:bold}
 .actor-thread.has-draft{border-color:#d0ad70;background:linear-gradient(145deg,#59472f,#1c2630)}
@@ -183,6 +185,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .modal-actions{display:flex;justify-content:center;margin-top:14px}.modal-actions .btn{min-width:140px;min-height:38px}
 .ego-cinematic{position:absolute;inset:0;z-index:350;display:none;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,#354354,#080d14 72%)}
 .ego-cinematic.open{display:grid}
+.ego-cinematic:before{content:"";position:absolute;z-index:1;left:-12%;top:43%;width:124%;height:78px;transform:rotate(-8deg);background:linear-gradient(90deg,transparent,#e5c27d22 18%,#e5c27d88 50%,#e5c27d22 82%,transparent);border-top:1px solid #e5c27d66;border-bottom:1px solid #e5c27d44;pointer-events:none}
 .ego-cine-noise{position:absolute;inset:-40%;opacity:.14;background-image:repeating-linear-gradient(0deg,transparent 0 3px,var(--ego-accent,#d9bd87) 4px,transparent 5px 8px);transform:rotate(-12deg);animation:cine-scan 8s linear infinite}
 .ego-cine-ring{position:absolute;width:650px;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--ego-accent,#d9bd87) 75%,transparent);border-radius:50%;box-shadow:0 0 0 18px #d9bd8710,0 0 80px #d9bd8724;transform:scale(.3);opacity:0}
 .ego-cine-content{position:relative;z-index:2;width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:40px 80px;gap:40px}
@@ -252,7 +255,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 </head>
 <body>
 <div id="gameViewport"><div id="gameStage" class="game-stage">
-<header class="top"><div class="brand-lockup"><span class="brand-mark">A</span><span>ASTRAL ATELIER<small>PACKET COLLISION</small></span></div><div id="resources" aria-label="Sin and EGO resources"></div><div class="top-state"><span class="live-dot"></span><span id="turnLabel">TURN 01 · PLANNING</span><nav class="top-actions" aria-label="Combat menus"><button type="button" class="top-tool" id="rosterToggle" aria-controls="partyPanel" aria-expanded="false" title="Roster">ROSTER</button><button type="button" class="top-tool" id="logToggle" aria-controls="logPanel" aria-expanded="false" title="Combat log">LOG</button><button type="button" class="top-tool" id="helpToggle" aria-controls="combatGuide" aria-expanded="false" title="Help">?</button><a href="./index.html">SUMMONS ↗</a></nav></div></header>
+<header class="top"><div class="brand-lockup"><span class="brand-mark">A</span><span>ASTRAL ATELIER<small>PACKET COLLISION</small></span></div><div id="resources" aria-label="Sin and EGO resources"></div><div class="top-state"><span class="live-dot"></span><span id="turnLabel">TURN 01 · PLANNING</span><nav class="top-actions" aria-label="Combat menus"><button type="button" class="top-tool" id="rosterToggle" aria-controls="partyPanel" aria-expanded="false" aria-label="Roster" title="Roster">ROSTER</button><button type="button" class="top-tool" id="logToggle" aria-controls="logPanel" aria-expanded="false" aria-label="Combat log" title="Combat log">LOG</button><button type="button" class="top-tool" id="helpToggle" aria-controls="combatGuide" aria-expanded="false" aria-label="Help" title="Help">?</button><a href="./index.html">SUMMONS ↗</a></nav></div></header>
 <div class="wrap">
  <main class="stage">
   <div class="stage-head"><span id="encounterTitle"><i class="stage-glyph">✦</i> ENCOUNTER 01 <b>/</b> NULL SIGNAL</span><span id="phaseTitle" tabindex="-1">PLANNING PHASE</span><span id="phaseCount" class="res">TURN 01</span></div>
@@ -375,6 +378,7 @@ const enemies=activeEncounter.enemyIds.map(id=>enemyPool.find(unit=>unit.id===id
 const resources=Object.fromEntries(affinities.map(a=>[a,0]));
 let turn=1,phase="PLANNING",selectedSlot=null,selectedThread=null,selectedTarget=null,overclockSelected=false,plan=[],enemyPlan=[],speedOrder=[],pending=null,logEntries=[];
 const slotDrafts=new Map();
+let hoveredTargetId=null;
 function saveCurrentDraft(){
  if(!selectedSlot)return;
  if(selectedThread||selectedTarget||overclockSelected)slotDrafts.set(selectedSlot.slotId,{thread:selectedThread,target:selectedTarget,overclock:overclockSelected});
@@ -489,6 +493,11 @@ function renderAttackLinks(){
   const targetNode=selectedTarget.startsWith("unit:")?$("enemyField").querySelector('[data-unit="'+selectedTarget.slice(5)+'"]'):$("enemyField").querySelector('[data-enemy-slot="'+selectedTarget+'"]');
   draw(from,center(targetNode,"bottom"),selectedTarget.startsWith("unit:")?"#8ec9a4":"#f08a62",selectedTarget.startsWith("unit:"),5,1);
  }
+if(hoveredTargetId&&selectedSlot&&selectedThread){
+  const from=center($("allyField").querySelector('[data-unit="'+selectedSlot.unitId+'"]'),"bottom");
+  const targetNode=hoveredTargetId.startsWith("unit:")?$("enemyField").querySelector('[data-unit="'+hoveredTargetId.slice(5)+'"]'):$("enemyField").querySelector('[data-enemy-slot="'+hoveredTargetId+'"]');
+  draw(from,center(targetNode,"bottom"),"#f3d48f",false,7,1);
+ }
  svg.innerHTML='<defs><marker id="arrow-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#f08a62"/></marker><marker id="arrow-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#8ec9a4"/></marker></defs>'+paths.join("");
 }
 function fighterHTML(u,ally){
@@ -518,7 +527,7 @@ function renderDashboard(){
  const resonance=calculateResonance(plan).bonuses;
  const sorted=party.filter(isUnitCommandable).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
  $("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))";
- $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><div class="actor-portrait">'+portrait(u)+'</div><div class="actor-meta"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+'</span><div class="actor-mini-hp"><i style="width:'+Math.max(0,u.hp/u.maxHp*100)+'%"></i></div></div></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id),draft=slotDrafts.get(s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+(a?" filled":draft?" drafted":"")+'" data-slot="'+s.id+'" data-state="'+(a?"FILLED":draft?"DRAFT":"EMPTY")+'" aria-pressed="'+(selectedSlot?.slotId===s.id)+'" aria-label="'+u.name+' slot '+(i+1)+': '+(a?a.thread.name+" targeting "+a.targetName:draft?(draft.thread?.name??"target selected, THREAD pending"):"empty, choose THREAD")+'"><span class="slot-index">'+(i+1)+'</span><b>'+(a?a.thread.name:draft?.thread?.name??"SLOT "+(i+1))+'</b><small>'+(a?a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):draft?(draft.target?"TARGET SAVED":"DRAFT SAVED"):"EMPTY")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>{const assigned=plan.some(a=>a.unitId===u.id&&a.thread.id===t.id),drafted=[...slotDrafts.values()].some(d=>d.thread?.id===t.id),tip=[t.name,t.description,t.type,t.affinity,t.basePower+" POWER",t.bits.length+" BIT"].filter(Boolean).join(" · ").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");return '<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+(assigned?" has-assignment":"")+(drafted?" has-draft":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" data-tip="'+tip+'" title="'+tip+'" aria-pressed="'+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id)+'" aria-label="'+tip+'"><span class="actor-thread-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><b>'+t.name+'</b><small>'+t.basePower+' PWR · '+t.bits.length+' BIT</small></button>'}).join("")+'</div><div class="actor-actions"><button type="button" data-action-proxy="OVERCLOCK" aria-label="Overclock EGO 1.5 times" title="OVERCLOCK EGO 1.5×" '+(!(selectedSlot?.unitId===u.id&&selectedThread?.ego)?"disabled":"")+'>✧</button><button type="button" data-action-proxy="GUARD" aria-label="Guard" title="GUARD">⬡</button><button type="button" data-action-proxy="POWER GUARD" aria-label="Power Guard" title="POWER GUARD">▣</button><button type="button" data-action-proxy="EVADE" aria-label="Evade" title="EVADE">↝</button><button type="button" data-action-proxy="COUNTER" aria-label="Counter" title="COUNTER">↶</button><button type="button" data-action-proxy="CLASH COUNTER" aria-label="Clash Counter" title="CLASH COUNTER">⚔</button></div></div>').join("");
+ $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><div class="actor-portrait">'+portrait(u)+'</div><div class="actor-meta"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' · '+(u.staggered?"STAGGER":"READY")+'</span><div class="actor-mini-hp"><i style="width:'+Math.max(0,u.hp/u.maxHp*100)+'%"></i></div></div></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id),draft=slotDrafts.get(s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+(a?" filled":draft?" drafted":"")+'" data-slot="'+s.id+'" data-state="'+(a?"FILLED":draft?"DRAFT":"EMPTY")+'" aria-pressed="'+(selectedSlot?.slotId===s.id)+'" aria-label="'+u.name+' slot '+(i+1)+': '+(a?a.thread.name+" targeting "+a.targetName:draft?(draft.thread?.name??"target selected, THREAD pending"):"empty, choose THREAD")+'"><span class="slot-index">'+(i+1)+'</span><b>'+(a?a.thread.name:draft?.thread?.name??"SLOT "+(i+1))+'</b><small>'+(a?a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):draft?(draft.target?"TARGET SAVED":"DRAFT SAVED"):"EMPTY")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>{const assigned=plan.some(a=>a.unitId===u.id&&a.thread.id===t.id),drafted=[...slotDrafts.values()].some(d=>d.thread?.id===t.id),tip=[t.name,t.description,t.type,t.affinity,t.basePower+" POWER",t.bits.length+" BIT"].filter(Boolean).join(" · ").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"),accent=({LUMEN:"#d8c38b",EMBER:"#e58c59",TIDE:"#86b9d1",GROVE:"#a5c28c",UMBRA:"#b39acb",PRISM:"#d8a9c5"})[t.affinity]??"#b18a62";return '<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+(assigned?" has-assignment":"")+(drafted?" has-draft":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" data-tip="'+tip+'" title="'+tip+'" style="--thread-accent:'+accent+'" aria-pressed="'+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id)+'" aria-label="'+tip+'"><span class="actor-thread-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><b>'+t.name+'</b><small>'+t.basePower+' PWR · '+t.bits.length+' BIT</small></button>'}).join("")+'</div><div class="actor-actions"><button type="button" data-action-proxy="OVERCLOCK" aria-label="Overclock EGO 1.5 times" title="OVERCLOCK EGO 1.5×" '+(!(selectedSlot?.unitId===u.id&&selectedThread?.ego)?"disabled":"")+'>✧</button><button type="button" data-action-proxy="GUARD" aria-label="Guard" title="GUARD">⬡</button><button type="button" data-action-proxy="POWER GUARD" aria-label="Power Guard" title="POWER GUARD">▣</button><button type="button" data-action-proxy="EVADE" aria-label="Evade" title="EVADE">↝</button><button type="button" data-action-proxy="COUNTER" aria-label="Counter" title="COUNTER">↶</button><button type="button" data-action-proxy="CLASH COUNTER" aria-label="Clash Counter" title="CLASH COUNTER">⚔</button></div></div>').join("");
 }
 function renderSkills(){
  if(!selectedSlot){$("skillList").innerHTML='<div class="empty-command">SELECT AN ALLY SLOT TO DEPLOY A THREAD</div>';return}
@@ -1102,6 +1111,14 @@ function bind(){
   saveCurrentDraft();renderDashboard();renderTargets();renderField();renderForecast();
   if(selectedSlot&&selectedThread)assignThread();
  };
+ $("enemyField").addEventListener("pointerover",e=>{
+  const node=e.target.closest("[data-enemy-slot],[data-enemy-unit]");if(!node||!selectedSlot||!selectedThread)return;
+  hoveredTargetId=node.dataset.enemySlot??("unit:"+node.dataset.enemyUnit);renderAttackLinks();
+ });
+ $("enemyField").addEventListener("pointerout",e=>{
+  if(e.relatedTarget?.closest?.("[data-enemy-slot],[data-enemy-unit]"))return;
+  hoveredTargetId=null;renderAttackLinks();
+ });
  $("enemyField").addEventListener("click",e=>{
   const intent=e.target.closest("[data-enemy-slot],[data-enemy-unit]");
   if(intent){selectEnemyIntent(intent);return;}
