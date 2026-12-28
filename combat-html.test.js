@@ -317,7 +317,7 @@ test("command deck exposes accessible turn readiness and explicit selection stat
 
 test("mobile combat HUD is a one-screen icon-first game interface", () => {
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
-  assert.ok(html.includes('data-tip="'+'), "THREAD controls must carry their inspectable description");
+  assert.ok(html.includes("data-tip="), "THREAD controls must carry their inspectable description");
   assert.ok(style.includes(".actor-thread:active:after,.actor-thread:focus-visible:after"), "holding a THREAD must reveal its description");
   assert.ok(style.includes("grid-template-rows:14px 29px 40px"), "each fighter command row must fit into the compact mobile deck");
   assert.ok(style.includes("grid-template-columns:repeat(5,minmax(0,1fr))"), "THREADs must be represented by compact icon controls rather than long text buttons");
