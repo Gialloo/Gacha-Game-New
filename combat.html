@@ -388,13 +388,21 @@ let pointerDrag=null,suppressDashboardClick=false;
 const $=id=>document.getElementById(id), alive=list=>list.filter(u=>u.hp>0);
 const syncStageScale=()=>{
  if(typeof window==="undefined"||!document.documentElement)return;
- const scale=Math.min(window.innerWidth/1280,window.innerHeight/720);
+ const viewport=document.getElementById("gameViewport");
+ const width=Math.max(window.innerWidth,document.documentElement.clientWidth||0,viewport?.clientWidth||0,window.visualViewport?.width||0);
+ const height=Math.max(window.innerHeight,document.documentElement.clientHeight||0,viewport?.clientHeight||0,window.visualViewport?.height||0);
+ const scale=Math.min(width/1280,height/720);
  document.documentElement.style.setProperty("--stage-scale",String(scale));
 };
 syncStageScale();
 if(typeof window!=="undefined"){
  window.addEventListener("resize",syncStageScale,{passive:true});
+ window.addEventListener("orientationchange",syncStageScale,{passive:true});
  window.visualViewport?.addEventListener("resize",syncStageScale,{passive:true});
+ if(typeof ResizeObserver!=="undefined"){
+  const stageResizeObserver=new ResizeObserver(syncStageScale);
+  const viewport=document.getElementById("gameViewport");if(viewport)stageResizeObserver.observe(viewport);
+ }
 }
 const random=()=>Math.random();
 const prefersReducedMotion=typeof window!=="undefined"?(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false):false;
