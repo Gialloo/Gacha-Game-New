@@ -467,8 +467,9 @@ function renderField(){
  renderAttackLinks();
 }
 function renderAttackLinks(){
- const svg=$("attackLinks"),arena=document.querySelector(".arena");if(!svg||!arena)return;
- const box=arena.getBoundingClientRect(),scale=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--stage-scale"))||1,width=Math.max(1,arena.clientWidth),height=Math.max(1,arena.clientHeight);
+ if(typeof document.querySelector!=="function")return;
+ const svg=$("attackLinks"),arena=document.querySelector(".arena");if(!svg||!arena||typeof arena.getBoundingClientRect!=="function")return;
+ const box=arena.getBoundingClientRect(),scale=typeof getComputedStyle==="function"?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--stage-scale"))||1):1,width=Math.max(1,arena.clientWidth||box.width),height=Math.max(1,arena.clientHeight||box.height);
  svg.setAttribute("viewBox","0 0 "+width+" "+height);
  const center=(node,edge="center")=>{if(!node)return null;const r=node.getBoundingClientRect();return {x:(r.left-box.left+r.width/2)/scale,y:((edge==="top"?r.top:r.bottom)-box.top)/scale};};
  const paths=[];
@@ -563,7 +564,7 @@ function renderForecast(){
  $("forecastPower").textContent=thread?thread.basePower:"—";
  $("forecastBits").textContent=thread?thread.bits.length:"—";
  $("forecastTarget").textContent=target?.name??"—";
- const active=Boolean(thread&&target);$("tacticalBar").classList.toggle("is-visible",active);
+ const active=Boolean(thread&&target),bar=$("tacticalBar");if(typeof bar.classList.toggle==="function")bar.classList.toggle("is-visible",active);else if(active)bar.classList.add("is-visible");else bar.classList.remove("is-visible");
  const delta=opponent&&thread?thread.basePower-opponent.basePower:null;
  $("forecastOutcome").textContent=delta===null?"—":delta>=2?"FAVORED":delta<=-2?"STRUGGLING":"EVEN";
  $("forecastOutcome").style.color=delta===null?"#e6c88e":delta>=2?"#a8d4a3":delta<=-2?"#e78a80":"#e6c88e";
