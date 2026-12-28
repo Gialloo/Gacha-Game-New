@@ -372,7 +372,7 @@ test("campaign defeat grants no reward and does not unlock the next encounter", 
     await page.setViewportSize({width:844,height:390});
     await page.locator("#dashboard [data-slot]").first().click();
     await page.locator("#dashboard [data-actor-thread]").first().click();
-    await page.locator("#targetList [data-target]").first().click();
+    await page.locator("#enemyField .intent-drop").first().click();
     assert.equal(await page.locator("#commitBtn").isEnabled(), true);
     await page.locator("#commitBtn").click();
     await page.locator("#encounterResult").waitFor({ state: "visible", timeout: 15000 });
@@ -472,7 +472,7 @@ test("a panicked enemy remains targetable and does not softlock the player turn"
     await page.setViewportSize({width:844,height:390});
     assert.equal(fixtureApplied, true, "enemy fixture route must intercept the combat page including its query string");
     assert.match(await page.locator("#log").textContent(), /PANICS/);
-    assert.match(await page.locator("#targetList").textContent(), /NO ACTIVE THREAD · UNOPPOSED/);
+    assert.match(await page.locator("#enemyField .intent-drop.unopposed").textContent(), /FOCUS · UNOPPOSED/);
     await page.locator("#dashboard [data-slot]").first().click();
     await page.locator("#dashboard [data-actor-thread]").first().click();
     await page.locator("#targetList [data-target]").first().click();
