@@ -225,7 +225,7 @@ test("browser combat module initializes against a minimal DOM runtime",()=>{
   const elements=new Map();
   const element=id=>{
     if(!elements.has(id))elements.set(id,{id,innerHTML:"",textContent:"",disabled:false,style:{},onclick:null,
-      classList:{add(){},remove(){}},addEventListener(){},closest(){return null}});
+      classList:{add(){},remove(){}},dataset:{},setAttribute(){},addEventListener(){},closest(){return null}});
     return elements.get(id);
   };
   const document={getElementById:element};
