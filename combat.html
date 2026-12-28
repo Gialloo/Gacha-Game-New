@@ -404,7 +404,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
   .actor-actions button{height:26px}
   .actions .btn,.command-footer .btn{min-height:32px}
 }
-}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script>
 const random=()=>Math.random();
 const prefersReducedMotion=typeof window!=="undefined"?(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false):false;
 const wait=ms=>new Promise(r=>setTimeout(r,prefersReducedMotion?Math.min(ms,120):ms));
