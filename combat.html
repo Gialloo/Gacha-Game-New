@@ -33,8 +33,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .top-tool,.top-actions a{width:34px;height:32px;display:grid;place-items:center;padding:0 5px;border:1px solid #4a5b6d;background:#182330;color:#dce5ed;text-decoration:none;font-size:8px;font-weight:800;letter-spacing:.06em}
 .top-actions a{width:82px;color:#e7cc91;border-color:#90774e}
 .mobile-tools{display:contents}
-.wrap{position:absolute;inset:54px 12px 190px;min-width:0;margin:0;padding:0;display:block}
-.stage{position:absolute;inset:0;min-width:0;overflow:hidden;border:1px solid #465365;background:linear-gradient(180deg,#18212c,#0d121a 70%,#090d13);box-shadow:inset 0 1px #ffffff12}
+.wrap{position:absolute;inset:48px 12px 8px;min-width:0;margin:0;padding:0;display:block}
+.stage{position:absolute;inset:0 0 190px;min-width:0;overflow:hidden;border:1px solid #465365;background:linear-gradient(180deg,#18212c,#0d121a 70%,#090d13);box-shadow:inset 0 1px #ffffff12}
 .stage-head{position:absolute;z-index:8;inset:0 0 auto;height:30px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(90deg,#283544,#151e29 55%,#263341);border-bottom:1px solid #65748755;color:#dce4eb;font-size:8px;letter-spacing:.16em}
 .stage-head #phaseTitle{color:var(--gold);font-weight:800}
 .stage-head #phaseCount{display:none}
@@ -87,7 +87,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .forecast-rating{display:grid;gap:2px;padding-left:9px;border-left:1px solid #ffffff24;min-width:52px}
 .forecast-rating strong{font:17px Georgia;color:#e6c88e;white-space:nowrap}
 .forecast-rating.outcome strong{font:800 8px Arial;letter-spacing:.08em}
-.right{position:absolute;z-index:25;left:12px;right:12px;bottom:10px;height:174px;min-width:0;display:block}
+.right{position:absolute;z-index:25;left:12px;right:12px;bottom:0;height:184px;min-width:0;display:block}
 .box{min-width:0;padding:5px 8px;border:1px solid #435365;background:linear-gradient(160deg,#17212d,#0e151f)}
 .party-box{display:none}.dashboard-box{width:100%;height:100%;display:grid;grid-template-rows:17px minmax(0,1fr) 22px 28px;gap:3px;overflow:hidden}
 .logbox{display:none}
@@ -98,7 +98,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .plan-progress-track i{display:block;width:0;height:100%;background:#a7c49c;transition:width .2s}
 .plan-progress b{font-size:7px;color:#dbe5d8}
 .dashboard{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));align-items:stretch;gap:3px;margin:0;min-height:0;overflow:hidden}
-.actor-row{display:grid;grid-template-columns:150px 204px minmax(0,1fr);align-items:center;gap:7px;min-width:0;min-height:0;padding:2px 6px;border:1px solid #344454;background:linear-gradient(90deg,#1b2733,#121a24 52%,#101720)}
+.actor-row{display:grid;grid-template-columns:150px 204px minmax(0,1fr) 180px;align-items:center;gap:7px;min-width:0;min-height:0;padding:2px 6px;border:1px solid #344454;background:linear-gradient(90deg,#1b2733,#121a24 52%,#101720)}
 .actor-row.active{border-color:var(--gold);box-shadow:inset 3px 0 var(--gold),0 0 12px #d7b77c20;background:linear-gradient(90deg,#293441,#151d27)}
 .actor-head{display:flex;align-items:center;gap:7px;min-width:0}
 .actor-portrait{width:34px;height:40px;display:grid;place-items:center;flex:none;overflow:hidden;border:1px solid #7d8b98;background:#202a35}
@@ -116,6 +116,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .slot.drafted{border-color:#a98e61;background:linear-gradient(145deg,#40382c,#1a2630)}
 .slot-index{display:none}
 .actor-threads{display:flex;align-items:center;gap:5px;min-width:0;overflow:visible}
+.actor-actions{display:flex;align-items:center;justify-content:flex-end;gap:3px;min-width:0}
+.actor-actions button{width:26px;height:30px;min-width:26px;padding:0;border:1px solid #53687a;background:#1a2936;color:#e3eaf0;font:13px Arial}
+.actor-actions button[data-action-proxy="OVERCLOCK"]{color:#f1d28d;border-color:#8d774f}
+.actor-actions button:disabled{opacity:.25}
 .actor-thread{position:relative;display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;min-width:37px;min-height:37px;padding:2px;border:1px solid #627487;border-bottom:2px solid #b18a62;border-radius:3px;background:linear-gradient(145deg,#334151,#182330);color:#f2e7d9;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .12s,border-color .12s,background .12s}
 .actor-thread:active{transform:scale(.94);cursor:grabbing}
 .actor-thread-glyph{display:grid;place-items:center;width:25px;height:25px;border:1px solid #c5a66f;border-radius:50%;background:radial-gradient(circle at 30% 25%,#70515a,#241c25 75%);color:#f1d49b;font:17px Georgia}
@@ -128,7 +132,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .actor-thread[data-tip]:active:before,.actor-thread[data-tip]:focus-visible:before{content:attr(data-tip);position:fixed;z-index:500;left:50%;top:45%;transform:translate(-50%,-50%);width:min(340px,80vw);padding:12px 14px;border:1px solid #e6c27d;background:#151e29;color:#fff0d6;box-shadow:0 12px 40px #000e;font:12px/1.45 Arial;white-space:normal;text-align:left;pointer-events:none}
 .command-columns,.skill-list,.targets{display:none!important}
 .actions{display:flex;align-items:center;gap:4px;margin:0;min-width:0}
-.defense-actions{height:22px;min-height:22px;overflow:hidden}
+.defense-actions{display:none!important;height:22px;min-height:22px;overflow:hidden}
 .defense-actions .btn{flex:0 0 34px;width:34px;min-width:34px;height:21px;min-height:21px;padding:0;border:1px solid #526477;background:#1b2936;font-size:0;line-height:1;position:relative}
 .defense-actions .btn:before{display:grid;place-items:center;font:14px/1 Arial;color:#e0e8ee}
 #overclockBtn:before{content:"✧";color:#f1d28d}
@@ -458,9 +462,9 @@ function renderField(){
 }
 function renderAttackLinks(){
  const svg=$("attackLinks"),arena=document.querySelector(".arena");if(!svg||!arena)return;
- const box=arena.getBoundingClientRect(),width=Math.max(1,arena.clientWidth),height=Math.max(1,arena.clientHeight);
+ const box=arena.getBoundingClientRect(),scale=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--stage-scale"))||1,width=Math.max(1,arena.clientWidth),height=Math.max(1,arena.clientHeight);
  svg.setAttribute("viewBox","0 0 "+width+" "+height);
- const center=(node,edge="center")=>{if(!node)return null;const r=node.getBoundingClientRect();return {x:r.left-box.left+r.width/2,y:(edge==="top"?r.top:r.bottom)-box.top};};
+ const center=(node,edge="center")=>{if(!node)return null;const r=node.getBoundingClientRect();return {x:(r.left-box.left+r.width/2)/scale,y:((edge==="top"?r.top:r.bottom)-box.top)/scale};};
  const paths=[];
  const draw=(from,to,color,dashed,weight,opacity)=>{
   if(!from||!to)return;
@@ -471,7 +475,7 @@ function renderAttackLinks(){
   const actor=unitById(action.unitId),target=unitById(action.targetId);if(!actor||!target||actor.hp<=0||target.hp<=0)continue;
   const from=center($("dashboard").querySelector('[data-slot="'+action.slotId+'"]'),"top");
   const targetNode=action.targetSlotId?$("enemyField").querySelector('[data-enemy-slot="'+action.targetSlotId+'"]'):$("enemyField").querySelector('[data-unit="'+target.id+'"]');
-  draw(from,center(targetNode??$("enemyField").querySelector('[data-unit="'+target.id+'"]'),"bottom"),action.targetSlotId?"#e47761":"#8ec9a4",!action.targetSlotId,action.slotId===selectedSlot?.slotId?3.5:2,action.slotId===selectedSlot?.slotId?.95:.55);
+  draw(from,center(targetNode??$("enemyField").querySelector('[data-unit="'+target.id+'"]'),"bottom"),action.targetSlotId?"#e47761":"#8ec9a4",!action.targetSlotId,action.slotId===selectedSlot?.slotId?3.5:2,(action.slotId===selectedSlot?.slotId?0.95:0.55));
  }
  if(selectedSlot&&selectedThread&&selectedTarget){
   const from=center($("dashboard").querySelector('[data-slot="'+selectedSlot.slotId+'"]'),"top");
@@ -507,7 +511,7 @@ function renderDashboard(){
  const resonance=calculateResonance(plan).bonuses;
  const sorted=party.filter(isUnitCommandable).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
  $("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))";
- $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><div class="actor-portrait">'+portrait(u)+'</div><div class="actor-meta"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+'</span><div class="actor-mini-hp"><i style="width:'+Math.max(0,u.hp/u.maxHp*100)+'%"></i></div></div></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id),draft=slotDrafts.get(s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+(a?" filled":draft?" drafted":"")+'" data-slot="'+s.id+'" data-state="'+(a?"FILLED":draft?"DRAFT":"EMPTY")+'" aria-pressed="'+(selectedSlot?.slotId===s.id)+'" aria-label="'+u.name+' slot '+(i+1)+': '+(a?a.thread.name+" targeting "+a.targetName:draft?(draft.thread?.name??"target selected, THREAD pending"):"empty, choose THREAD")+'"><b>'+(a?a.thread.name:draft?.thread?.name??"SLOT "+(i+1))+'</b><small>'+(a?a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):draft?(draft.target?"TARGET SAVED":"DRAFT SAVED"):"EMPTY")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>{const assigned=plan.some(a=>a.unitId===u.id&&a.thread.id===t.id),drafted=[...slotDrafts.values()].some(d=>d.thread?.id===t.id),tip=[t.name,t.description,t.type,t.affinity,t.basePower+" POWER",t.bits.length+" BIT"].filter(Boolean).join(" · ").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");return '<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+(assigned?" has-assignment":"")+(drafted?" has-draft":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" data-tip="'+tip+'" title="'+tip+'" aria-pressed="'+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id)+'" aria-label="'+tip+'"><span class="actor-thread-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><b>'+t.name+'</b><small>'+t.basePower+' PWR · '+t.bits.length+' BIT</small></button>'}).join("")+'</div></div>').join("");
+ $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><div class="actor-portrait">'+portrait(u)+'</div><div class="actor-meta"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+'</span><div class="actor-mini-hp"><i style="width:'+Math.max(0,u.hp/u.maxHp*100)+'%"></i></div></div></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id),draft=slotDrafts.get(s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+(a?" filled":draft?" drafted":"")+'" data-slot="'+s.id+'" data-state="'+(a?"FILLED":draft?"DRAFT":"EMPTY")+'" aria-pressed="'+(selectedSlot?.slotId===s.id)+'" aria-label="'+u.name+' slot '+(i+1)+': '+(a?a.thread.name+" targeting "+a.targetName:draft?(draft.thread?.name??"target selected, THREAD pending"):"empty, choose THREAD")+'"><b>'+(a?a.thread.name:draft?.thread?.name??"SLOT "+(i+1))+'</b><small>'+(a?a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):draft?(draft.target?"TARGET SAVED":"DRAFT SAVED"):"EMPTY")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>{const assigned=plan.some(a=>a.unitId===u.id&&a.thread.id===t.id),drafted=[...slotDrafts.values()].some(d=>d.thread?.id===t.id),tip=[t.name,t.description,t.type,t.affinity,t.basePower+" POWER",t.bits.length+" BIT"].filter(Boolean).join(" · ").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");return '<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+(assigned?" has-assignment":"")+(drafted?" has-draft":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" data-tip="'+tip+'" title="'+tip+'" aria-pressed="'+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id)+'" aria-label="'+tip+'"><span class="actor-thread-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><b>'+t.name+'</b><small>'+t.basePower+' PWR · '+t.bits.length+' BIT</small></button>'}).join("")+'</div><div class="actor-actions"><button type="button" data-action-proxy="OVERCLOCK" aria-label="Overclock EGO 1.5 times" title="OVERCLOCK EGO 1.5×" '+(!(selectedSlot?.unitId===u.id&&selectedThread?.ego)?"disabled":"")+'>✧</button><button type="button" data-action-proxy="GUARD" aria-label="Guard" title="GUARD">⬡</button><button type="button" data-action-proxy="POWER GUARD" aria-label="Power Guard" title="POWER GUARD">▣</button><button type="button" data-action-proxy="EVADE" aria-label="Evade" title="EVADE">↝</button><button type="button" data-action-proxy="COUNTER" aria-label="Counter" title="COUNTER">↶</button><button type="button" data-action-proxy="CLASH COUNTER" aria-label="Clash Counter" title="CLASH COUNTER">⚔</button></div></div>').join("");
 }
 function renderSkills(){
  if(!selectedSlot){$("skillList").innerHTML='<div class="empty-command">SELECT AN ALLY SLOT TO DEPLOY A THREAD</div>';return}
