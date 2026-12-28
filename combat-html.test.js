@@ -280,11 +280,12 @@ test("combat deck includes a concise accessible first-turn guide", () => {
   assert.ok(html.includes('<details class="combat-guide">'), "quick guide must be collapsed by default");
   assert.ok(html.includes("<summary>HOW TO PLAY · QUICK GUIDE</summary>"));
   for (const phrase of [
-    "Drag an ally THREAD onto a red enemy intent",
+    "Tap an ally slot, then tap one of its THREADs",
+    "Choose a red intent for COLLISION",
     "Every active ally slot needs both a THREAD and a target",
     "The losing side cracks a BIT; ties repeat",
     "Use Undo slot or Reset plan",
-    "On touch screens, drag or use the tap sequence"
+    "Touch: use the tap sequence; no dragging is required."
   ]) assert.ok(html.includes(phrase), "quick guide is missing: " + phrase);
   assert.ok(html.includes(".combat-guide summary{min-height:40px"), "mobile guide summary must remain a comfortable touch target");
 });
