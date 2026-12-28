@@ -438,6 +438,25 @@ button,select{font-family:inherit}
  .damage-float{opacity:1;transform:translate(-50%,0)}
 }
 
+
+/* Final contact-shadow placement and impact readability */
+.fighter:before{display:none}
+.fighter-art{isolation:isolate}
+.fighter-art:after{
+ content:"";position:absolute;z-index:-1;left:19%;right:19%;bottom:2px;height:17px;
+ border-radius:50%;background:radial-gradient(ellipse,#000d 0%,#0008 42%,transparent 76%);
+ opacity:.9;filter:blur(5px);pointer-events:none;
+}
+.attack-links .clash-path{filter:drop-shadow(0 0 3px #d94b3d) drop-shadow(0 0 8px #d94b3d88)}
+.attack-links .focus-path{filter:drop-shadow(0 0 3px #38d9a9) drop-shadow(0 0 8px #38d9a988)}
+.fighter.impact-flash .fighter-art:before{
+ content:"";position:absolute;z-index:5;inset:8% 18% 4%;
+ background:#fff;mix-blend-mode:screen;opacity:0;pointer-events:none;
+ animation:hit-white .22s ease-out;
+}
+@keyframes hit-white{0%{opacity:0}22%{opacity:.92}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.fighter.impact-flash .fighter-art:before{animation:none;opacity:0}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <!-- Mobile HUD regression validation -->
