@@ -293,7 +293,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
   <section class="box logbox" id="logPanel"><div class="box-head"><div class="eyebrow">Combat record</div><span class="micro-label">LIVE FEED</span></div><div id="log" class="log" aria-live="polite"></div></section>
  </aside>
 </div>
-<div id="rotatePrompt" role="status" aria-live="polite"><div class="rotate-card"><div class="rotate-icon">▱ ↻</div><div class="rotate-title">Ruota il dispositivo</div><div class="rotate-copy">Packet Collision è progettato per un'esperienza orizzontale 16:9. Ruota il telefono per visualizzare l'intero campo di battaglia e tutti i comandi senza tagli.</div></div></div>
 <div class="ego-cinematic" id="egoCinematic" aria-hidden="true">
  <div class="ego-cine-noise"></div><div class="ego-cine-ring"></div>
  <div class="ego-cine-content">
@@ -376,6 +375,13 @@ function saveCurrentDraft(){
 }
 let pointerDrag=null,suppressDashboardClick=false;
 const $=id=>document.getElementById(id), alive=list=>list.filter(u=>u.hp>0);
+const syncStageScale=()=>{
+ const scale=Math.min(window.innerWidth/1280,window.innerHeight/720);
+ document.documentElement.style.setProperty("--stage-scale",String(scale));
+};
+syncStageScale();
+window.addEventListener("resize",syncStageScale,{passive:true});
+window.visualViewport?.addEventListener("resize",syncStageScale,{passive:true});
 const random=()=>Math.random();
 const prefersReducedMotion=typeof window!=="undefined"?(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false):false;
 const wait=ms=>new Promise(r=>setTimeout(r,prefersReducedMotion?Math.min(ms,120):ms));
@@ -451,35 +457,37 @@ function renderField(){
  renderAttackLinks();
 }
 function renderAttackLinks(){
- const svg=$("attackLinks");if(!svg)return;
- const position=(unit,isEnemy)=>{
-  const list=isEnemy?enemies:party,index=list.indexOf(unit),count=Math.max(1,list.length);
-  return (isEnemy?548:0)+((index+1)/(count+1))*452;
- };
+ const svg=$("attackLinks"),arena=document.querySelector(".arena");if(!svg||!arena)return;
+ const box=arena.getBoundingClientRect(),width=Math.max(1,arena.clientWidth),height=Math.max(1,arena.clientHeight);
+ svg.setAttribute("viewBox","0 0 "+width+" "+height);
+ const center=(node,edge="center")=>{if(!node)return null;const r=node.getBoundingClientRect();return {x:r.left-box.left+r.width/2,y:(edge==="top"?r.top:r.bottom)-box.top};};
  const paths=[];
- for(const action of [...plan,...enemyPlan]){
-  const actor=unitById(action.unitId),target=unitById(action.targetId);
-  if(!actor||!target||actor.hp<=0||target.hp<=0)continue;
-  const isEnemy=enemies.includes(actor),from=position(actor,isEnemy),to=position(target,!isEnemy);
-  const reciprocal=(isEnemy?plan:enemyPlan).some(other=>other.unitId===target.id&&other.targetId===actor.id&&!other.resolved);
-  const color=reciprocal?"#e6c88e":isEnemy?"#d46a70":"#8fb9d0";
-  const opacity=action.resolved ? .22 : (action.slotId===selectedSlot?.slotId ? .95 : .62);
-  const curve=isEnemy?174:126;
-  paths.push('<path d="M '+from+' 206 Q 500 '+curve+' '+to+' 206" fill="none" stroke="'+color+'" stroke-width="'+(reciprocal?3.5:2.5)+'" stroke-linecap="round" stroke-dasharray="'+(action.resolved?"4 8":"none")+'" opacity="'+opacity+'" marker-end="url(#arrow-'+(reciprocal?"gold":isEnemy?"red":"blue")+')"/>');
+ const draw=(from,to,color,dashed,weight,opacity)=>{
+  if(!from||!to)return;
+  const dx=to.x-from.x,curve=Math.max(26,Math.abs(dx)*.18),mid=(from.x+to.x)/2,controlY=Math.min(from.y,to.y)-curve;
+  paths.push('<path d="M '+from.x.toFixed(1)+' '+from.y.toFixed(1)+' Q '+mid.toFixed(1)+' '+controlY.toFixed(1)+' '+to.x.toFixed(1)+' '+to.y.toFixed(1)+'" fill="none" stroke="'+color+'" stroke-width="'+weight+'" stroke-linecap="round" stroke-dasharray="'+(dashed?"7 7":"none")+'" opacity="'+opacity+'" marker-end="url(#arrow-'+(dashed?"green":"red")+')"/>');
+ };
+ for(const action of plan){
+  const actor=unitById(action.unitId),target=unitById(action.targetId);if(!actor||!target||actor.hp<=0||target.hp<=0)continue;
+  const from=center($("dashboard").querySelector('[data-slot="'+action.slotId+'"]'),"top");
+  const targetNode=action.targetSlotId?$("enemyField").querySelector('[data-enemy-slot="'+action.targetSlotId+'"]'):$("enemyField").querySelector('[data-unit="'+target.id+'"]');
+  draw(from,center(targetNode??$("enemyField").querySelector('[data-unit="'+target.id+'"]'),"bottom"),action.targetSlotId?"#e47761":"#8ec9a4",!action.targetSlotId,action.slotId===selectedSlot?.slotId?3.5:2,action.slotId===selectedSlot?.slotId?.95:.55);
  }
- svg.innerHTML='<defs><marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#8fb9d0"/></marker><marker id="arrow-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#d46a70"/></marker><marker id="arrow-gold" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#e6c88e"/></marker></defs>'+paths.join("");
+ if(selectedSlot&&selectedThread&&selectedTarget){
+  const from=center($("dashboard").querySelector('[data-slot="'+selectedSlot.slotId+'"]'),"top");
+  const targetNode=selectedTarget.startsWith("unit:")?$("enemyField").querySelector('[data-unit="'+selectedTarget.slice(5)+'"]'):$("enemyField").querySelector('[data-enemy-slot="'+selectedTarget+'"]');
+  draw(from,center(targetNode,"bottom"),selectedTarget.startsWith("unit:")?"#8ec9a4":"#f08a62",selectedTarget.startsWith("unit:"),5,1);
+ }
+ svg.innerHTML='<defs><marker id="arrow-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#f08a62"/></marker><marker id="arrow-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#8ec9a4"/></marker></defs>'+paths.join("");
 }
 function fighterHTML(u,ally){
  const dead=u.hp<=0,selected=selectedSlot&&selectedSlot.unitId===u.id,targeted=!ally&&(selectedTarget==="unit:"+u.id||enemyPlan.some(a=>a.unitId===u.id&&a.slotId===selectedTarget));
  const pct=Math.max(0,u.hp/u.maxHp*100),tags=[u.staggered?"STAGGER "+u.staggerLevel:"",u.panicked?"PANIC":u.corroded?"CORRODED":u.lowMorale?"LOW MORALE":"", "CORR "+u.corruzione,...Object.entries(u.statuses??{}).map(([id,s])=>id+" "+s.potency+"/"+s.count)].filter(Boolean).join(" · ");
  const thresholdMarks=(u.staggerThresholds??[]).map(v=>'<i style="left:'+Math.max(0,Math.min(100,v/u.maxHp*100))+'%"></i>').join("");
  const intents=(ally?plan:enemyPlan).filter(a=>a.unitId===u.id);
- const intentMarkup=ally
-  ?intents.map(a=>'<span class="intent-own">'+a.thread.name+(a.targetName?' → '+a.targetName:'')+'</span>').join('')
-  :intents.length
-   ?intents.map(a=>'<div class="intent-drop" data-enemy-slot="'+a.slotId+'" role="button" tabindex="0" aria-label="Drop a THREAD to intercept '+a.thread.name+'"><b>'+a.thread.name+'</b><small>SPD '+a.speed+' · TARGET '+(unitById(a.targetId)?.name??'—')+'</small></div>').join('')
-   :'<div class="intent-drop unopposed" data-enemy-unit="'+u.id+'" role="button" tabindex="0">NO ACTIVE THREAD · UNOPPOSED</div>';
- return '<div class="fighter '+(ally?"ally ":"enemy-fighter ")+(dead?"dead pose-defeat ":u.staggered?"pose-stagger ":phase==="COMPLETE"&&ally?"pose-victory ":"")+(selected?"selected ":"")+(targeted?"targeted ":"")+'" data-unit="'+u.id+'" role="'+(ally?"button":"group")+'" tabindex="'+(ally&&!dead?0:-1)+'" aria-label="'+(ally?"Select ally ":"Enemy ")+u.name+", "+u.hp+" of "+u.maxHp+" HP"+'" aria-pressed="'+(selected||targeted?"true":"false")+'" aria-disabled="'+(dead?"true":"false")+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name"><span>'+u.name+'</span>'+(targeted?'<em class="focus-mark">FOCUS</em>':'')+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold">'+thresholdMarks+'</div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent '+(ally?"ally-intents":"enemy-intents")+'">'+intentMarkup+'</div><div class="fighter-tags">'+tags+'</div></div></div>';
+ const intentMarkup=ally?intents.map(a=>'<span class="intent-own">'+a.thread.name+(a.targetName?' → '+a.targetName:'')+'</span>').join(''):intents.length?intents.map(a=>'<div class="intent-drop" data-enemy-slot="'+a.slotId+'" role="button" tabindex="0" aria-label="COLLISION '+a.thread.name+' · Speed '+a.speed+' · Power '+a.thread.basePower+' · '+a.thread.bits.length+' BIT"><b>⚔ '+a.thread.name+'</b><small>SPD '+a.speed+' · '+a.thread.basePower+' PWR · '+a.thread.bits.length+' BIT</small></div>').join(''):'<div class="intent-drop unopposed" data-enemy-unit="'+u.id+'" role="button" tabindex="0">◎ FOCUS · UNOPPOSED</div>';
+ const focusButton=!ally&&!dead?'<button type="button" class="focus-target-button" data-enemy-unit="'+u.id+'" aria-label="FOCUS '+u.name+'" title="FOCUS · Unopposed attack">◎</button>':"";
+ return '<div class="fighter '+(ally?"ally ":"enemy-fighter ")+(dead?"dead pose-defeat ":u.staggered?"pose-stagger ":phase==="COMPLETE"&&ally?"pose-victory ":"")+(selected?"selected ":"")+(targeted?"targeted ":"")+'" data-unit="'+u.id+'" role="'+(ally?"button":"group")+'" tabindex="'+(ally&&!dead?0:-1)+'" aria-label="'+(ally?"Select ally ":"Enemy ")+u.name+", "+u.hp+" of "+u.maxHp+" HP"+'" aria-pressed="'+(selected||targeted?"true":"false")+'" aria-disabled="'+(dead?"true":"false")+'"><div class="fighter-art">'+portrait(u)+'</div><div class="fighter-info"><div class="fighter-name"><span>'+u.name+'</span>'+(targeted?'<em class="focus-mark">FOCUS</em>':'')+'</div><div class="hp"><i style="width:'+pct+'%"></i></div><div class="threshold">'+thresholdMarks+'</div><div class="fighter-meta"><span>'+u.hp+'/'+u.maxHp+' HP</span><span>SPD '+(u.speed??"—")+'</span></div><div class="intent '+(ally?"ally-intents":"enemy-intents")+'">'+intentMarkup+'</div><div class="fighter-tags">'+tags+'</div>'+focusButton+'</div></div>';
 }
 function unitById(id){return [...party,...enemies].find(u=>u.id===id)}
 function slotsFor(u){return u.slots.length?u.slots:[{id:u.id+"-slot-1",index:0}]}
@@ -499,7 +507,7 @@ function renderDashboard(){
  const resonance=calculateResonance(plan).bonuses;
  const sorted=party.filter(isUnitCommandable).slice().sort((a,b)=>(b.speed??0)-(a.speed??0)||a.deploymentOrder-b.deploymentOrder);
  $("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))";
- $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+' HP</span></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id),draft=slotDrafts.get(s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+(a?" filled":draft?" drafted":"")+'" data-slot="'+s.id+'" data-state="'+(a?"FILLED":draft?"DRAFT":"EMPTY")+'" aria-pressed="'+(selectedSlot?.slotId===s.id)+'" aria-label="'+u.name+' slot '+(i+1)+': '+(a?a.thread.name+" targeting "+a.targetName:draft?(draft.thread?.name??"target selected, THREAD pending"):"empty, choose THREAD")+'"><span class="slot-index">'+(i+1)+'</span><b>'+(a?a.thread.name:draft?.thread?.name??"AWAITING")+'</b><small>'+(a?a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):draft?(draft.target?"TARGET SAVED":"DRAFT SAVED"):"SELECT THREAD")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>{const assigned=plan.some(a=>a.unitId===u.id&&a.thread.id===t.id),drafted=[...slotDrafts.values()].some(d=>d.thread?.id===t.id);return '<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+(assigned?" has-assignment":"")+(drafted?" has-draft":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" aria-pressed="'+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id)+'" aria-label="Select '+t.name+', '+t.basePower+' power, '+t.bits.length+' BIT"><span class="actor-thread-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><b>'+t.name+'</b><small>'+t.basePower+' PWR · '+t.bits.length+' BIT</small></button>'}).join("")+'</div></div>').join("");
+ $("dashboard").innerHTML=sorted.map(u=>'<div class="actor-row '+(selectedSlot?.unitId===u.id?"active":"")+'"><div class="actor-head"><div class="actor-portrait">'+portrait(u)+'</div><div class="actor-meta"><strong>'+u.name+'</strong><span>SPD '+u.speed+' · '+u.hp+'/'+u.maxHp+'</span><div class="actor-mini-hp"><i style="width:'+Math.max(0,u.hp/u.maxHp*100)+'%"></i></div></div></div><div class="slots">'+slotsFor(u).map((s,i)=>{const a=plan.find(p=>p.slotId===s.id),draft=slotDrafts.get(s.id);return '<button class="slot '+(selectedSlot?.slotId===s.id?"active":"")+(a?" filled":draft?" drafted":"")+'" data-slot="'+s.id+'" data-state="'+(a?"FILLED":draft?"DRAFT":"EMPTY")+'" aria-pressed="'+(selectedSlot?.slotId===s.id)+'" aria-label="'+u.name+' slot '+(i+1)+': '+(a?a.thread.name+" targeting "+a.targetName:draft?(draft.thread?.name??"target selected, THREAD pending"):"empty, choose THREAD")+'"><b>'+(a?a.thread.name:draft?.thread?.name??"SLOT "+(i+1))+'</b><small>'+(a?a.targetName+(resonance[s.id]?" · RES +"+resonance[s.id]:""):draft?(draft.target?"TARGET SAVED":"DRAFT SAVED"):"EMPTY")+'</small></button>'}).join("")+'</div><div class="actor-threads">'+u.threads.map(t=>{const assigned=plan.some(a=>a.unitId===u.id&&a.thread.id===t.id),drafted=[...slotDrafts.values()].some(d=>d.thread?.id===t.id),tip=[t.name,t.description,t.type,t.affinity,t.basePower+" POWER",t.bits.length+" BIT"].filter(Boolean).join(" · ").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");return '<button class="actor-thread '+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id?"selected":"")+(assigned?" has-assignment":"")+(drafted?" has-draft":"")+'" data-actor-unit="'+u.id+'" data-actor-thread="'+t.id+'" data-tip="'+tip+'" title="'+tip+'" aria-pressed="'+(selectedSlot?.unitId===u.id&&selectedThread?.id===t.id)+'" aria-label="'+tip+'"><span class="actor-thread-glyph" aria-hidden="true">'+threadGlyph(t)+'</span><b>'+t.name+'</b><small>'+t.basePower+' PWR · '+t.bits.length+' BIT</small></button>'}).join("")+'</div></div>').join("");
 }
 function renderSkills(){
  if(!selectedSlot){$("skillList").innerHTML='<div class="empty-command">SELECT AN ALLY SLOT TO DEPLOY A THREAD</div>';return}
@@ -545,6 +553,10 @@ function renderForecast(){
  $("forecastPower").textContent=thread?thread.basePower:"—";
  $("forecastBits").textContent=thread?thread.bits.length:"—";
  $("forecastTarget").textContent=target?.name??"—";
+ const active=Boolean(thread&&target);$("tacticalBar").classList.toggle("is-visible",active);
+ const delta=opponent&&thread?thread.basePower-opponent.basePower:null;
+ $("forecastOutcome").textContent=delta===null?"—":delta>=2?"FAVORED":delta<=-2?"STRUGGLING":"EVEN";
+ $("forecastOutcome").style.color=delta===null?"#e6c88e":delta>=2?"#a8d4a3":delta<=-2?"#e78a80":"#e6c88e";
 }
 function render(){
  const requiredSlots=requiredPlanSlotIds();
@@ -561,7 +573,7 @@ function render(){
  $("phaseTitle").textContent=phase==="PLANNING"?"PLANNING PHASE":phase==="RESOLVING"?"COLLISION IN PROGRESS":"ENCOUNTER COMPLETE";
  $("phaseCount").textContent="TURN "+String(turn).padStart(2,"0");
  $("phaseHint").textContent=phase==="PLANNING"?(requiredSlots.length?"Choose a THREAD, then target an enemy unit or one of its intents. Assigned actions stay saved when you switch slots. "+plan.length+"/"+requiredSlots.length+" assigned.":"No ally actions available. Commit to resolve the enemy turn."):"Actions resolve in Speed order. Watch COLLISION and one-sided attacks.";
- renderField();renderDashboard();renderSkills();renderTargets();renderResources();renderForecast();
+ renderField();renderDashboard();renderSkills();renderTargets();renderResources();renderForecast();renderAttackLinks();
  $("commitBtn").disabled=!isPlanningPhase(phase)||!isPlanComplete();
  $("overclockBtn").disabled=!isPlanningPhase(phase)||!selectedSlot||!selectedThread?.ego;
  if(selectedThread?.ego){const overCost=Object.fromEntries(Object.entries(selectedThread.cost??{}).map(([a,n])=>[a,Math.ceil(n*1.5)]));$("overclockBtn").textContent=overclockSelected?(canPayEgoCost(resources,overCost)?"Stable Overclock · ON":"Unstable Overclock · ON"):(canPayEgoCost(resources,overCost)?"Overclock · 1.5×":"Unstable Overclock · 1.5×");}else $("overclockBtn").textContent="Overclock EGO (1.5×)";
@@ -990,9 +1002,10 @@ function renderPartyPicker(){
 }
 function bind(){
   const listenDocument=typeof document.addEventListener==="function"?document.addEventListener.bind(document):()=>{};
-  const toggleMobilePanel=(panel,button)=>{const open=panel.classList.toggle("mobile-open");button.setAttribute("aria-expanded",String(open));if(open){const other=panel.id==="partyPanel"?$("logPanel"):$("partyPanel");const otherButton=panel.id==="partyPanel"?$("logToggle"):$("rosterToggle");other.classList.remove("mobile-open");otherButton.setAttribute("aria-expanded","false");}};
+  const toggleMobilePanel=(panel,button)=>{const open=panel.classList.toggle("mobile-open");button.setAttribute("aria-expanded",String(open));if(open){const other=panel.id==="partyPanel"?$("logPanel"):$("partyPanel");const otherButton=panel.id==="partyPanel"?$("logToggle"):$("rosterToggle");other.classList.remove("mobile-open");otherButton.setAttribute("aria-expanded","false");$("combatGuide").removeAttribute("open");$("helpToggle").setAttribute("aria-expanded","false");}};
   $("rosterToggle").onclick=()=>toggleMobilePanel($("partyPanel"),$("rosterToggle"));
   $("logToggle").onclick=()=>toggleMobilePanel($("logPanel"),$("logToggle"));
+ $("helpToggle").onclick=()=>{const guide=$("combatGuide"),open=!guide.open;guide.open=open;$("helpToggle").setAttribute("aria-expanded",String(open));$("partyPanel").classList.remove("mobile-open");$("logPanel").classList.remove("mobile-open");$("rosterToggle").setAttribute("aria-expanded","false");$("logToggle").setAttribute("aria-expanded","false");};
  $("encounterSelect").addEventListener("change",e=>{if(getUnlockedEncounterIds(gachaSave.campaignClears).includes(e.target.value))window.location.href="./combat.html?encounter="+encodeURIComponent(e.target.value)});
  $("retryEncounterBtn").onclick=()=>window.location.reload();
  $("partyRoster").addEventListener("change",e=>{
@@ -1051,6 +1064,8 @@ function bind(){
  });
  $("dashboard").addEventListener("click",e=>{
   if(!isPlanningPhase(phase))return;
+  const proxy=e.target.closest("[data-action-proxy]");
+  if(proxy){const row=proxy.closest(".actor-row"),slot=row?.querySelector("[data-slot]");if(slot)chooseSlot(slot.dataset.slot);const action=proxy.dataset.actionProxy;const map={"OVERCLOCK":"overclockBtn","GUARD":"guardBtn","POWER GUARD":"powerGuardBtn","EVADE":"evadeBtn","COUNTER":"counterBtn","CLASH COUNTER":"clashCounterBtn"};if(map[action])$(map[action]).click();return;}
   if(suppressDashboardClick){suppressDashboardClick=false;return;}
   const slot=e.target.closest("[data-slot]");
   if(slot){chooseSlot(slot.dataset.slot);return;}
@@ -1106,4 +1121,5 @@ else{
 </script>
 <script src="./combat-renderer-boot.js" defer></script>
 </div></div>
+<div id="rotatePrompt" role="status" aria-live="polite"><div class="rotate-card"><div class="rotate-icon">▱ ↻</div><div class="rotate-title">Ruota il dispositivo</div><div class="rotate-copy">Packet Collision è progettato per un'esperienza orizzontale 16:9. Ruota il telefono per visualizzare l'intero campo di battaglia e tutti i comandi senza tagli.</div></div></div>
 </body></html>
