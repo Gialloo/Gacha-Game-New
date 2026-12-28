@@ -54,7 +54,7 @@ test("combat uses a scaled fixed 16:9 stage and a portrait rotation prompt", () 
   assert.ok(style.includes("width:1280px;height:720px"));
   assert.ok(style.includes("transform:translate(-50%,-50%) scale(var(--stage-scale))"));
   assert.ok(style.includes("overflow:hidden!important"));
-  assert.ok(html.includes("const scale=Math.min(window.innerWidth/1280,window.innerHeight/720)"));
+  assert.ok(html.includes("const scale=Math.min(width/1280,height/720)"));
   assert.ok(html.includes('id="rotatePrompt"'));
   assert.ok(style.includes("@media (orientation:portrait) and (max-width:900px)"));
   assert.ok(style.includes("#gameStage{display:none}") && style.includes("#rotatePrompt{display:grid}"));
