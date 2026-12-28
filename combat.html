@@ -89,7 +89,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .forecast-rating.outcome strong{font:800 8px Arial;letter-spacing:.08em}
 .right{position:absolute;z-index:25;left:12px;right:12px;bottom:0;height:184px;min-width:0;display:block}
 .box{min-width:0;padding:5px 8px;border:1px solid #435365;background:linear-gradient(160deg,#17212d,#0e151f)}
-.party-box{display:none}.dashboard-box{width:100%;height:100%;display:grid;grid-template-rows:17px minmax(0,1fr) 22px 28px;gap:3px;overflow:hidden}
+.party-box{display:none}.dashboard-box{width:100%;height:100%;display:grid;grid-template-rows:14px minmax(0,1fr) 20px 24px;gap:2px;overflow:visible;padding:4px}
 .logbox{display:none}
 .box-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:0}
 .eyebrow{font-size:7px;letter-spacing:.16em;color:var(--gold);font-weight:bold;text-transform:uppercase}
@@ -101,14 +101,14 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .actor-row{display:grid;grid-template-columns:150px 204px minmax(0,1fr) 180px;align-items:center;gap:7px;min-width:0;min-height:0;padding:2px 6px;border:1px solid #344454;background:linear-gradient(90deg,#1b2733,#121a24 52%,#101720)}
 .actor-row.active{border-color:var(--gold);box-shadow:inset 3px 0 var(--gold),0 0 12px #d7b77c20;background:linear-gradient(90deg,#293441,#151d27)}
 .actor-head{display:flex;align-items:center;gap:7px;min-width:0}
-.actor-portrait{width:34px;height:40px;display:grid;place-items:center;flex:none;overflow:hidden;border:1px solid #7d8b98;background:#202a35}
+.actor-portrait{width:29px;height:33px;display:grid;place-items:center;flex:none;overflow:hidden;border:1px solid #7d8b98;background:#202a35}
 .actor-portrait svg{width:100%;height:100%;object-fit:contain}
 .actor-meta{display:grid;gap:3px;min-width:0}
 .actor-head strong{font-size:9px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em}
 .actor-head span{font-size:7px;color:var(--muted);white-space:nowrap}
 .actor-mini-hp{width:100%;height:3px;background:#ffffff22}.actor-mini-hp i{display:block;height:100%;background:#a5bd91}
 .slots{display:flex;gap:4px;margin:0;min-width:0}
-.slot{position:relative;flex:1;min-width:0;height:38px;padding:3px;text-align:center;border:1px solid #526173;background:#1a2633;border-radius:2px;transition:border-color .12s,background .12s}
+.slot{position:relative;flex:1;min-width:0;height:33px;padding:3px;text-align:center;border:1px solid #526173;background:#1a2633;border-radius:2px;transition:border-color .12s,background .12s}
 .slot.active{border-color:#e5c27c;background:#3a3330;box-shadow:0 0 0 1px #e5c27c44}
 .slot b{display:block;font-size:7px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot small{display:block;color:#b9c7d3;font-size:6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -120,9 +120,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .actor-actions button{width:26px;height:30px;min-width:26px;padding:0;border:1px solid #53687a;background:#1a2936;color:#e3eaf0;font:13px Arial}
 .actor-actions button[data-action-proxy="OVERCLOCK"]{color:#f1d28d;border-color:#8d774f}
 .actor-actions button:disabled{opacity:.25}
-.actor-thread{position:relative;display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;min-width:37px;min-height:37px;padding:2px;border:1px solid #627487;border-bottom:2px solid #b18a62;border-radius:3px;background:linear-gradient(145deg,#334151,#182330);color:#f2e7d9;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .12s,border-color .12s,background .12s}
+.actor-thread{position:relative;display:grid;place-items:center;flex:0 0 33px;width:33px;height:33px;min-width:33px;min-height:33px;padding:2px;border:1px solid #627487;border-bottom:2px solid #b18a62;border-radius:3px;background:linear-gradient(145deg,#334151,#182330);color:#f2e7d9;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .12s,border-color .12s,background .12s}
 .actor-thread:active{transform:scale(.94);cursor:grabbing}
-.actor-thread-glyph{display:grid;place-items:center;width:25px;height:25px;border:1px solid #c5a66f;border-radius:50%;background:radial-gradient(circle at 30% 25%,#70515a,#241c25 75%);color:#f1d49b;font:17px Georgia}
+.actor-thread-glyph{display:grid;place-items:center;width:23px;height:23px;border:1px solid #c5a66f;border-radius:50%;background:radial-gradient(circle at 30% 25%,#70515a,#241c25 75%);color:#f1d49b;font:17px Georgia}
 .actor-thread b,.actor-thread small{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .actor-thread:after{pointer-events:none}
 .actor-thread.has-assignment:after{content:"✓";position:absolute;right:1px;top:-3px;color:#c6e1b5;font-size:11px;font-weight:bold}
@@ -162,7 +162,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .encounter-picker select{width:100%;min-width:0;min-height:30px;padding:5px 7px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:#171f2b;font-size:9px}
 .mobile-return{display:block;margin-top:8px;color:var(--gold);text-decoration:none;font-size:9px}
 .party-box.mobile-open,.logbox.mobile-open{display:block;position:absolute;inset:68px 40px 36px;z-index:160;overflow:auto;background:#141d28;border:1px solid var(--gold);box-shadow:0 16px 55px #000e;padding:15px}
-.combat-guide{display:none;position:absolute;z-index:170;inset:80px 120px auto;padding:12px;border:1px solid var(--gold);background:#111b26;box-shadow:0 18px 55px #000e}
+.combat-guide{display:none;position:absolute;z-index:170;inset:80px 120px auto;padding:12px;max-height:560px;overflow:auto;border:1px solid var(--gold);background:#111b26;box-shadow:0 18px 55px #000e}
 .combat-guide[open]{display:block}
 .combat-guide summary{display:none}
 .combat-guide-body{padding:4px;color:#d4e0ea;font-size:11px;line-height:1.5}
@@ -276,16 +276,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
   <section class="box party-box" id="partyPanel"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><label class="encounter-picker"><span>Campaign encounter</span><select id="encounterSelect" aria-label="Campaign encounter"></select></label><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div><a class="mobile-return" href="./index.html">RETURN TO SUMMONS ↗</a></section>
   <section class="box dashboard-box">
    <div class="box-head"><div class="eyebrow">Command deck / Speed order</div><div class="plan-progress" id="planProgress" role="progressbar" aria-label="Assigned ally actions" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0 of 0 actions assigned"><span class="plan-progress-track"><i id="planProgressFill"></i></span><b id="planProgressLabel">0 / 0</b></div></div>
-   <details class="combat-guide" id="combatGuide">
-    <summary>HOW TO PLAY · QUICK GUIDE</summary>
-    <div class="combat-guide-body">
-     <p><b>1 · Choose an action.</b> Tap an ally slot, then tap one of its THREADs. Red enemy intents show the exact hostile action and its Speed. A dashed target is an unopposed attack.</p>
-     <p><b>2 · Assign every slot.</b> Choose a red intent for COLLISION, or the green FOCUS target for an unopposed attack. Every active ally slot needs both a THREAD and a target before the turn can begin. Desktop also supports dragging a THREAD onto an intent.</p>
-     <p><b>3 · Read the COLLISION.</b> Both THREADs roll their remaining BITs. The losing side cracks a BIT; ties repeat. The winner attacks with its surviving BITs. Unopposed actions attack without a COLLISION.</p>
-     <p><b>4 · Adjust before committing.</b> Use Undo slot or Reset plan to change your choices. Guard, Power Guard, Evade and Counter replace the selected slot's attack.</p>
-     <p class="combat-guide-note">Touch: use the tap sequence; no dragging is required. Desktop: click or drag. Keyboard: focus a fighter or enemy intent and press Enter; use Tab to move between controls.</p>
-    </div>
-   </details>
+   
    <div id="dashboard" class="dashboard"></div>
    <div class="command-columns">
     <div class="command-panel"><div class="eyebrow">Available THREADS</div><div id="skillList" class="skill-list"></div></div>
@@ -296,6 +287,16 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
   </section>
   <section class="box logbox" id="logPanel"><div class="box-head"><div class="eyebrow">Combat record</div><span class="micro-label">LIVE FEED</span></div><div id="log" class="log" aria-live="polite"></div></section>
  </aside>
+ <details class="combat-guide" id="combatGuide">
+    <summary>HOW TO PLAY · QUICK GUIDE</summary>
+    <div class="combat-guide-body">
+     <p><b>1 · Choose an action.</b> Tap an ally slot, then tap one of its THREADs. Red enemy intents show the exact hostile action and its Speed. A dashed target is an unopposed attack.</p>
+     <p><b>2 · Assign every slot.</b> Choose a red intent for COLLISION, or the green FOCUS target for an unopposed attack. Every active ally slot needs both a THREAD and a target before the turn can begin. Desktop also supports dragging a THREAD onto an intent.</p>
+     <p><b>3 · Read the COLLISION.</b> Both THREADs roll their remaining BITs. The losing side cracks a BIT; ties repeat. The winner attacks with its surviving BITs. Unopposed actions attack without a COLLISION.</p>
+     <p><b>4 · Adjust before committing.</b> Use Undo slot or Reset plan to change your choices. Guard, Power Guard, Evade and Counter replace the selected slot's attack.</p>
+     <p class="combat-guide-note">Touch: use the tap sequence; no dragging is required. Desktop: click or drag. Keyboard: focus a fighter or enemy intent and press Enter; use Tab to move between controls.</p>
+    </div>
+   </details>
 </div>
 <div class="ego-cinematic" id="egoCinematic" aria-hidden="true">
  <div class="ego-cine-noise"></div><div class="ego-cine-ring"></div>
