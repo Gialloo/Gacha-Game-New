@@ -250,7 +250,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 
  .box{padding:5px}.eyebrow{font-size:8px;line-height:1.2}.box-head .micro-label{font-size:7px}
  .dashboard{flex:1 1 auto;height:auto!important;min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;margin:0}
- .actor-row{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:14px 29px 37px;align-items:stretch;gap:3px;min-height:0;padding:2px 3px}
+ .actor-row{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:14px 29px 40px;align-items:stretch;gap:3px;min-height:0;padding:2px 3px}
  .actor-head{grid-column:1;grid-row:1;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:4px;min-height:0;white-space:nowrap}
  .actor-head strong{font-size:8px;line-height:1.05;letter-spacing:.04em}
  .actor-head span{font-size:6px;line-height:1}
@@ -259,8 +259,8 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  .slot-index{display:none}
  .slot b{display:block;width:100%;font-size:7px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .slot small{display:block;width:100%;font-size:6px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
- .actor-threads{grid-column:1;grid-row:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:37px;gap:4px;margin:0;min-height:0;overflow:hidden}
- .actor-thread{position:relative;display:grid;place-items:center;grid-template-columns:1fr;grid-template-rows:1fr;min-width:0;min-height:35px;height:35px;padding:2px;border-radius:4px;overflow:visible}
+ .actor-threads{grid-column:1;grid-row:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:40px;gap:4px;margin:0;min-height:0;overflow:hidden}
+ .actor-thread{position:relative;display:grid;place-items:center;grid-template-columns:1fr;grid-template-rows:1fr;min-width:0;min-height:38px;height:38px;padding:2px;border-radius:4px;overflow:visible}
  .actor-thread-glyph{grid-column:1;grid-row:1;width:26px;height:26px;font-size:17px}
  .actor-thread b,.actor-thread small{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
  .actor-thread:active:after,.actor-thread:focus-visible:after{content:attr(data-tip);position:fixed;z-index:450;left:50%;top:38%;bottom:auto;transform:translateX(-50%);display:block;width:min(290px,calc(100vw - 28px));padding:10px 12px;border:1px solid #e6c27d;border-radius:5px;background:linear-gradient(145deg,#2b2028,#100e14);box-shadow:0 10px 35px #000e;color:#fff0d6;font:11px/1.4 Arial,sans-serif;white-space:normal;text-align:left;pointer-events:none}
@@ -809,9 +809,9 @@ body{
  .actor-row{grid-template-columns:49px minmax(0,1fr)}
 }
 @media(max-height:700px) and (max-width:680px){
- .stage{flex-basis:38%;min-height:205px}
+ .stage{flex-basis:35%;min-height:190px}
  .fighter-art{height:clamp(72px,15vh,112px)}
- .actor-row{min-height:25px}
+ .actor-row{min-height:0;grid-template-rows:12px 24px 32px}
  .slot{min-height:25px}
  .skill{width:37px;height:37px;min-height:37px;flex-basis:37px}
  .target{width:37px;height:37px;min-height:37px;min-width:37px;flex-basis:37px}
