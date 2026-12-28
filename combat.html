@@ -4,6 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111014">
 <title>PACKET COLLISION — Combat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
 <style>:root{
  color-scheme:dark;--bg:#0b0e14;--panel:#121722;--panel2:#1a2230;--line:#354253;
  --ink:#f3f5f7;--muted:#9ba8b7;--gold:#e5c27d;--red:#e06b62;--blue:#8eb8ce;--green:#9bc69a;
@@ -249,7 +251,194 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
-}</style>
+}
+/* ── PACKET COLLISION / VISUAL JUICE PASS ───────────────────────────── */
+:root{
+ --bg:#090b10;--panel:rgba(18,22,31,.88);--panel2:rgba(25,30,40,.92);
+ --line:#59616d;--ink:#f3f1ec;--muted:#a6a8ad;
+ --gold:#e5a93c;--red:#d94b3d;--orange:#ff7a2f;--green:#38d9a9;
+ --blue:#85c9d8;
+}
+html,body{background:#090b10;font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
+button,select{font-family:inherit}
+#gameViewport{background:radial-gradient(ellipse at 50% 42%,#24252a 0,#101116 53%,#050609 100%)}
+.game-stage{
+ background:#090b10;
+ border-color:#73716a;
+ box-shadow:0 24px 90px #000e,0 0 0 1px #ffffff12,inset 0 0 0 1px #ffffff0b;
+}
+.game-stage:after{
+ content:"";position:absolute;z-index:890;inset:0;pointer-events:none;opacity:.045;
+ background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+ mix-blend-mode:screen;
+}
+.top,.stage-head,.fighter-info,.tactical-bar,.box,.actor-row,.slot,.actor-thread,
+.intent-drop,.clash-card,.combat-guide,.party-box.mobile-open,.logbox.mobile-open,
+.encounter-result-card,.res,.top-tool,.top-actions a,.btn{
+ clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+ border-radius:0!important;
+}
+.top{
+ background:linear-gradient(180deg,#24262c,#111319 88%);
+ border-bottom:1px solid #8a8170;
+ box-shadow:0 4px 20px #0008;
+ font-family:"Barlow Condensed",sans-serif;
+}
+#turnLabel,.stage-head #phaseTitle,.eyebrow,.clash-kicker,.clash-title,
+.duel-power,.ego-cine-title,.commit-btn,.forecast-rating strong{
+ font-family:"Barlow Condensed","Arial Narrow",sans-serif;
+ font-stretch:condensed;
+}
+#turnLabel{font-size:13px;letter-spacing:.18em;color:#f2c56c}
+.res,.fighter-meta,.actor-head span,.actor-thread small,.intent-drop small,
+.micro-label,.forecast-block small,.clash-kicker,.ego-cine-kicker,
+.ego-cine-character,.ego-cine-thread,.ego-cine-bottom{
+ font-family:"JetBrains Mono",monospace;
+}
+.stage{
+ border-color:#6f6a61;
+ background:linear-gradient(180deg,#1c2027,#101218 68%,#090b10);
+ box-shadow:inset 0 1px #ffffff18,inset 0 0 0 1px #ffffff09;
+}
+.stage:before{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:radial-gradient(ellipse at center,transparent 38%,#0007 100%);
+}
+.stage-head{
+ background:linear-gradient(90deg,#30323a,#171a21 52%,#303039);
+ border-bottom-color:#b6a27c55;
+}
+.arena{
+ background:
+  radial-gradient(ellipse at 50% 72%,#7e8d9b24,transparent 58%),
+  linear-gradient(180deg,#20252d,#11151d 68%,#090c12);
+}
+.arena:before{z-index:1;background:linear-gradient(90deg,transparent 49.85%,#d4dfeb18 50%,transparent 50.15%),linear-gradient(0deg,#0009,transparent 25%,transparent 80%,#0007)}
+.arena:after{
+ content:"";position:absolute;z-index:1;pointer-events:none;left:-12%;right:-12%;bottom:18%;height:43%;
+ transform:perspective(420px) rotateX(59deg) scale(1.16);transform-origin:center bottom;
+ background:
+  linear-gradient(180deg,transparent,#d8d1bd0a 70%,#d8d1bd18),
+  repeating-linear-gradient(90deg,transparent 0 74px,#d2c8b31b 75px,#d2c8b31b 76px,transparent 77px 150px),
+  repeating-linear-gradient(0deg,transparent 0 37px,#d2c8b318 38px,#d2c8b318 39px,transparent 40px 76px);
+ mask-image:linear-gradient(180deg,transparent 0%,#000 26%,#000 90%,transparent 100%);
+}
+.arena .side,.arena .arena-mid{z-index:2}
+.fighter{filter:drop-shadow(0 10px 10px #000b)}
+.fighter:before{
+ content:"";position:absolute;z-index:-1;left:18%;right:18%;bottom:calc(100% - 6px);height:18px;
+ border-radius:50%;background:#000b;filter:blur(8px);opacity:.85;
+}
+.fighter-art svg{transform-origin:50% 100%;animation:unit-breathe 4.8s ease-in-out infinite}
+.fighter:nth-child(2) .fighter-art svg{animation-delay:-1.35s}
+.fighter:nth-child(3) .fighter-art svg{animation-delay:-2.7s}
+.fighter.dead .fighter-art svg{animation:none}
+.fighter-info{
+ background:linear-gradient(180deg,rgba(26,29,36,.94),rgba(10,12,17,.97));
+ border:1px solid #8b8578;border-top:2px solid #e0c58f;
+ box-shadow:inset 0 0 0 1px #ffffff0d,0 7px 20px #0008;
+}
+.fighter-info:before,.actor-row:before,.box:before,.clash-card:before{
+ content:"";position:absolute;inset:3px;pointer-events:none;border:1px solid #ffffff0c;
+}
+.fighter-name{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.12em}
+.fighter-meta{font-size:8px;color:#c0c3c8}
+.hp i{background:linear-gradient(90deg,#a63c3c,#e5a93c)}
+.intent-drop{border-color:#d94b3d;background:linear-gradient(110deg,#632d2b,#21171b);box-shadow:0 3px 8px #000a,inset 0 0 0 1px #ffffff12}
+.intent-drop b{font:700 10px "Barlow Condensed",sans-serif;letter-spacing:.08em}
+.focus-target-button{border-color:#38d9a9;background:#10251f;color:#7bf0c8;box-shadow:0 0 12px #38d9a944}
+.arena-mid .mid-emblem{border-color:#e5a93c;background:#17171b;color:#e5a93c;box-shadow:0 0 25px #e5a93c33}
+.mid-label{font:700 10px "Barlow Condensed",sans-serif;color:#d9c49b}
+.arena-foot{background:#090b10;border-top-color:#e5a93c30}
+.tactical-bar{
+ border:1px solid #b18b4d;
+ background:linear-gradient(105deg,rgba(13,16,22,.97),rgba(38,35,31,.97),rgba(13,16,22,.97));
+ box-shadow:0 9px 28px #000d,inset 0 0 0 1px #ffffff0c;
+ transform:translate(-50%,-50%) skewX(-5deg);
+ transition:opacity .16s,visibility .16s,transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.tactical-bar.is-visible{transform:translate(-50%,-50%) skewX(0)}
+.forecast-block strong{font:700 21px "Barlow Condensed",sans-serif;letter-spacing:.05em}
+.forecast-rating strong{font:800 20px "Barlow Condensed",sans-serif}
+.tactical-bar[data-outcome="DOMINATING"]{border-color:#e5a93c;box-shadow:0 0 24px #e5a93c30}
+.tactical-bar[data-outcome="FAVORED"]{border-color:#38d9a9}
+.tactical-bar[data-outcome="EVEN"]{border-color:#b7b7b0}
+.tactical-bar[data-outcome="STRUGGLING"]{border-color:#ff7a2f}
+.tactical-bar[data-outcome="HOPELESS"]{border-color:#d94b3d;box-shadow:0 0 24px #d94b3d30}
+.dashboard-box,.box{background:linear-gradient(150deg,rgba(28,32,40,.96),rgba(10,13,19,.98));border-color:#686a6b}
+.actor-row{position:relative;background:linear-gradient(90deg,#24272e,#14171e 55%,#101319);border-color:#4f5359}
+.actor-row.active{border-color:#e5a93c;box-shadow:inset 3px 0 #e5a93c,0 0 15px #e5a93c22;background:linear-gradient(90deg,#39342a,#171a20)}
+.slot{background:linear-gradient(145deg,#282d35,#151922);border-color:#666b73}
+.slot.active{border-color:#e5a93c;background:linear-gradient(145deg,#51412b,#211d1a);box-shadow:0 0 0 1px #e5a93c55}
+.actor-thread{border-color:#707781;border-bottom-color:#e5a93c;background:linear-gradient(145deg,#373d47,#151a22)}
+.actor-thread.selected{border-color:#f5d894;background:linear-gradient(145deg,#665039,#20242b);box-shadow:0 0 0 1px #edcf9166,0 0 14px #d5a45a55}
+.actor-thread-glyph{background:radial-gradient(circle at 30% 25%,#656b74,#171b23 75%)}
+.actor-actions button{clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));border-color:#646a73;background:#1a1e26}
+.actor-actions button[data-action-proxy="OVERCLOCK"]{color:#e5a93c;border-color:#a47b37}
+.commit-btn.primary{background:linear-gradient(100deg,#74402f,#a66a2c);border-color:#e5a93c}
+.attack-links path{
+ stroke-dasharray:10 12;animation:target-flow 1.1s linear infinite;
+ filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor);
+ transition:opacity .16s;
+}
+.attack-links path[opacity="0.15"],.attack-links path[opacity="0.18"]{opacity:.16}
+.clash{background:rgba(4,6,10,.94);backdrop-filter:blur(6px)}
+.clash-card{
+ position:relative;border:1px solid #e5a93c;
+ background:radial-gradient(ellipse at 50% 36%,#3a3b40,#17191f 68%,#090b10);
+ box-shadow:0 15px 70px #000,inset 0 0 0 1px #ffffff12;
+}
+.clash-title{font:800 54px/.95 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.duel-power{font:800 52px "Barlow Condensed",sans-serif;color:#e5a93c}
+.coin{
+ position:relative;border-radius:4px;clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%);
+ border:1px solid #e5a93c;background:linear-gradient(145deg,#77613d,#27221d);
+ font:800 21px "Barlow Condensed",sans-serif;
+ transform-style:preserve-3d;
+}
+.clash.open .coin{animation:bit-flip .46s cubic-bezier(.2,.8,.3,1) both}
+.coin.tail{border-color:#d94b3d;background:linear-gradient(145deg,#7a3434,#241719)}
+.coin.tail:after{content:"";position:absolute;inset:4px;background:linear-gradient(135deg,transparent 47%,#fff 48%,#fff 51%,transparent 52%);opacity:.85;animation:bit-crack .38s ease-out both}
+.coin.cracked{opacity:.22;filter:none}
+.ego-cinematic{
+ background:radial-gradient(ellipse at center,#282b33,#050609 74%);
+}
+.ego-cinematic:before{
+ height:116px;top:42%;transform:rotate(-8deg) skewX(-14deg);
+ background:linear-gradient(90deg,transparent,#e5a93c22 12%,#e5a93cbb 50%,#e5a93c22 88%,transparent);
+ border-top:2px solid #ffd889;border-bottom:2px solid #b87b2c;
+ box-shadow:0 0 28px #e5a93c66;
+}
+.ego-cinematic:after{
+ content:"";position:absolute;inset:-30%;pointer-events:none;opacity:.55;
+ background:repeating-linear-gradient(135deg,transparent 0 90px,#e5a93c16 91px,#e5a93c16 93px,transparent 94px 170px);
+ transform:translateX(-8%) rotate(-8deg);
+}
+.ego-cine-title{font:900 88px/.82 "Barlow Condensed",sans-serif;letter-spacing:-.02em;color:#fff0c8;text-shadow:0 4px 0 #6c3e1b,0 0 24px #e5a93c66}
+.ego-cine-copy{border-left:3px solid #e5a93c}
+.ego-cine-art svg{filter:drop-shadow(0 0 18px #e5a93c55)}
+.stage.battle-shake{animation:stage-impact .23s cubic-bezier(.2,.8,.2,1)}
+.fighter.impact-flash .fighter-art{animation:impact-flash .24s ease-out}
+.damage-float{
+ position:absolute;z-index:30;left:50%;top:20%;transform:translate(-50%,0);
+ color:#fff;font:900 28px "Barlow Condensed",sans-serif;
+ -webkit-text-stroke:1px #090909;text-shadow:2px 3px 0 #000,0 0 8px #000;
+ pointer-events:none;white-space:nowrap;animation:damage-rise .72s cubic-bezier(.16,.72,.28,1) forwards;
+}
+@keyframes unit-breathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.012)}}
+@keyframes target-flow{to{stroke-dashoffset:-44}}
+@keyframes bit-flip{0%{transform:perspective(260px) rotateY(0) scale(.8);opacity:.65}55%{transform:perspective(260px) rotateY(540deg) scale(1.14);opacity:1}100%{transform:perspective(260px) rotateY(720deg) scale(1);opacity:1}}
+@keyframes bit-crack{0%{transform:scale(.3) rotate(-8deg);opacity:0}45%{transform:scale(1.15);opacity:1}100%{transform:scale(1) rotate(0);opacity:.9}}
+@keyframes impact-flash{0%{transform:translate3d(0,0,0);opacity:1}25%{transform:translate3d(4px,0,0);opacity:.45}55%{transform:translate3d(-3px,0,0);opacity:1}100%{transform:translate3d(0,0,0);opacity:1}}
+@keyframes damage-rise{0%{transform:translate(-50%,8px) scale(.72);opacity:0}18%{transform:translate(-50%,-3px) scale(1.08);opacity:1}100%{transform:translate(-50%,-38px) scale(1);opacity:0}}
+@keyframes stage-impact{0%,100%{transform:translate3d(0,0,0)}22%{transform:translate3d(-4px,1px,0)}48%{transform:translate3d(4px,-1px,0)}72%{transform:translate3d(-2px,0,0)}}
+@media(prefers-reduced-motion:reduce){
+ .stage.battle-shake,.fighter.impact-flash .fighter-art,.clash.open .coin,.coin.tail:after,
+ .attack-links path,.fighter-art svg,.damage-float{animation:none!important}
+ .damage-float{opacity:1;transform:translate(-50%,0)}
+}
+
+</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <!-- Mobile HUD regression validation -->
 </head>
@@ -487,14 +676,16 @@ function renderAttackLinks(){
  const paths=[];
  const draw=(from,to,color,dashed,weight,opacity)=>{
   if(!from||!to)return;
-  const dx=to.x-from.x,curve=Math.max(26,Math.abs(dx)*.18),mid=(from.x+to.x)/2,controlY=Math.min(from.y,to.y)-curve;
-  paths.push('<path d="M '+from.x.toFixed(1)+' '+from.y.toFixed(1)+' Q '+mid.toFixed(1)+' '+controlY.toFixed(1)+' '+to.x.toFixed(1)+' '+to.y.toFixed(1)+'" fill="none" stroke="'+color+'" stroke-width="'+weight+'" stroke-linecap="round" stroke-dasharray="'+(dashed?"7 7":"none")+'" opacity="'+opacity+'" marker-end="url(#arrow-'+(dashed?"green":"red")+')"/>');
+  const dx=to.x-from.x,curve=Math.max(26,Math.abs(dx)*.18),c1x=from.x+dx*.38,c2x=to.x-dx*.38,controlY=Math.min(from.y,to.y)-curve;
+  paths.push('<path class="'+(dashed?"focus-path":"clash-path")+'" d="M '+from.x.toFixed(1)+' '+from.y.toFixed(1)+' C '+c1x.toFixed(1)+' '+controlY.toFixed(1)+' '+c2x.toFixed(1)+' '+controlY.toFixed(1)+' '+to.x.toFixed(1)+' '+to.y.toFixed(1)+'" fill="none" stroke="'+color+'" stroke-width="'+weight+'" stroke-linecap="round" stroke-dasharray="10 12" opacity="'+opacity+'" marker-end="url(#arrow-'+(dashed?"green":"red")+')"/>');
  };
  for(const action of plan){
   const actor=unitById(action.unitId),target=unitById(action.targetId);if(!actor||!target||actor.hp<=0||target.hp<=0)continue;
   const from=center($("allyField").querySelector('[data-unit="'+actor.id+'"]'),"bottom");
   const targetNode=action.targetSlotId?$("enemyField").querySelector('[data-enemy-slot="'+action.targetSlotId+'"]'):$("enemyField").querySelector('[data-unit="'+target.id+'"]');
-  draw(from,center(targetNode??$("enemyField").querySelector('[data-unit="'+target.id+'"]'),"bottom"),action.targetSlotId?"#e47761":"#8ec9a4",!action.targetSlotId,action.slotId===selectedSlot?.slotId?3.5:2,(action.slotId===selectedSlot?.slotId?0.95:0.55));
+  const hotTarget=hoveredTargetId??selectedTarget;
+  const isHot=!hotTarget||hotTarget==="unit:"+target.id||hotTarget===action.targetSlotId;
+  draw(from,center(targetNode??$("enemyField").querySelector('[data-unit="'+target.id+'"]'),"bottom"),action.targetSlotId?"#d94b3d":"#38d9a9",!action.targetSlotId,action.slotId===selectedSlot?.slotId?3.5:2,(action.slotId===selectedSlot?.slotId?0.95:0.55)*(isHot?1:.2));
  }
  if(selectedSlot&&selectedThread&&selectedTarget){
   const from=center($("allyField").querySelector('[data-unit="'+selectedSlot.unitId+'"]'),"bottom");
@@ -583,8 +774,10 @@ function renderForecast(){
  $("forecastTarget").textContent=target?.name??"—";
  const active=Boolean(thread&&target),bar=$("tacticalBar");if(typeof bar.classList.toggle==="function")bar.classList.toggle("is-visible",active);else if(active)bar.classList.add("is-visible");else bar.classList.remove("is-visible");
  const delta=opponent&&thread?thread.basePower-opponent.basePower:null;
- $("forecastOutcome").textContent=delta===null?"—":delta>=2?"FAVORED":delta<=-2?"STRUGGLING":"EVEN";
- $("forecastOutcome").style.color=delta===null?"#e6c88e":delta>=2?"#a8d4a3":delta<=-2?"#e78a80":"#e6c88e";
+ const rating=delta===null?"—":delta>=5?"DOMINATING":delta>=2?"FAVORED":delta<=-5?"HOPELESS":delta<=-2?"STRUGGLING":"EVEN";
+ $("forecastOutcome").textContent=rating;
+ $("forecastOutcome").style.color=rating==="DOMINATING"||rating==="FAVORED"?"#38d9a9":rating==="HOPELESS"||rating==="STRUGGLING"?"#ff7a2f":"#d8d5cc";
+ bar.dataset.outcome=rating;
 }
 function render(){
  const requiredSlots=requiredPlanSlotIds();
@@ -720,6 +913,7 @@ function undo(){if(!isPlanningPhase(phase)||!selectedSlot)return;plan=plan.filte
 function resetPlan(){if(!isPlanningPhase(phase))return;plan=[];slotDrafts.clear();selectedThread=null;selectedTarget=null;overclockSelected=false;render()}
 function setClashNames(a,d){$("clashLeftName").textContent=a.name;$("clashRightName").textContent=d.name}
 async function showCollision(a,d,result){
+ triggerBattleImpact(null,0,"collision");
  const clashView=$("clashView"),clashNext=$("clashNext"),clashCard=clashView.querySelector(".clash-card"),previousFocus=document.activeElement;
  $("clashMessage").textContent="Preparing collision…";
  const leftPortrait=document.querySelector('[data-unit="'+a.id+'"] .fighter-art');
@@ -754,6 +948,33 @@ async function showCollision(a,d,result){
  clashView.classList.remove("open");clashView.setAttribute("aria-hidden","true");
  const focusReturn=previousFocus&&previousFocus!==document.body&&!previousFocus.disabled?previousFocus:$("phaseTitle");if(focusReturn?.isConnected&&typeof focusReturn.focus==="function")focusReturn.focus({preventScroll:true});
 }
+
+function triggerBattleImpact(target,damage,kind="hit"){
+ const stage=document.querySelector(".stage");
+ if(stage&&kind!=="reduced"){
+  stage.classList.remove("battle-shake");
+  void stage.offsetWidth;
+  stage.classList.add("battle-shake");
+  setTimeout(()=>stage.classList.remove("battle-shake"),260);
+ }
+ if(!target)return;
+ const fighter=document.querySelector('[data-unit="'+target.id+'"]');
+ if(!fighter)return;
+ fighter.classList.remove("impact-flash");
+ void fighter.offsetWidth;
+ fighter.classList.add("impact-flash");
+ setTimeout(()=>fighter.classList.remove("impact-flash"),280);
+ if(damage>0){
+  const art=fighter.querySelector(".fighter-art");
+  if(art){
+   const label=document.createElement("span");
+   label.className="damage-float";label.textContent="-"+Math.round(damage);
+   art.append(label);
+   setTimeout(()=>label.remove(),780);
+  }
+ }
+}
+
 function attackDamage(attacker,target,thread,attack){
  const levelDifference=attack.levelBonus??calculateLevelPower(attacker,target,thread,0,attack.defenseLevelBonus??target.pendingEvade?.thread.defenseLevel??0);
  let total=0,staggered=false,last=null,statusEvents=[];
@@ -773,6 +994,7 @@ function attackDamage(attacker,target,thread,attack){
   if(coin.onHit?.status)addStatus(target,coin.onHit.status,coin.onHit.potency??1,coin.onHit.count??1,coin.onHit.metadata??{});
   if(coin.payload?.status)addStatus(target,coin.payload.status,coin.payload.potency??1,coin.payload.count??1,coin.payload.metadata??{});
  }
+ triggerBattleImpact(target,total,"hit");
  return {damage:total,staggered,defeated:target.hp<=0,details:last,statusEvents};
 }
 async function resolveAction(action){
