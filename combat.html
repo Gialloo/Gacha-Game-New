@@ -273,7 +273,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
   <div class="forecast-rating"><span class="micro-label">TARGET</span><strong id="forecastTarget">—</strong></div><div class="forecast-rating outcome"><span class="micro-label">READ</span><strong id="forecastOutcome">—</strong></div>
  </section>
  <aside class="right">
-  <section class="box party-box" id="partyPanel"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><label class="encounter-picker"><span>Campaign encounter</span><select id="encounterSelect" aria-label="Campaign encounter"></select></label><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div><a class="mobile-return" href="./index.html">RETURN TO SUMMONS ↗</a></section>
+  
   <section class="box dashboard-box">
    <div class="box-head"><div class="eyebrow">Command deck / Speed order</div><div class="plan-progress" id="planProgress" role="progressbar" aria-label="Assigned ally actions" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0 of 0 actions assigned"><span class="plan-progress-track"><i id="planProgressFill"></i></span><b id="planProgressLabel">0 / 0</b></div></div>
    
@@ -285,8 +285,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
    <div class="actions defense-actions"><button id="overclockBtn" class="btn secondary">Overclock EGO (1.5×)</button><button id="guardBtn" class="btn secondary">Guard</button><button id="powerGuardBtn" class="btn secondary">Power Guard</button><button id="evadeBtn" class="btn secondary">Evade</button><button id="counterBtn" class="btn secondary">Counter</button><button id="clashCounterBtn" class="btn secondary">Clash Counter</button></div>
    <div class="command-footer"><div class="command-utility"><button id="undoBtn" class="btn secondary">Undo slot</button><button id="resetBtn" class="btn secondary">Reset plan</button></div><button id="commitBtn" class="btn primary commit-btn">BEGIN COLLISION ↗</button></div>
   </section>
-  <section class="box logbox" id="logPanel"><div class="box-head"><div class="eyebrow">Combat record</div><span class="micro-label">LIVE FEED</span></div><div id="log" class="log" aria-live="polite"></div></section>
+  
  </aside>
+ <section class="box party-box" id="partyPanel"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><label class="encounter-picker"><span>Campaign encounter</span><select id="encounterSelect" aria-label="Campaign encounter"></select></label><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div><a class="mobile-return" href="./index.html">RETURN TO SUMMONS ↗</a></section>
+ <section class="box logbox" id="logPanel"><div class="box-head"><div class="eyebrow">Combat record</div><span class="micro-label">LIVE FEED</span></div><div id="log" class="log" aria-live="polite"></div></section>
  <details class="combat-guide" id="combatGuide">
     <summary>HOW TO PLAY · QUICK GUIDE</summary>
     <div class="combat-guide-body">
@@ -474,12 +476,12 @@ function renderAttackLinks(){
  };
  for(const action of plan){
   const actor=unitById(action.unitId),target=unitById(action.targetId);if(!actor||!target||actor.hp<=0||target.hp<=0)continue;
-  const from=center($("dashboard").querySelector('[data-slot="'+action.slotId+'"]'),"top");
+  const from=center($("allyField").querySelector('[data-unit="'+actor.id+'"]'),"bottom");
   const targetNode=action.targetSlotId?$("enemyField").querySelector('[data-enemy-slot="'+action.targetSlotId+'"]'):$("enemyField").querySelector('[data-unit="'+target.id+'"]');
   draw(from,center(targetNode??$("enemyField").querySelector('[data-unit="'+target.id+'"]'),"bottom"),action.targetSlotId?"#e47761":"#8ec9a4",!action.targetSlotId,action.slotId===selectedSlot?.slotId?3.5:2,(action.slotId===selectedSlot?.slotId?0.95:0.55));
  }
  if(selectedSlot&&selectedThread&&selectedTarget){
-  const from=center($("dashboard").querySelector('[data-slot="'+selectedSlot.slotId+'"]'),"top");
+  const from=center($("allyField").querySelector('[data-unit="'+selectedSlot.unitId+'"]'),"bottom");
   const targetNode=selectedTarget.startsWith("unit:")?$("enemyField").querySelector('[data-unit="'+selectedTarget.slice(5)+'"]'):$("enemyField").querySelector('[data-enemy-slot="'+selectedTarget+'"]');
   draw(from,center(targetNode,"bottom"),selectedTarget.startsWith("unit:")?"#8ec9a4":"#f08a62",selectedTarget.startsWith("unit:"),5,1);
  }
