@@ -258,7 +258,7 @@ test("THREAD controls are icon-only and reveal full descriptions on hold or keyb
   assert.ok(style.includes(".actor-thread-glyph{display:grid;place-items:center"), "THREAD buttons must use an icon-first control");
   assert.ok(style.includes(".actor-thread b,.actor-thread small{position:absolute;width:1px"), "long THREAD labels must not crowd the HUD");
   assert.ok(style.includes(".actor-thread[data-tip]:active:before,.actor-thread[data-tip]:focus-visible:before"), "holding or focusing a THREAD must reveal its full description");
-  assert.ok(html.includes('data-tip="'+') && html.includes('title="'), "THREAD controls must carry accessible descriptions");
+  assert.ok(html.includes('data-tip=') && html.includes('title='), "THREAD controls must carry accessible descriptions");
 });
 
 test("combat deck includes a concise accessible first-turn guide", () => {
