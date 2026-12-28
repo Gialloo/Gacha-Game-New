@@ -35,12 +35,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .top-actions a{width:82px;color:#e7cc91;border-color:#90774e}
 .mobile-tools{display:contents}
 .wrap{position:absolute;inset:48px 12px 8px;min-width:0;margin:0;padding:0;display:block}
-.stage{position:absolute;inset:0 0 190px;min-width:0;overflow:hidden;border:1px solid #465365;background:linear-gradient(180deg,#18212c,#0d121a 70%,#090d13);box-shadow:inset 0 1px #ffffff12}
+.stage{position:absolute;inset:0 0 160px;min-width:0;overflow:hidden;border:1px solid #465365;background:linear-gradient(180deg,#18212c,#0d121a 70%,#090d13);box-shadow:inset 0 1px #ffffff12}
 .stage-head{position:absolute;z-index:8;inset:0 0 auto;height:30px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(90deg,#283544,#151e29 55%,#263341);border-bottom:1px solid #65748755;color:#dce4eb;font-size:8px;letter-spacing:.16em}
 .stage-head #phaseTitle{color:var(--gold);font-weight:800}
 .stage-head #phaseCount{display:none}
 .stage-glyph{color:var(--gold);font-style:normal}
-.arena{position:absolute;inset:30px 0 22px;isolation:isolate;overflow:hidden;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:10px;padding:28px 22px 24px;background:radial-gradient(ellipse at 50% 72%,#647b8d24,transparent 58%),linear-gradient(180deg,#1b2734,#101722 68%,#0b1119)}
+.arena{position:absolute;inset:0;isolation:isolate;overflow:hidden;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:10px;padding:56px 22px 34px;background:radial-gradient(ellipse at 50% 72%,#647b8d24,transparent 58%),linear-gradient(180deg,#1b2734,#101722 68%,#0b1119)}
 .arena:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 49.85%,#d4dfeb18 50%,transparent 50.15%),linear-gradient(0deg,#0008,transparent 25%,transparent 80%,#0005)}
 .realtime-arena{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
 .arena .side,.arena .arena-mid{position:relative;z-index:2}
@@ -75,11 +75,11 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .mid-rule{height:36%;border-left:1px solid #d7b77c55}
 .mid-emblem{width:30px;height:30px;display:grid;place-items:center;border:1px solid #c9a878;background:#171116;color:#e3c28a;transform:rotate(45deg);font-size:12px;box-shadow:0 0 25px #b54b4b22}
 .mid-label{font:italic 9px Georgia;color:#d4bd96;letter-spacing:.18em}
-.arena-caption{position:absolute;bottom:6px;font-size:7px;letter-spacing:.16em;color:#d4bd96;pointer-events:none}
+.arena-caption{position:absolute;bottom:30px;font-size:7px;letter-spacing:.16em;color:#d4bd96;pointer-events:none}
 .arena-caption small{display:block;color:#8f9daa;font-size:6px;margin-top:2px}
 .allies-caption{left:14px}.enemies-caption{right:14px;text-align:right}
 .attack-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.arena-foot{position:absolute;inset:auto 0 0;min-height:22px;padding:5px 12px;display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ffffff17;font-size:7px;color:#9ba8b7;background:#0b1119}
+.arena-foot{position:absolute;z-index:7;inset:auto 0 0;min-height:22px;padding:5px 12px;display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ffffff17;font-size:7px;color:#9ba8b7;background:#0b1119}
 .battle-foot-mark{white-space:nowrap}
 .tactical-bar{position:absolute;z-index:20;left:50%;top:65%;transform:translate(-50%,-50%);width:min(650px,70%);display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 13px;border:1px solid #a68d62;background:linear-gradient(100deg,#111b25f2,#202a36f2,#111923f2);box-shadow:0 9px 28px #000a;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility .15s}
 .tactical-bar.is-visible{opacity:1;visibility:visible}
@@ -88,7 +88,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .forecast-rating{display:grid;gap:2px;padding-left:9px;border-left:1px solid #ffffff24;min-width:52px}
 .forecast-rating strong{font:17px Georgia;color:#e6c88e;white-space:nowrap}
 .forecast-rating.outcome strong{font:800 8px Arial;letter-spacing:.08em}
-.right{position:absolute;z-index:25;left:12px;right:12px;bottom:0;height:184px;min-width:0;display:block}
+.right{position:absolute;z-index:25;left:12px;right:12px;bottom:0;height:154px;min-width:0;display:block}
 .box{min-width:0;padding:5px 8px;border:1px solid #435365;background:linear-gradient(160deg,#17212d,#0e151f)}
 .party-box{display:none}.dashboard-box{width:100%;height:100%;display:grid;grid-template-rows:14px minmax(0,1fr) 20px 24px;gap:2px;overflow:visible;padding:4px}
 .logbox{display:none}
