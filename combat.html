@@ -644,6 +644,18 @@ body{
  .commit-btn{min-height:42px}
 }
 
+
+/* Mobile readability override: preserve the command-card type scale after desktop skin. */
+@media(max-width:680px){
+ .actor-thread{min-height:68px;height:auto;padding:7px 6px;grid-template-columns:26px minmax(0,1fr);grid-template-rows:auto auto;gap:4px}
+ .actor-thread-glyph{width:24px;height:24px;font-size:16px}
+ .actor-thread b{font-size:11px;line-height:1.15;letter-spacing:0;overflow-wrap:anywhere}
+ .actor-thread small{font-size:9px;line-height:1.15;white-space:normal}
+ .slot b{font-size:10px}
+ .slot small{font-size:9px}
+ .target-copy small{font-size:10px}
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <!-- Mobile HUD regression validation -->
