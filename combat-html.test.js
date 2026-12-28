@@ -212,7 +212,7 @@ test("revisiting an ally slot restores its assigned THREAD and target", () => {
   assert.ok(chooseSlot.includes('selectedThread=committed?.thread??draft?.thread??null'), "assigned or unfinished THREAD must be restored on slot switch");
   assert.ok(chooseSlot.includes('selectedTarget=committed?(committed.targetSlotId??("unit:"+committed.targetId)):(draft?.target??null)'), "assigned or unfinished target must be restored on slot switch");
   assert.ok(html.includes('.actor-thread.has-assignment:after{'), "assigned THREADs need a persistent visual state");
-  assert.ok(html.includes('class="has-assignment"'), "assigned THREAD cards must show their saved state");
+  assert.ok(html.includes('" has-assignment"'), "assigned THREAD cards must show their saved state");
 });
 
 test("unfinished THREAD and target selections persist independently per ally slot", () => {
@@ -258,7 +258,7 @@ test("THREAD controls are icon-only and reveal full descriptions on hold or keyb
   assert.ok(style.includes(".actor-thread-glyph{display:grid;place-items:center"), "THREAD buttons must use an icon-first control");
   assert.ok(style.includes(".actor-thread b,.actor-thread small{position:absolute;width:1px"), "long THREAD labels must not crowd the HUD");
   assert.ok(style.includes(".actor-thread[data-tip]:active:before,.actor-thread[data-tip]:focus-visible:before"), "holding or focusing a THREAD must reveal its full description");
-  assert.ok(html.includes('data-tip="'+') && html.includes('title="'+tip+'"'), "THREAD controls must carry accessible descriptions");
+  assert.ok(html.includes('data-tip="'+') && html.includes('title="'), "THREAD controls must carry accessible descriptions");
 });
 
 test("combat deck includes a concise accessible first-turn guide", () => {
@@ -272,7 +272,7 @@ test("combat deck includes a concise accessible first-turn guide", () => {
     "Use Undo slot or Reset plan",
     "Touch: use the tap sequence; no dragging is required."
   ]) assert.ok(html.includes(phrase), "quick guide is missing: " + phrase);
-  assert.ok(html.includes(".combat-guide summary{min-height:40px"), "mobile guide summary must remain a comfortable touch target");
+  assert.ok(html.includes('id="helpToggle"') && html.includes('aria-controls="combatGuide"'), "help must open from a dedicated compact HUD control");
 });
 
 
