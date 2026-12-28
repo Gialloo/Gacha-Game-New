@@ -285,6 +285,78 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
 .fighter-art>img,.fighter-art>svg{display:block;width:auto;height:100%;max-width:100%;object-fit:contain}
 .actor-portrait>img,.actor-portrait>svg{display:block;width:100%;height:100%;object-fit:cover}
 
+
+/* PHONE LANDSCAPE: use the real viewport instead of shrinking the 1280px desktop board. */
+@media (orientation:landscape) and (max-width:900px){
+ :root{--top-h:42px;--bottom-hud:0px}
+ html,body,#gameViewport{width:100%;height:100%;min-height:100%;overflow:hidden}
+ #gameStage.game-stage{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;left:0;top:0;transform:none;border:0;overflow:hidden}
+ .top{height:var(--top-h);padding:0 7px;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;font-size:10px}
+ .brand-lockup{gap:5px;font-size:9px}.brand-mark{width:20px;height:20px}
+ .brand-lockup small{font-size:6px}
+ #resources{gap:3px;max-width:none;justify-content:flex-start;overflow:hidden}
+ .res{padding:4px 5px;font-size:7px}
+ .top-state{gap:4px;font-size:8px}.top-actions{gap:3px}
+ .top-tool,.top-actions a{height:30px;min-width:30px;padding:0 5px;font-size:8px}
+ .top-actions a{min-width:0}
+ .wrap{inset:var(--top-h) 5px 5px}
+ .stage{inset:0 0 48%;min-height:0}
+ .stage-head{height:25px;padding:0 7px;font-size:9px}
+ .arena{inset:25px 0 0;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:4px;padding:28px 5px 22px}
+ .side{gap:4px;align-items:flex-end}
+ .fighter{max-width:150px}
+ .fighter-art{height:clamp(72px,19vh,138px)}
+ .fighter-info{padding:4px 5px}
+ .fighter-name{font-size:9px}.fighter-meta,.intent,.fighter-tags{font-size:7px}
+ .enemy-intents{top:-29px;gap:2px}.intent-drop{min-width:0;max-width:86px;min-height:28px;padding:2px 3px}
+ .intent-drop b{font-size:6px}.intent-drop small{font-size:6px}
+ .arena-caption{bottom:22px;font-size:6px}
+ .arena-foot{min-height:18px;padding:3px 6px;font-size:6px}
+ .arena-mid{gap:5px}.mid-rule{height:25%}.mid-emblem{width:22px;height:22px}.mid-label{font-size:8px}
+ .tactical-bar{top:auto;bottom:49%;width:calc(100% - 16px);gap:4px;padding:5px 7px}
+ .forecast-block strong{font-size:11px}.forecast-block small,.micro-label{font-size:6px}
+ .forecast-rating{min-width:35px;padding-left:4px}.forecast-rating strong{font-size:10px}
+ .right{left:0;right:0;bottom:0;height:47%;overflow:auto;overscroll-behavior:contain}
+ .dashboard-box{height:auto;min-height:100%;grid-template-rows:auto auto auto auto;gap:5px;padding:5px}
+ .box-head{min-height:16px}
+ .dashboard{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(42px,auto));gap:4px;overflow:visible}
+ .actor-row{grid-template-columns:minmax(78px,1fr) minmax(112px,1.25fr) minmax(65px,.8fr) auto;gap:4px;padding:3px}
+ .actor-head{gap:4px}.actor-portrait{width:26px;height:28px}
+ .actor-head strong{font-size:8px}.actor-head span{font-size:6px}
+ .slots{gap:3px}.slot{height:34px;padding:3px 2px}.slot b{font-size:7px}.slot small{font-size:6px}
+ .actor-threads{gap:3px}.actor-thread{flex-basis:28px;width:28px;height:28px}
+ .actor-actions{gap:3px;flex-wrap:wrap;justify-content:flex-end}
+ .actor-actions button{width:32px;height:34px;min-width:32px}
+ .command-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;min-width:0}
+ .command-panel{min-width:0;overflow:hidden}
+ .skill-list,.targets{display:flex;flex-wrap:wrap;gap:4px;max-height:68px;overflow:auto;align-content:flex-start}
+ .skill-list button,.targets button,.command-panel button{min-height:34px;max-width:100%;padding:5px 7px;font-size:8px;white-space:normal}
+ .actions{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+ .actions .btn,.command-footer .btn{min-height:36px;height:auto;flex:1 1 28%;min-width:0;padding:6px 7px;font-size:8px;white-space:normal}
+ .command-footer{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+ .command-utility{display:flex;flex:1 1 100%;gap:5px}
+ .command-utility .btn{flex:1}
+ .command-footer>.btn{flex:1 1 100%}
+ .party-box.mobile-open,.logbox.mobile-open{position:fixed;z-index:200;inset:46px 8px 8px;overflow:auto}
+ .combat-guide{inset:48px 8px 8px;max-height:none;overflow:auto}
+ .clash{padding:6px}.clash-card{padding:12px 10px}
+ .clash-title{font-size:30px}.duel{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:5px}
+ .clash-portrait{height:clamp(70px,22vh,130px)}.duel-power{font-size:28px}
+ .coin{width:30px;height:30px}.clash-msg{font-size:9px;margin:6px 0}
+ .ego-cine-content{padding:18px 22px;gap:12px}.ego-cine-art{height:70vh}
+ .ego-cine-title{font-size:38px}.ego-cine-bottom{font-size:7px}
+}
+@media (orientation:landscape) and (max-width:900px) and (max-height:420px){
+ .top{height:36px}.wrap{inset:36px 4px 4px}
+ .stage{inset:0 0 46%}.right{height:45%}
+ .fighter-art{height:clamp(58px,16vh,92px)}
+ .dashboard{grid-template-rows:repeat(3,minmax(36px,auto))}
+ .actor-row{grid-template-columns:minmax(70px,.9fr) minmax(100px,1.1fr) minmax(55px,.7fr) auto}
+ .actor-portrait{width:22px;height:24px}
+ .actor-actions button{width:29px;height:30px;min-width:29px}
+ .actions .btn,.command-footer .btn{min-height:32px}
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <!-- Mobile HUD regression validation -->
