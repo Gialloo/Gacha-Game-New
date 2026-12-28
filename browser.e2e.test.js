@@ -141,7 +141,7 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
 
     // Select the first ally's THREAD, then choose the declared enemy intent as a COLLISION.
     const firstEnemyIntent=page.locator("#enemyField .intent-drop[data-enemy-slot]").first();
-    const enemyThreadName=(await firstEnemyIntent.locator("b").textContent()).trim();
+    const enemyThreadName=(await firstEnemyIntent.locator("b").textContent()).replace(/^⚔\\s*/,"").trim();
     await firstEnemyIntent.click();
     assert.equal((await page.locator("#forecastTitle").textContent()).trim(),firstSkillName);
     assert.ok((await page.locator("#forecastDetails").textContent()).includes(enemyThreadName),"tap selection must preserve the chosen enemy intent");
