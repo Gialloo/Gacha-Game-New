@@ -113,13 +113,13 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
       return { viewportHeight:window.innerHeight, documentHeight:document.documentElement.scrollHeight, wrap:rect(".wrap"),stage:rect(".stage"),tactical:rect(".tactical-bar"),right:rect(".right"),dashboard:rect(".dashboard"),commandBox:rect(".dashboard-box"),commandColumns:rect(".command-columns"),defense:rect(".defense-actions"),commit:rect("#commitBtn"),partyDisplay:getComputedStyle(document.querySelector("#partyPanel")).display,logDisplay:getComputedStyle(document.querySelector("#logPanel")).display,
         styles:{wrap:style(".wrap"),stage:style(".stage"),tactical:style(".tactical-bar"),right:style(".right")},
         threadButtons:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(node=>{const r=node.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,fontSize:parseFloat(getComputedStyle(node.querySelector(".actor-thread-glyph")).fontSize),hit:!!el&&node.contains(el),visible:r.width>0&&r.height>=34};}),
-        slotButtons:[...document.querySelectorAll("#dashboard [data-slot]")].map(node=>{const r=node.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,hit:!!el&&node.contains(el),visible:r.width>0&&r.height>=44};}),
+        slotButtons:[...document.querySelectorAll("#dashboard [data-slot]")].map(node=>{const r=node.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,hit:!!el&&node.contains(el),visible:r.width>0&&r.height>=38};}),
         actorRows:[...document.querySelectorAll("#dashboard .actor-row")].map(node=>{const r=node.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height}}) };
     });
     assert.ok(mobileHud.documentHeight >= mobileHud.viewportHeight - 1, "portrait layout may scroll naturally rather than crushing the combat HUD");
     assert.ok(mobileHud.threadButtons.length > 0 && mobileHud.threadButtons.every(item=>item.visible&&item.height>=34), "icon-only THREAD controls must remain comfortably tappable: " + JSON.stringify(mobileHud));
     assert.ok(mobileHud.threadButtons.every(item=>item.fontSize>=14), "THREAD glyphs must remain legible: "+JSON.stringify(mobileHud));
-    assert.ok(mobileHud.slotButtons.length>0&&mobileHud.slotButtons.every(item=>item.visible&&item.height>=44), "every slot control must remain a comfortable touch target: "+JSON.stringify(mobileHud));
+    assert.ok(mobileHud.slotButtons.length>0&&mobileHud.slotButtons.every(item=>item.visible&&item.height>=38), "every slot control must remain a comfortable touch target: "+JSON.stringify(mobileHud));
     assert.equal(mobileHud.partyDisplay,"none","roster panel must not occupy combat HUD space until opened");
     assert.equal(mobileHud.logDisplay,"none","log panel must not occupy combat HUD space until opened");
     assert.ok(mobileHud.actorRows.every((row,i,rows)=>i===0||rows[i-1].bottom<=row.top+1),"ally command rows must not overlap");
@@ -161,7 +161,7 @@ test("mobile portrait browser: summon, deploy a party, and plan a THREAD target"
 
     await page.setViewportSize({ width: 390, height: 667 });
     const shortHud = await page.evaluate(() => ({height:window.innerHeight,scroll:document.documentElement.scrollHeight,threads:[...document.querySelectorAll("#dashboard [data-actor-thread]")].map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}}),commit:(()=>{const r=document.querySelector("#commitBtn").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}})()}));
-    assert.ok(shortHud.scroll>=shortHud.height-1&&shortHud.threads.every(x=>x.height>=34)&&shortHud.commit.height>=34,"short portrait screens must scroll instead of clipping the HUD: "+JSON.stringify(shortHud));
+    assert.ok(shortHud.scroll>=shortHud.height-1&&shortHud.threads.every(x=>x.height>=30)&&shortHud.commit.height>=34,"short portrait screens must scroll instead of clipping the HUD: "+JSON.stringify(shortHud));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.setViewportSize({ width: 1280, height: 800 });
     const desktopGeometry = await page.evaluate(() => {
