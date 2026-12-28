@@ -346,171 +346,64 @@ button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="0"]:focus-v
  .ego-cine-content{padding:18px 22px;gap:12px}.ego-cine-art{height:70vh}
  .ego-cine-title{font-size:38px}.ego-cine-bottom{font-size:7px}
 }
+@media (orientation:landscape) and (max-width:900px){
+  #gameStage.game-stage{height:100dvh;height:100svh}
+  .top{height:38px;grid-template-columns:minmax(82px,.8fr) minmax(0,1.2fr) auto;gap:4px;padding-inline:6px}
+  .wrap{inset:38px 4px 4px}
+  .stage{inset:0 0 58%;min-height:0}
+  .arena{padding:26px 4px 20px;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:3px}
+  .fighter{max-width:128px}
+  .fighter-art{height:clamp(54px,17vh,105px)}
+  .fighter-info{padding:3px 4px}
+  .fighter-name{font-size:8px}
+  .fighter-meta,.intent,.fighter-tags{font-size:6px}
+  .arena-caption{bottom:19px}
+  .right{left:0;right:0;bottom:0;height:57%;max-height:57%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+  .dashboard-box{height:auto;min-height:100%;display:grid;grid-template-rows:auto auto auto auto;gap:6px;padding:6px}
+  .box-head{position:sticky;top:0;z-index:5;min-height:18px;padding:2px 0;background:#111923}
+  .dashboard{grid-template-columns:minmax(0,1fr);grid-template-rows:none!important;grid-auto-rows:minmax(62px,auto);gap:5px;overflow:visible}
+  .actor-row{grid-template-columns:minmax(88px,.85fr) minmax(0,1.15fr);grid-template-areas:"head slots" "threads actions";grid-template-rows:30px 30px;align-content:center;gap:4px 6px;min-height:68px;padding:4px 5px}
+  .actor-head{grid-area:head;min-width:0;gap:5px}
+  .actor-portrait{width:24px;height:26px}
+  .actor-head strong{font-size:8px}.actor-head span{font-size:6px}
+  .slots{grid-area:slots;min-width:0;gap:3px}
+  .slot{height:29px;min-width:0;padding:2px}
+  .slot b{font-size:7px}.slot small{font-size:6px}
+  .actor-threads{grid-area:threads;min-width:0;gap:3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .actor-thread{flex:0 0 26px;width:26px;height:26px}
+  .actor-actions{grid-area:actions;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;min-width:0}
+  .actor-actions button{width:100%;height:28px;min-width:0;padding:0;font-size:10px}
+  .command-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;min-width:0}
+  .command-panel{min-width:0;overflow:hidden}
+  .skill-list,.targets{display:flex;flex-wrap:wrap;gap:4px;max-height:76px;overflow-y:auto;overflow-x:hidden;align-content:flex-start}
+  .skill-list button,.targets button,.command-panel button{min-height:32px;max-width:100%;min-width:0;padding:5px 6px;font-size:8px;white-space:normal;overflow-wrap:anywhere}
+  .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0}
+  .actions .btn,.command-footer .btn{width:100%;min-width:0;min-height:34px;height:auto;padding:5px 4px;font-size:8px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+  .command-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;min-width:0}
+  .command-utility{display:grid;grid-template-columns:1fr 1fr;gap:4px;min-width:0}
+  .command-footer>.btn{grid-column:1/-1}
+  .action-bar{flex-wrap:wrap}
+  .action-bar button{min-height:32px;height:auto;padding:5px 7px;font-size:8px}
+  .party-box.mobile-open,.logbox.mobile-open{position:fixed;z-index:200;inset:44px 6px 6px;overflow:auto}
+  .combat-guide{inset:44px 6px 6px;max-height:none;overflow:auto}
+  .clash{padding:5px}.clash-card{padding:10px 8px}
+  .clash-title{font-size:28px}.duel{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:4px}
+  .clash-portrait{height:clamp(64px,20vh,110px)}.duel-power{font-size:25px}
+  .coin{width:28px;height:28px}.clash-msg{font-size:8px;margin:5px 0}
+  .ego-cine-content{padding:14px 18px;gap:10px}.ego-cine-art{height:66vh}
+  .ego-cine-title{font-size:34px}.ego-cine-bottom{font-size:7px}
+}
 @media (orientation:landscape) and (max-width:900px) and (max-height:420px){
- .top{height:36px}.wrap{inset:36px 4px 4px}
- .stage{inset:0 0 46%}.right{height:45%}
- .fighter-art{height:clamp(58px,16vh,92px)}
- .dashboard{grid-template-rows:repeat(3,minmax(36px,auto))}
- .actor-row{grid-template-columns:minmax(70px,.9fr) minmax(100px,1.1fr) minmax(55px,.7fr) auto}
- .actor-portrait{width:22px;height:24px}
- .actor-actions button{width:29px;height:30px;min-width:29px}
- .actions .btn,.command-footer .btn{min-height:32px}
+  .top{height:34px}.wrap{inset:34px 3px 3px}
+  .stage{inset:0 0 59%}
+  .right{height:58%;max-height:58%}
+  .fighter-art{height:clamp(46px,15vh,78px)}
+  .dashboard{grid-auto-rows:minmax(60px,auto)}
+  .actor-row{min-height:64px;grid-template-rows:28px 28px}
+  .actor-portrait{width:22px;height:23px}
+  .actor-actions button{height:26px}
+  .actions .btn,.command-footer .btn{min-height:32px}
 }
-
-</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<!-- Mobile HUD regression validation -->
-</head>
-<body>
-<div id="gameViewport"><div id="gameStage" class="game-stage">
-<header class="top"><div class="brand-lockup"><span class="brand-mark">A</span><span>ASTRAL ATELIER<small>PACKET COLLISION</small></span></div><div id="resources" aria-label="Sin and EGO resources"></div><div class="top-state"><span class="live-dot"></span><span id="turnLabel">TURN 01 · PLANNING</span><nav class="top-actions" aria-label="Combat menus"><button type="button" class="top-tool" id="rosterToggle" aria-controls="partyPanel" aria-expanded="false" aria-label="Roster" title="Roster">ROSTER</button><button type="button" class="top-tool" id="logToggle" aria-controls="logPanel" aria-expanded="false" aria-label="Combat log" title="Combat log">LOG</button><button type="button" class="top-tool" id="helpToggle" aria-controls="combatGuide" aria-expanded="false" aria-label="Help" title="Help">?</button><a href="./index.html">SUMMONS ↗</a></nav></div></header>
-<div class="wrap">
- <main class="stage">
-  <div class="stage-head"><span id="encounterTitle"><i class="stage-glyph">✦</i> ENCOUNTER 01 <b>/</b> NULL SIGNAL</span><span id="phaseTitle" tabindex="-1">PLANNING PHASE</span><span id="phaseCount" class="res">TURN 01</span></div>
-  <section class="arena">
-   <svg class="attack-links" id="attackLinks" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"></svg>
-   <div class="side" id="allyField"></div>
-   <div class="arena-mid"><span class="mid-rule"></span><span class="mid-emblem">✦</span><span class="mid-label">VS</span></div>
-   <div class="side" id="enemyField"></div>
-   <div class="arena-caption allies-caption">YOUR CONNECTION <small>ACTIVE UNITS</small></div>
-   <div class="arena-caption enemies-caption">HOSTILE PACKETS <small>THREAT DETECTED</small></div>
-  </section>
-  <div class="arena-foot"><span id="phaseHint">Assign a THREAD to every available slot. Select a target, then commit.</span><span class="battle-foot-mark">PACKET COLLISION / 001</span></div>
- </main>
- <section class="tactical-bar" id="tacticalBar" aria-live="polite">
-  <div class="forecast-block"><span class="micro-label">COLLISION FORECAST</span><strong id="forecastTitle">SELECT A THREAD</strong><small id="forecastDetails">Choose a unit slot to inspect its available attacks.</small></div>
-  <div class="forecast-rating"><span class="micro-label">POWER</span><strong id="forecastPower">—</strong></div>
-  <div class="forecast-rating"><span class="micro-label">BIT COUNT</span><strong id="forecastBits">—</strong></div>
-  <div class="forecast-rating"><span class="micro-label">TARGET</span><strong id="forecastTarget">—</strong></div><div class="forecast-rating outcome"><span class="micro-label">READ</span><strong id="forecastOutcome">—</strong></div>
- </section>
- <aside class="right">
-  
-  <section class="box dashboard-box">
-   <div class="box-head"><div class="eyebrow">Command deck / Speed order</div><div class="plan-progress" id="planProgress" role="progressbar" aria-label="Assigned ally actions" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0 of 0 actions assigned"><span class="plan-progress-track"><i id="planProgressFill"></i></span><b id="planProgressLabel">0 / 0</b></div></div>
-   
-   <div id="dashboard" class="dashboard"></div>
-   <div class="command-columns">
-    <div class="command-panel"><div class="eyebrow">Available THREADS</div><div id="skillList" class="skill-list"></div></div>
-    <div class="command-panel"><div class="eyebrow">Target / Interception</div><div id="targetList" class="targets"></div><div id="selectionHint" class="hint-copy">Select a unit slot, then assign its THREAD.</div></div>
-   </div>
-   <div class="actions defense-actions"><button id="overclockBtn" class="btn secondary">Overclock EGO (1.5×)</button><button id="guardBtn" class="btn secondary">Guard</button><button id="powerGuardBtn" class="btn secondary">Power Guard</button><button id="evadeBtn" class="btn secondary">Evade</button><button id="counterBtn" class="btn secondary">Counter</button><button id="clashCounterBtn" class="btn secondary">Clash Counter</button></div>
-   <div class="command-footer"><div class="command-utility"><button id="undoBtn" class="btn secondary">Undo slot</button><button id="resetBtn" class="btn secondary">Reset plan</button></div><button id="commitBtn" class="btn primary commit-btn">BEGIN COLLISION ↗</button></div>
-  </section>
-  
- </aside>
- <section class="box party-box" id="partyPanel"><div class="box-head"><div class="eyebrow">Deployment / Active roster</div><span class="micro-label">MAX 03</span></div><label class="encounter-picker"><span>Campaign encounter</span><select id="encounterSelect" aria-label="Campaign encounter"></select></label><div id="partyRoster" class="party-roster"></div><div id="partyHint" class="hint-copy">Choose up to three owned companions.</div><div class="party-controls"><button id="applyPartyBtn" class="btn primary">Deploy selected party</button></div><a class="mobile-return" href="./index.html">RETURN TO SUMMONS ↗</a></section>
- <section class="box logbox" id="logPanel"><div class="box-head"><div class="eyebrow">Combat record</div><span class="micro-label">LIVE FEED</span></div><div id="log" class="log" aria-live="polite"></div></section>
- <details class="combat-guide" id="combatGuide">
-    <summary>HOW TO PLAY · QUICK GUIDE</summary>
-    <div class="combat-guide-body">
-     <p><b>1 · Choose an action.</b> Tap an ally slot, then tap one of its THREADs. Red enemy intents show the exact hostile action and its Speed. A dashed target is an unopposed attack.</p>
-     <p><b>2 · Assign every slot.</b> Choose a red intent for COLLISION, or the green FOCUS target for an unopposed attack. Every active ally slot needs both a THREAD and a target before the turn can begin. Desktop also supports dragging a THREAD onto an intent.</p>
-     <p><b>3 · Read the COLLISION.</b> Both THREADs roll their remaining BITs. The losing side cracks a BIT; ties repeat. The winner attacks with its surviving BITs. Unopposed actions attack without a COLLISION.</p>
-     <p><b>4 · Adjust before committing.</b> Use Undo slot or Reset plan to change your choices. Guard, Power Guard, Evade and Counter replace the selected slot's attack.</p>
-     <p class="combat-guide-note">Touch: use the tap sequence; no dragging is required. Desktop: click or drag. Keyboard: focus a fighter or enemy intent and press Enter; use Tab to move between controls.</p>
-    </div>
-   </details>
-</div>
-<div class="ego-cinematic" id="egoCinematic" aria-hidden="true">
- <div class="ego-cine-noise"></div><div class="ego-cine-ring"></div>
- <div class="ego-cine-content">
-  <div class="ego-cine-kicker" id="egoCineKicker">E.G.O. MANIFESTATION</div>
-  <div class="ego-cine-art" id="egoCineArt"></div>
-  <div class="ego-cine-copy"><div class="ego-cine-character" id="egoCineCharacter">CHARACTER</div><div class="ego-cine-title" id="egoCineTitle">EGO TITLE</div><div class="ego-cine-thread" id="egoCineThread">THREAD</div><p id="egoCineLine">The will becomes form.</p></div>
- </div>
- <div class="ego-cine-bottom"><span>PACKET COLLISION / EGO PROTOCOL</span><span id="egoCinePhase">MANIFESTATION</span></div>
-</div>
-<div class="clash" id="clashView" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="clashTitle" aria-describedby="clashMessage">
- <div class="clash-card" tabindex="-1">
-  <div class="clash-kicker">THREAD INTERFERENCE</div><div class="clash-title" id="clashTitle">COLLISION</div>
-  <div class="duel">
-   <div class="clash-side"><div class="duel-name" id="clashLeftName">ALLY</div><div class="clash-portrait left" id="clashLeftPortrait"></div><div class="duel-power" id="clashLeftPower">—</div><div class="coinline" id="clashLeftCoins"></div></div>
-   <div class="vs">VS</div>
-   <div class="clash-side"><div class="duel-name" id="clashRightName">ENEMY</div><div class="clash-portrait right" id="clashRightPortrait"></div><div class="duel-power" id="clashRightPower">—</div><div class="coinline" id="clashRightCoins"></div></div>
-  </div>
-  <div class="clash-msg" id="clashMessage">Preparing collision…</div><div class="progress"><i id="clashProgress"></i></div>
-  <div class="modal-actions"><button class="btn primary" id="clashNext" aria-label="Continue after collision results">Continue</button></div>
- </div>
-</div>
-<div class="encounter-result" id="encounterResult" hidden aria-live="polite">
- <div class="encounter-result-card">
-  <div class="eyebrow" id="encounterResultKicker">PACKET COLLISION / RESULT</div>
-  <h2 id="encounterResultTitle">ENCOUNTER CLEARED</h2>
-  <p id="encounterResultCopy">The hostile signal has been contained.</p>
-  <div class="encounter-reward" id="encounterReward"></div>
-  <div class="encounter-result-actions">
-   <button class="btn secondary" id="retryEncounterBtn">Retry encounter</button>
-   <a class="btn primary" href="./index.html">Return to Summons</a>
-  </div>
- </div>
-</div>
-<script type="module">
-import { resolveCollision, resolveOneSidedAttack, createUnitState, rollTurnSpeeds, applyDamage, generateAffinityResource, canPayEgoCost, payEgoCost, resolveGuard, resolveEvade, resolveCounter, applyEgoCorruzioneCost, addStatus, triggerOnHitStatuses, tickStatuses, recoverStagger, raiseStaggerThreshold, resolveTurnMentalState, rollEgoCorrosion, normalizeThread, payEgoCostUnstable, growGeneralEncounterSlots, growEnemySlots, chooseGeneralTarget, recheckTarget, calculateResonance, calculateLevelPower, calculateCoinDamage, calculateClashPowerModifier, shouldOffset, isPlanningPhase, isActionPlanComplete, isUnitCommandable } from "./combat-engine.js";
-import { CHARACTER_CATALOG, getCharacterDefinition } from "./character-catalog.js";
-import { getOwnedCharacterIds, readSelectedParty, saveSelectedParty } from "./party-storage.js";
-import { loadGachaSave, saveGachaSave } from "./gacha-storage.js";
-import { ENCOUNTER_CATALOG, getUnlockedEncounterIds, applyEncounterVictory } from "./encounter-progression.js";
-import { bitOneChance } from "./combat-engine.js";
-
-const affinities=["LUMEN","EMBER","TIDE","GROVE","UMBRA","PRISM"];
-const gachaStorageKey="astral-atelier-save-v1";
-const partyStorageKey="astral-atelier-party-v1";
-const initialGachaState={gems:3200,dust:0,legendPity:0,epicPity:0,owned:{},freeUsed:false,campaignClears:[]};
-const gachaLoad=loadGachaSave(localStorage,CHARACTER_CATALOG,gachaStorageKey,initialGachaState);
-let gachaSave=gachaLoad.state;
-const ownedCharacterIds=getOwnedCharacterIds(gachaSave,CHARACTER_CATALOG);
-const selectedPartyIds=readSelectedParty(localStorage,partyStorageKey,ownedCharacterIds,3);
-const unlockedEncounterIds=getUnlockedEncounterIds(gachaSave.campaignClears);
-const requestedEncounterId=new URLSearchParams(location.search).get("encounter");
-const activeEncounterId=unlockedEncounterIds.includes(requestedEncounterId)?requestedEncounterId:(unlockedEncounterIds[0]??"null-signal");
-const activeEncounter=ENCOUNTER_CATALOG.find(item=>item.id===activeEncounterId)??ENCOUNTER_CATALOG[0];
-const party=selectedPartyIds.map((id,index)=>{
- const definition=getCharacterDefinition(id);
- return createUnitState({...definition,deploymentOrder:index});
-});
-const enemyPool=[
- createUnitState({id:"drone",name:"NULL DRONE",role:"Hostile packet",hp:115,maxHp:115,maxSlots:2,speedRange:[2,6],corruzione:50,offense:27,defense:26,deploymentOrder:0,staggerThreshold:58,resistances:{SLASH:1,PIERCE:1,BLUNT:1},threads:[
-  {id:"d1",name:"Null Pulse",basePower:4,bits:[{coinPower:2},{coinPower:2}],type:"BLUNT",affinity:"UMBRA"},
-  {id:"d2",name:"Static Bite",basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}],type:"PIERCE",affinity:"EMBER"}
- ]}),
- createUnitState({id:"wisp",name:"PACKET WISP",role:"Hostile packet",hp:95,maxHp:95,maxSlots:2,speedRange:[4,8],corruzione:50,offense:28,defense:25,deploymentOrder:1,staggerThreshold:48,resistances:{SLASH:1,PIERCE:.75,BLUNT:1},threads:[
-  {id:"w1",name:"Echo Needle",basePower:4,bits:[{coinPower:2},{coinPower:2}],type:"PIERCE",affinity:"TIDE"},
-  {id:"w2",name:"Lost Signal",basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}],type:"BLUNT",affinity:"UMBRA"}
- ]}),
- createUnitState({id:"kernel",name:"BROKEN KERNEL",role:"Hostile packet",hp:160,maxHp:160,maxSlots:2,speedRange:[1,5],corruzione:50,offense:29,defense:29,deploymentOrder:2,staggerThreshold:80,resistances:{SLASH:.75,PIERCE:1,BLUNT:1},threads:[
-  {id:"k1",name:"Kernel Slam",basePower:5,bits:[{coinPower:2},{coinPower:2}],type:"BLUNT",affinity:"GROVE"},
-  {id:"k2",name:"Overheat",basePower:3,bits:[{coinPower:3},{coinPower:3},{coinPower:3}],type:"SLASH",affinity:"EMBER"}
- ]})
-];
-const enemies=activeEncounter.enemyIds.map(id=>enemyPool.find(unit=>unit.id===id)).filter(Boolean);
-const resources=Object.fromEntries(affinities.map(a=>[a,0]));
-let turn=1,phase="PLANNING",selectedSlot=null,selectedThread=null,selectedTarget=null,overclockSelected=false,plan=[],enemyPlan=[],speedOrder=[],pending=null,logEntries=[];
-const slotDrafts=new Map();
-let hoveredTargetId=null;
-function saveCurrentDraft(){
- if(!selectedSlot)return;
- if(selectedThread||selectedTarget||overclockSelected)slotDrafts.set(selectedSlot.slotId,{thread:selectedThread,target:selectedTarget,overclock:overclockSelected});
- else slotDrafts.delete(selectedSlot.slotId);
-}
-let pointerDrag=null,suppressDashboardClick=false;
-const $=id=>document.getElementById(id), alive=list=>list.filter(u=>u.hp>0);
-const syncStageScale=()=>{
- if(typeof window==="undefined"||!document.documentElement)return;
- const viewport=document.getElementById("gameViewport");
- const width=Math.max(window.innerWidth,document.documentElement.clientWidth||0,viewport?.clientWidth||0,window.visualViewport?.width||0);
- const height=Math.max(window.innerHeight,document.documentElement.clientHeight||0,viewport?.clientHeight||0,window.visualViewport?.height||0);
- const scale=Math.min(width/1280,height/720);
- document.documentElement.style.setProperty("--stage-scale",String(scale));
-};
-syncStageScale();
-if(typeof window!=="undefined"){
- window.addEventListener("resize",syncStageScale,{passive:true});
- window.addEventListener("orientationchange",syncStageScale,{passive:true});
- window.visualViewport?.addEventListener("resize",syncStageScale,{passive:true});
- if(typeof ResizeObserver!=="undefined"){
-  const stageResizeObserver=new ResizeObserver(syncStageScale);
-  const viewport=document.getElementById("gameViewport");if(viewport)stageResizeObserver.observe(viewport);
- }
 }
 const random=()=>Math.random();
 const prefersReducedMotion=typeof window!=="undefined"?(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false):false;
