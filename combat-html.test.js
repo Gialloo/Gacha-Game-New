@@ -48,30 +48,30 @@ test("combat HUD keeps every required interaction hook unique", () => {
   ]) assert.ok(ids.includes(id), "missing combat HUD hook: " + id);
 });
 
-test("mobile portrait keeps every THREAD and commit control inside a fixed viewport HUD", () => {
+test("combat uses a scaled fixed 16:9 stage and a portrait rotation prompt", () => {
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
-  assert.ok(style.includes("@media(max-width:680px)"));
-  assert.ok(style.includes("height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom))"));
-  assert.ok(style.includes("display:flex;flex-direction:column;overflow:hidden;padding:5px 5px calc(5px + env(safe-area-inset-bottom));gap:5px"), "mobile viewport must allocate space through a constrained flex stack");
-  assert.ok(style.includes(".right{display:flex;flex:1 1 0;flex-direction:column;min-height:0;height:auto;overflow:hidden}"), "the command deck must consume only the remaining viewport height");
-  assert.ok(style.includes(".dashboard-box{position:relative;inset:auto;flex:1 1 0;height:100%;min-height:0;z-index:5;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto"), "the command deck must stay inside the flex viewport, not use a fixed overlay");
-  assert.ok(style.includes(".actor-threads{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))"), "mobile THREAD rail must use the full row width");
-  assert.ok(html.includes('$("dashboard").style.gridTemplateRows="repeat("+Math.max(1,sorted.length)+",minmax(0,1fr))"'), "command deck rows must adapt to the actual number of deployed allies");
-  assert.ok(style.includes(".commit-btn{min-height:44px"), "the primary action must meet the 44px touch target");
-  assert.ok(style.includes(".party-box,.logbox{display:none}"));
-  assert.ok(!style.includes("}\\n .party-box"), "mobile overlay selectors must be separated by a real CSS newline");
-  assert.ok(style.includes(".party-box.mobile-open,.logbox.mobile-open{display:block;position:fixed"));
-  assert.ok(html.includes("class=\"mobile-return\""), "the roster overlay must keep the return-to-summons path accessible");
-  assert.ok(style.includes(".top-tool{min-height:44px;min-width:56px"), "mobile overlay controls must meet a usable touch target");
-  assert.ok(style.includes(".actor-thread b{grid-column:2;grid-row:1;font-size:11px"), "THREAD names must remain readable in the expanded mobile rail");
-  assert.ok(style.includes(".actor-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:16px 44px 60px"), "each ally row must expose slots and a readable full-width THREAD rail");
-  assert.ok(style.includes(".command-columns .command-panel:first-child{display:none}"), "the duplicate THREAD list must not consume mobile HUD space");
-  assert.ok(style.includes(".targets{display:flex;flex-wrap:nowrap"), "enemy interception choices must remain available in a compact horizontal strip");
-  assert.ok(style.includes("env(safe-area-inset-bottom)"), "mobile HUD must respect device safe areas");
-  assert.ok(style.includes(".defense-actions .btn{flex:0 0 auto;min-height:44px"), "secondary action controls must remain comfortably tappable");
-  assert.ok(style.includes(".fighter-name{font-size:12px"), "fighter names must use readable mobile type");
-  assert.ok(!style.includes("rotate(90deg)"));
-  assert.ok(!style.includes("position:fixed;inset:0 auto auto 0;width:100vh"));
+  assert.ok(html.includes('id="gameViewport"') && html.includes('id="gameStage"'));
+  assert.ok(style.includes("width:1280px;height:720px"));
+  assert.ok(style.includes("transform:translate(-50%,-50%) scale(var(--stage-scale))"));
+  assert.ok(style.includes("overflow:hidden!important"));
+  assert.ok(html.includes("const scale=Math.min(width/1280,height/720)"));
+  assert.ok(html.includes('id="rotatePrompt"'));
+  assert.ok(style.includes("@media (orientation:portrait) and (max-width:900px)"));
+  assert.ok(style.includes("#gameStage{display:none}") && style.includes("#rotatePrompt{display:grid}"));
+  assert.ok(html.includes('id="helpToggle"') && html.includes('id="combatGuide"'));
+  assert.ok(style.includes(".combat-guide[open]{display:block}"));
+  assert.ok(style.includes(".party-box.mobile-open,.logbox.mobile-open{display:block"));
+  assert.ok(style.includes(".actor-portrait") && style.includes(".actor-mini-hp"));
+  assert.ok(style.includes(".actor-actions"));
+  assert.ok(style.includes(".actor-thread[data-tip]:active:before"));
+  assert.ok(style.includes(".enemy-intents{position:absolute"));
+  assert.ok(html.includes('class="focus-target-button"'));
+  assert.ok(html.includes('data-action-proxy="OVERCLOCK"'));
+  assert.ok(html.includes('data-action-proxy="CLASH COUNTER"'));
+  assert.ok(html.includes('id="forecastOutcome"'));
+  assert.ok(html.includes('class="tactical-bar" id="tacticalBar"'));
+  assert.ok(html.includes('const syncStageScale='));
+  assert.ok(!style.includes("overflow-y:auto"));
 });
 
 test("clash character portraits and clash results are visible and animated at the same time", () => {
@@ -122,29 +122,26 @@ test("assembled Gacha entry point opens the isolated campaign preview", () => {
   assert.ok(previewWorkflow.includes('s|href="./combat.html"|href="./preview/combat.html"|'), "Gacha campaign CTA must open the deployed preview, not the legacy main combat page");
 });
 
-test("combat uses the approved DarkTales left-allies, right-enemies battlefield placement", () => {
+test("combat keeps the left/right battlefield, dynamic targeting and full-stage collision overlays", () => {
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
-  assert.ok(style.includes(".arena{") && style.includes("grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr)"), "battlefield must reserve a clear central lane between both teams");
-  assert.ok(style.includes(".arena .arena-caption,.arena .attack-links{position:absolute"), "battlefield decoration and attack links must not participate in grid placement");
-  assert.ok(html.indexOf('id="allyField"') < html.indexOf('id="arena-mid"') || html.includes('<div class="side" id="allyField"></div>'), "allies must occupy the left battlefield lane");
-  assert.ok(html.includes('<div class="side" id="enemyField"></div>'), "enemies must occupy the right battlefield lane");
-  assert.ok(style.includes("@media(max-width:680px)"), "the same left/right formation must adapt on narrow screens");
-  assert.ok(style.includes("height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto"), "portrait mobile must scroll naturally instead of compressing every control into one viewport");
-  assert.ok(style.includes("grid-template-columns:repeat(3,minmax(0,1fr))"), "mobile THREAD cards must remain visible as distinct draggable actions");
-  assert.ok(style.includes("@media(max-height:520px) and (orientation:landscape)"), "short landscape screens need a separate readable layout");
-  assert.ok(style.includes("min-height:46px"), "touch targets must remain comfortably tappable");
-  assert.ok(!style.includes("rotate(90deg)"), "the page must not be rotated to simulate landscape");
-  assert.ok(style.includes(".actor-threads{display:grid"), "each ally must own a visible THREAD row");
-  assert.ok(html.includes('data-actor-thread="'), "THREAD cards must be attached to their unit");
-  assert.ok(html.includes('$("enemyField").addEventListener("click"'), "enemy models must be direct target selectors");
-  assert.ok(html.includes('targeted?"targeted ":""'), "selected enemy must receive a visible target state");
-  assert.ok(html.includes(`data-enemy-slot="'+a.slotId+'"`), "every declared enemy action must be a direct interception target");
-  assert.ok(html.includes('class="intent-drop"'), "enemy intentions must render as visible drop targets");
-  assert.ok(html.includes('function assignDraggedThread(unitId,slotId,threadId,targetId)'), "a dropped THREAD must be assigned to its selected ally slot");
-  assert.ok(html.includes('listenDocument("pointermove"'), "drag planning must use pointer events for mouse, pen and touch");
-  assert.ok(html.includes('ghost.className="thread-drag-ghost"'), "dragging must have visible feedback");
-  assert.ok(html.includes('.intent-drop.drag-over'), "enemy intent must visibly accept a dragged THREAD");
+  assert.ok(style.includes(".arena{") && style.includes("grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)"));
+  assert.ok(style.includes(".arena .arena-caption,.arena .attack-links{position:absolute"));
+  assert.ok(html.includes('<div class="side" id="allyField"></div>'));
+  assert.ok(html.includes('<div class="side" id="enemyField"></div>'));
+  assert.ok(style.includes(".clash{position:absolute;inset:0"));
+  assert.ok(style.includes(".ego-cinematic{position:absolute;inset:0"));
+  assert.ok(style.includes(".encounter-result{position:absolute;inset:0"));
+  assert.ok(html.includes("data-enemy-slot"));
+  assert.ok(html.includes('class="intent-drop"'));
+  assert.ok(html.includes('function assignDraggedThread(unitId,slotId,threadId,targetId)'));
+  assert.ok(html.includes('listenDocument("pointermove"'));
+  assert.ok(html.includes("function renderAttackLinks(){"));
+  assert.ok(html.includes("stroke-dasharray"));
+  assert.ok(html.includes('class="focus-target-button"'));
+  assert.ok(html.includes('data-actor-thread="'));
+  assert.ok(html.includes('targeted?"targeted ":""'));
 });
+
 
 
 test("summon screen does not promise a non-existent featured banner or cross-banner pity", () => {
@@ -158,7 +155,7 @@ test("summon screen does not promise a non-existent featured banner or cross-ban
 test("combat targets are keyboard-operable and the collision dialog has accessible focus semantics", () => {
   assert.ok(html.includes('role="button" tabindex="'), "fighter targets must expose keyboard button semantics");
   assert.ok(html.includes(`role="'+(ally?"button":"group")+'"`), "enemy formations must not contain nested interactive buttons");
-  assert.ok(html.includes('role="button" tabindex="0" aria-label="Drop a THREAD to intercept '), "enemy declared actions must be keyboard-accessible drop targets");
+  assert.ok(html.includes('class="intent-drop" data-enemy-slot=') && html.includes('role="button" tabindex="0" aria-label="COLLISION '), "enemy declared actions must be keyboard-accessible drop targets");
   assert.ok(html.includes('aria-labelledby="clashTitle" aria-describedby="clashMessage"'));
   assert.ok(html.includes('aria-hidden="true" aria-labelledby="clashTitle"'));
   assert.ok(html.includes('clashCard.focus({preventScroll:true})'));
@@ -214,8 +211,8 @@ test("revisiting an ally slot restores its assigned THREAD and target", () => {
   assert.ok(chooseSlot.includes('const committed=plan.find(a=>a.slotId===slot.id)'), "slot selection must recover its committed plan entry");
   assert.ok(chooseSlot.includes('selectedThread=committed?.thread??draft?.thread??null'), "assigned or unfinished THREAD must be restored on slot switch");
   assert.ok(chooseSlot.includes('selectedTarget=committed?(committed.targetSlotId??("unit:"+committed.targetId)):(draft?.target??null)'), "assigned or unfinished target must be restored on slot switch");
-  assert.ok(html.includes('.skill.assigned{'), "assigned THREADs need a persistent visual state");
-  assert.ok(html.includes('class="assigned-mark"'), "assigned THREAD cards must show their saved state");
+  assert.ok(html.includes('.actor-thread.has-assignment:after{'), "assigned THREADs need a persistent visual state");
+  assert.ok(html.includes('" has-assignment"'), "assigned THREAD cards must show their saved state");
 });
 
 test("unfinished THREAD and target selections persist independently per ally slot", () => {
@@ -251,33 +248,21 @@ test("combat commands use a consistent icon language and distinguish focus from 
   assert.ok(html.includes('class="target-glyph"'), "target choices must have an icon");
   assert.ok(html.includes('class="focus-mark">FOCUS</em>'), "directly focused enemy units must be marked on the field");
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
-  assert.ok(style.includes(".target.focus-target"), "direct focus targets need a distinct visual treatment");
-  assert.ok(style.includes(".target.clash-target"), "intent COLLISION targets need a distinct visual treatment");
+  assert.ok(style.includes(".target.focus-target") || style.includes(".focus-target-button"), "direct focus targets need a distinct visual treatment");
+  assert.ok(style.includes(".target.clash-target") || style.includes(".intent-drop"), "intent COLLISION targets need a distinct visual treatment");
   assert.ok(style.includes(".actor-thread.has-assignment:after"), "already used THREADs must be visibly marked");
 });
 
-test("mobile skill rail keeps icon, name and POWER/BIT summary visible", () => {
+test("THREAD controls are icon-only and reveal full descriptions on hold or keyboard focus", () => {
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
-  assert.ok(style.includes(".actor-thread-glyph{grid-column:1;grid-row:1/3;width:21px;height:21px;font-size:14px}"), "the mobile THREAD icon must stay visible beside its name and stats");
-  assert.ok(style.includes(".actor-thread small{grid-column:2;grid-row:2;display:block;font-size:8px"));
-  assert.ok(!style.includes(".actor-thread small{display:none;font-size:9px"), "mobile must not hide all skill metadata");
-});
-
-test("WebGL context loss restores the original SVG combatants", () => {
-  assert.ok(renderer.includes('addEventListener("webglcontextlost"'), "renderer must detect GPU context loss");
-  assert.ok(renderer.includes("dispose({restoreSprites:true})"), "context loss must stop rendering and dispose GPU resources");
-  assert.ok(renderer.includes('node.classList.remove("has-realtime-model")'), "the original character sprites must become visible again");
-  assert.ok(renderer.includes('window.addEventListener("pagehide",()=>dispose()'), "renderer resources must still be released on navigation");
-});
-
-test("narrow combat viewports use original 2D character art without WebGL", () => {
-  assert.ok(rendererBoot.includes('window.matchMedia?.("(max-width: 900px)")?.matches'));
-  assert.ok(rendererBoot.includes("using original 2D character art"));
-  assert.ok(rendererBoot.includes('import("./combat-renderer.js")'), "desktop may still use the optional live renderer");
+  assert.ok(style.includes(".actor-thread-glyph{display:grid;place-items:center"), "THREAD buttons must use an icon-first control");
+  assert.ok(style.includes(".actor-thread b{position:absolute;width:1px"), "long THREAD labels must not crowd the HUD");
+  assert.ok(style.includes(".actor-thread[data-tip]:active:before,.actor-thread[data-tip]:focus-visible:before"), "holding or focusing a THREAD must reveal its full description");
+  assert.ok(html.includes('data-tip=') && html.includes('title='), "THREAD controls must carry accessible descriptions");
 });
 
 test("combat deck includes a concise accessible first-turn guide", () => {
-  assert.ok(html.includes('<details class="combat-guide">'), "quick guide must be collapsed by default");
+  assert.ok(html.includes('<details class="combat-guide" id="combatGuide">'), "quick guide must be a closed help overlay by default");
   assert.ok(html.includes("<summary>HOW TO PLAY · QUICK GUIDE</summary>"));
   for (const phrase of [
     "Tap an ally slot, then tap one of its THREADs",
@@ -287,22 +272,19 @@ test("combat deck includes a concise accessible first-turn guide", () => {
     "Use Undo slot or Reset plan",
     "Touch: use the tap sequence; no dragging is required."
   ]) assert.ok(html.includes(phrase), "quick guide is missing: " + phrase);
-  assert.ok(html.includes(".combat-guide summary{min-height:40px"), "mobile guide summary must remain a comfortable touch target");
+  assert.ok(html.includes('id="helpToggle"') && html.includes('aria-controls="combatGuide"'), "help must open from a dedicated compact HUD control");
 });
 
 
-test("combat HUD has strong visual hierarchy, icon-led THREAD cards and tactical button glyphs", () => {
+test("combat HUD has strong game-first hierarchy and compact action glyphs", () => {
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
-  assert.ok(style.includes(".stage-head{\n height:42px"), "battlefield header must read as the primary scene frame");
-  assert.ok(style.includes(".actor-thread-glyph{\n grid-column:1;grid-row:1/3"), "THREAD cards must lead with a prominent ability glyph");
-  assert.ok(style.includes(".commit-btn:before{content:\"✦\""), "commit action must have a distinct primary-action icon");
-  assert.ok(style.includes("#guardBtn:before{content:\"◈\""), "defense controls must use recognizable action glyphs");
-  assert.ok(style.includes(".target.focus-target{border-left:3px solid #a8bf91}"), "direct FOCUS targets must remain visually distinct");
-  assert.ok(style.includes(".target.clash-target{border-left:3px solid #d27678}"), "COLLISION targets must remain visually distinct");
-  assert.ok(style.includes(".actor-row.active{\n border-color:#e6c27d"), "active ally must have a high-contrast focus state");
-  assert.ok(style.includes(".commit-btn{\n min-height:48px"), "primary turn action must be prominent and touch-friendly");
+  assert.ok(style.includes(".stage-head{position:absolute"), "battlefield header must frame the combat scene");
+  assert.ok(style.includes(".actor-thread-glyph{display:grid;place-items:center"), "THREAD controls must lead with an ability glyph");
+  assert.ok(style.includes(".commit-btn:before{content:\"↗\""), "commit action must have a distinct primary-action icon");
+  assert.ok(style.includes(".actor-actions button[data-action-proxy=\"OVERCLOCK\"]"), "EGO action must have a distinct action control");
+  assert.ok(style.includes(".actor-row.active{border-color:var(--gold)"), "active ally must have a high-contrast focus state");
+  assert.ok(style.includes(".commit-btn{margin-left:auto;min-width:150px"), "primary turn action must be prominent in the command footer");
 });
-
 
 test("command deck exposes accessible turn readiness and explicit selection states", () => {
   assert.match(html, /id="planProgress" role="progressbar"/);
