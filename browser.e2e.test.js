@@ -369,6 +369,7 @@ test("campaign defeat grants no reward and does not unlock the next encounter", 
       Math.random = () => 0.999;
     });
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    await page.setViewportSize({width:844,height:390});
     await page.locator("#dashboard [data-slot]").first().click();
     await page.locator("#dashboard [data-actor-thread]").first().click();
     await page.locator("#targetList [data-target]").first().click();
@@ -468,6 +469,7 @@ test("a panicked enemy remains targetable and does not softlock the player turn"
       Math.random = () => 0.999;
     });
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    await page.setViewportSize({width:844,height:390});
     assert.equal(fixtureApplied, true, "enemy fixture route must intercept the combat page including its query string");
     assert.match(await page.locator("#log").textContent(), /PANICS/);
     assert.match(await page.locator("#targetList").textContent(), /NO ACTIVE THREAD · UNOPPOSED/);
@@ -537,6 +539,7 @@ test("full campaign: all three first clears and rewards persist across encounter
     const expectedEnemies = [1, 2, 3];
     const threadByUnit = { luna: "l1", sol: "s1", pippin: "p2" };
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    await page.setViewportSize({width:844,height:390});
 
     for (let stage = 0; stage < encounterIds.length; stage += 1) {
       if (stage > 0) {
@@ -634,6 +637,7 @@ test("EGO player journey: affinity generation, payment, Corruzione and cinematic
     });
 
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    await page.setViewportSize({width:844,height:390});
     const lunaThreadByTurn = ["l1", "l3", "l1", "le"];
     const allyThreads = { sol: "s1", pippin: "p2" };
 
@@ -718,6 +722,7 @@ test("replaying a cleared encounter does not grant another first-clear reward", 
       Math.random = () => 0;
     });
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    await page.setViewportSize({width:844,height:390});
     const threadByUnit = { luna: "l1", sol: "s1", pippin: "p2" };
     const slots = await page.locator("#dashboard [data-slot]").evaluateAll(nodes => nodes.map(node => node.dataset.slot));
     for (const slotId of slots) {
@@ -774,6 +779,7 @@ test("campaign victory with rejected storage writes grants no reward", { timeout
       Math.random = () => 0;
     });
     await page.goto(BASE_URL + "/combat.html?encounter=null-signal", { waitUntil: "networkidle" });
+    await page.setViewportSize({width:844,height:390});
     const threadByUnit = { luna: "l1", sol: "s1", pippin: "p2" };
     const slots = await page.locator("#dashboard [data-slot]").evaluateAll(nodes => nodes.map(node => node.dataset.slot));
     for (const slotId of slots) {
