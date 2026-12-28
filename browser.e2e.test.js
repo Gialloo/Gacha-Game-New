@@ -475,7 +475,7 @@ test("a panicked enemy remains targetable and does not softlock the player turn"
     assert.match(await page.locator("#enemyField .intent-drop.unopposed").textContent(), /FOCUS · UNOPPOSED/);
     await page.locator("#dashboard [data-slot]").first().click();
     await page.locator("#dashboard [data-actor-thread]").first().click();
-    await page.locator("#targetList [data-target]").first().click();
+    await page.locator("#enemyField .intent-drop").first().click();
     assert.match(await page.locator("#forecastDetails").textContent(), /UNOPPOSED ATTACK/);
     assert.equal(await page.locator("#commitBtn").isEnabled(), true);
     await page.locator("#commitBtn").click();
@@ -654,7 +654,7 @@ test("EGO player journey: affinity generation, payment, Corruzione and cinematic
         const thread = page.locator('#dashboard [data-actor-unit="' + unitId + '"][data-actor-thread="' + threadId + '"]');
         assert.equal(await thread.isEnabled(), true, unitId + "/" + threadId + " must be available");
         await thread.click();
-        await page.locator("#targetList [data-target]").first().click();
+        await page.locator("#enemyField .intent-drop").first().click();
       }
 
       assert.equal(await page.locator("#commitBtn").isEnabled(), true,
