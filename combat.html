@@ -376,11 +376,10 @@ button,select{font-family:inherit}
 .actor-actions button{clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));border-color:#646a73;background:#1a1e26}
 .actor-actions button[data-action-proxy="OVERCLOCK"]{color:#e5a93c;border-color:#a47b37}
 .commit-btn.primary{background:linear-gradient(100deg,#74402f,#a66a2c);border-color:#e5a93c}
-.attack-links path{
- stroke-dasharray:10 12;animation:target-flow 1.1s linear infinite;
- filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor);
- transition:opacity .16s;
-}
+.attack-links path{stroke-dasharray:8 10;transition:opacity .14s}
+.attack-links path.is-selected{animation:target-flow 1.4s linear infinite}
+.attack-links .clash-path{filter:drop-shadow(0 0 2px #d94b3d66)}
+.attack-links .focus-path{filter:drop-shadow(0 0 2px #38d9a966)}
 .attack-links path[opacity="0.15"],.attack-links path[opacity="0.18"]{opacity:.16}
 .clash{background:rgba(4,6,10,.94);backdrop-filter:blur(6px)}
 .clash-card{
@@ -447,8 +446,8 @@ button,select{font-family:inherit}
  border-radius:50%;background:radial-gradient(ellipse,#000d 0%,#0008 42%,transparent 76%);
  opacity:.9;filter:blur(5px);pointer-events:none;
 }
-.attack-links .clash-path{filter:drop-shadow(0 0 3px #d94b3d) drop-shadow(0 0 8px #d94b3d88)}
-.attack-links .focus-path{filter:drop-shadow(0 0 3px #38d9a9) drop-shadow(0 0 8px #38d9a988)}
+.attack-links .clash-path{filter:drop-shadow(0 0 2px #d94b3d66)}
+.attack-links .focus-path{filter:drop-shadow(0 0 2px #38d9a966)}
 .fighter.impact-flash .fighter-art:before{
  content:"";position:absolute;z-index:5;inset:8% 18% 4%;
  background:#fff;mix-blend-mode:screen;opacity:0;pointer-events:none;
@@ -471,6 +470,19 @@ button,select{font-family:inherit}
 @keyframes clash-left{from{transform:translateX(-7px) scale(.97);opacity:.85}to{transform:translateX(8px) scale(1.04);opacity:1}}
 @keyframes clash-right{from{transform:translateX(7px) scale(.97);opacity:.85}to{transform:translateX(-8px) scale(1.04);opacity:1}}
 
+
+/* Performance pass: keep idle scene static and animate only active feedback. */
+@media (hover:none), (pointer:coarse){
+ .attack-links path{filter:none}
+ .attack-links path.is-selected{animation:none}
+ .fighter{filter:drop-shadow(0 6px 6px #0009)}
+ .fighter-art svg{filter:drop-shadow(0 5px 4px #0009)}
+ .clash,.ego-cinematic{backdrop-filter:none}
+}
+@media (prefers-reduced-motion:reduce){
+ .attack-links path.is-selected,.fighter-art svg{animation:none!important}
+ .clash,.ego-cinematic{backdrop-filter:none!important}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <!-- Mobile HUD regression validation -->
@@ -710,7 +722,7 @@ function renderAttackLinks(){
  const draw=(from,to,color,dashed,weight,opacity)=>{
   if(!from||!to)return;
   const dx=to.x-from.x,curve=Math.max(26,Math.abs(dx)*.18),c1x=from.x+dx*.38,c2x=to.x-dx*.38,controlY=Math.min(from.y,to.y)-curve;
-  paths.push('<path class="'+(dashed?"focus-path":"clash-path")+'" d="M '+from.x.toFixed(1)+' '+from.y.toFixed(1)+' C '+c1x.toFixed(1)+' '+controlY.toFixed(1)+' '+c2x.toFixed(1)+' '+controlY.toFixed(1)+' '+to.x.toFixed(1)+' '+to.y.toFixed(1)+'" fill="none" stroke="'+color+'" stroke-width="'+weight+'" stroke-linecap="round" stroke-dasharray="10 12" opacity="'+opacity+'" marker-end="url(#arrow-'+(dashed?"green":"red")+')"/>');
+  paths.push('<path class="'+(dashed?"focus-path":"clash-path")+(opacity>=0.9?' is-selected':'')+'" d="M '+from.x.toFixed(1)+' '+from.y.toFixed(1)+' C '+c1x.toFixed(1)+' '+controlY.toFixed(1)+' '+c2x.toFixed(1)+' '+controlY.toFixed(1)+' '+to.x.toFixed(1)+' '+to.y.toFixed(1)+'" fill="none" stroke="'+color+'" stroke-width="'+weight+'" stroke-linecap="round" stroke-dasharray="8 10" opacity="'+opacity+'" marker-end="url(#arrow-'+(dashed?"green":"red")+')"/>');
  };
  for(const action of plan){
   const actor=unitById(action.unitId),target=unitById(action.targetId);if(!actor||!target||actor.hp<=0||target.hp<=0)continue;
@@ -983,28 +995,36 @@ async function showCollision(a,d,result){
 }
 
 function triggerBattleImpact(target,damage,kind="hit"){
+ const reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
  const stage=document.querySelector(".stage");
- if(stage&&kind!=="reduced"){
-  stage.classList.remove("battle-shake");
-  void stage.offsetWidth;
-  stage.classList.add("battle-shake");
-  setTimeout(()=>stage.classList.remove("battle-shake"),260);
+ if(stage&&kind!=="reduced"&&!reduceMotion&&typeof stage.animate==="function"){
+  stage.animate([
+   {transform:"translate3d(0,0,0)"},
+   {transform:"translate3d(-3px,1px,0)",offset:.22},
+   {transform:"translate3d(3px,-1px,0)",offset:.48},
+   {transform:"translate3d(-1px,0,0)",offset:.72},
+   {transform:"translate3d(0,0,0)"}
+  ],{duration:210,easing:"cubic-bezier(.2,.8,.2,1)"});
  }
  if(!target)return;
  const fighter=document.querySelector('[data-unit="'+target.id+'"]');
  if(!fighter)return;
- fighter.classList.remove("impact-flash");
- void fighter.offsetWidth;
- fighter.classList.add("impact-flash");
- setTimeout(()=>fighter.classList.remove("impact-flash"),280);
- if(damage>0){
-  const art=fighter.querySelector(".fighter-art");
-  if(art){
-   const label=document.createElement("span");
-   label.className="damage-float";label.textContent="-"+Math.round(damage);
-   art.append(label);
-   setTimeout(()=>label.remove(),780);
-  }
+ const art=fighter.querySelector(".fighter-art");
+ if(!reduceMotion&&art&&typeof art.animate==="function"){
+  art.animate([
+   {transform:"translate3d(0,0,0)",opacity:1,offset:0},
+   {transform:"translate3d(3px,0,0)",opacity:.62,offset:.24},
+   {transform:"translate3d(-2px,0,0)",opacity:1,offset:.58},
+   {transform:"translate3d(0,0,0)",opacity:1}
+  ],{duration:230,easing:"ease-out"});
+ }
+ if(damage>0&&art){
+  const label=document.createElement("span");
+  label.className="damage-float";label.textContent="-"+Math.round(damage);
+  art.append(label);
+  if(reduceMotion){label.style.animation="none";label.style.opacity="1";}
+  else label.addEventListener("animationend",()=>label.remove(),{once:true});
+  if(!reduceMotion)setTimeout(()=>{if(label.isConnected)label.remove()},850);
  }
 }
 
